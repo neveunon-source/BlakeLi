@@ -60,16 +60,22 @@ dist.mkdir(exist_ok=True)
               {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
 }, ensure_ascii=False, indent=2))
 
-(dist / 'sw.js').write_text(f'''// 离线缓存：先用缓存秒开，同时在后台取新版本，下次打开就是新版
+(dist / 'sw.js').write_text(f'''// 有网时页面直接取最新版（更新马上生效），没网才用缓存；图标等静态文件先用缓存
 const C = 'paihao-v{VERSION}';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
-self.addEventListener('install', e => {{ e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS))); self.skipWaiting(); }});
-self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
+self.addEventListener('install', e => {{ e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS.map(u => new Request(u, {{ cache: 'reload' }}))))); self.skipWaiting(); }});
+self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('paihao-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
 self.addEventListener('fetch', e => {{
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (req.mode === 'navigate') {{
+    e.respondWith(fetch(req, {{ cache: 'no-cache' }}).then(r => {{ if (r.ok) {{ const cp = r.clone(); caches.open(C).then(c => c.put(req, cp)); }} return r; }})
+      .catch(() => caches.open(C).then(async c => (await c.match(req, {{ ignoreSearch: true }})) || c.match('./'))));
+    return;
+  }}
   e.respondWith(caches.open(C).then(async c => {{
-    const hit = await c.match(e.request, {{ ignoreSearch: true }});
-    const net = fetch(e.request).then(r => {{ if (r.ok) c.put(e.request, r.clone()); return r; }}).catch(() => hit);
+    const hit = await c.match(req, {{ ignoreSearch: true }});
+    const net = fetch(req).then(r => {{ if (r.ok) c.put(req, r.clone()).catch(() => {{}}); return r; }}).catch(() => hit);
     return hit || net;
   }}));
 }});
