@@ -9,6 +9,13 @@ const MM = { l: 24, r: 12, t: 34, b: 30 };
 const RC = { ok: 'var(--ok)', warn: 'var(--mid)', bad: 'var(--hi)' };
 const riskOf = (over, sl) => over || sl < 0 ? 'bad' : sl < 1 ? 'warn' : 'ok';
 const BASE = 21, KMIN = .25, KMAX = 4, PAST = 60;
+let PAL = [[22, 163, 74], [233, 161, 0], [229, 55, 44]];
+const hexRgb = h => { h = String(h).trim().replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return isNaN(n) ? null : [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+function readPal() { const cs = getComputedStyle(document.documentElement); PAL = ['--ok', '--mid', '--hi'].map((v, i) => hexRgb(cs.getPropertyValue(v)) || PAL[i]); }
+/* u：0 = 一点不急（绿），1 = 到截止了（红）；中间是黄 */
+function ucol(u) { u = Math.max(0, Math.min(1, u)); const [a, b, t] = u < .5 ? [PAL[0], PAL[1], u * 2] : [PAL[1], PAL[2], (u - .5) * 2]; return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`; }
+/* 有多急：沿着这条线走了多远（越接近截止越急），和「还能拖几天」（工作量大、空闲少也算急），取更急的那个 */
+const urg = (C, s, e, sl, over) => over ? 1 : Math.max(e > s ? (C - s) / (e - s) : 1, sl == null ? 0 : sl >= 3 ? 0 : sl <= 0 ? 1 : 1 - sl / 3); // 工作量这一项只在最后 3 天起作用
 const mapEl = document.createElement('div');
 mapEl.className = 'pl';
 mapEl.innerHTML = '<div class="plane"><svg aria-hidden="true"></svg><span class="ghost" hidden></span>'
@@ -160,6 +167,7 @@ function mDraw() {
   if (PW < 60 || PH < 60) return;
   plane.classList.toggle('zy', ys() < .999);
   const x0 = MM.l, x1 = MM.l + PW, y0 = MM.t, y1 = MM.t + PH, ppd = PW / xs(), d0 = sod(P.now);
+  readPal();
   const cx = x => Math.min(x1, Math.max(x0, x)), fr = frameFor(C), nx = NX();
   let s = '';
   const tA = cx(mX(0)), tB = cx(mX(1));
@@ -185,7 +193,10 @@ function mDraw() {
     const y = mY(L.imp);
     if (y < y0 - 2 || y > y1 + 2) continue;
     const key = L.k === 'proj' ? (() => { const it = Object.values(fr).find(q => q.k === 'stage' && q.pid === L.pid); return it ? 'stage' + it.id : ''; })() : 'task' + L.id;
-    const it = key && fr[key], c = it ? RC[it.risk] : 'var(--ok)';
+    const it = key && fr[key];
+    let ss = L.s, ee = L.e; // 项目按当前阶段那一段算
+    if (L.k === 'proj' && it) { const i = L.stages.findIndex(q => q.id === it.id); ss = i > 0 ? xOf(S.dueMs(L.stages[i - 1].dueDate)) : L.s; ee = xOf(S.dueMs(L.stages[i].dueDate)); }
+    const u = urg(C, ss, ee, it ? it.sl : null, C > (L.k === 'proj' && it ? ee : L.e)), c = ucol(u);
     if (L.dn != null && L.dn <= C) { const lc = L.dn > L.e ? 'var(--hi)' : 'var(--ok)'; s += seg(L.s, L.dn, y, lc, .3, 3) + tick(mX(L.dn), y, lc); continue; }
     if (L.s > C) { s += seg(L.s, L.e, y, 'var(--mut)', .4, 2, true); continue; }
     s += seg(L.s, Math.min(C, L.e), y, c, .45, 3);
@@ -193,7 +204,7 @@ function mDraw() {
     else s += seg(L.e, C, y, 'var(--hi)', .9, 4);
     if (L.k === 'proj') for (const st of L.stages) { const sx = mX(xOf(S.dueMs(st.dueDate))); if (sx > x0 && sx < x1 && xOf(S.dueMs(st.dueDate)) < L.e) s += `<line x1="${sx}" y1="${y - 4}" x2="${sx}" y2="${y + 4}" stroke="var(--mut)" stroke-opacity=".6"/>`; }
     if (L.k === 'proj' && !it) continue; // 项目这会儿没有进行中的阶段
-    pts.push({ key: key || 'proj' + L.id, k: L.k === 'proj' ? 'stage' : 'task', id: it ? it.id : L.id, title: it ? it.title : L.title, imp: L.imp, rem: it ? it.rem : (L.rem || 60), risk: it ? it.risk : 'ok', over: C > L.e });
+    pts.push({ key: key || 'proj' + L.id, k: L.k === 'proj' ? 'stage' : 'task', id: it ? it.id : L.id, title: it ? it.title : L.title, imp: L.imp, rem: it ? it.rem : (L.rem || 60), risk: u >= .999 ? 'bad' : u >= .5 ? 'warn' : 'ok', over: C > L.e, u, color: c });
   }
   const xn = mX(nx);
   if (Math.abs(C - nx) > .02 && xn > x0 && xn < x1) s += `<line x1="${xn}" y1="${y0}" x2="${xn}" y2="${y1}" stroke="var(--acc)" stroke-opacity=".45" stroke-dasharray="2 4"/>`;
@@ -233,29 +244,80 @@ function placeLabels(items, pos, nxKey) {
   }
   return out;
 }
+let openCl = '';
+const cluEls = {};
 function placeDots(items) {
   const nx = Math.abs(C - NX()) < .02 && P.next, nxKey = nx && (nx.b.kind === 'task' || nx.b.kind === 'stage') ? nx.b.kind + nx.b.id : '';
-  const pos = {}, seen = new Set(), x = mX(C), inX = x >= MM.l - 1 && x <= MM.l + PW + 1;
+  const pos = {}, x = mX(C), inX = x >= MM.l - 1 && x <= MM.l + PW + 1;
   const maxW = Math.max(60, ...items.map(it => it.rem || 0));
   for (const it of items) pos[it.key] = { x, y: mY(it.imp), s: Math.round(12 + 12 * Math.sqrt(Math.max(0, it.rem || 0) / maxW)), vis: inX && it.imp >= view.y0 - .01 && it.imp <= view.y0 + ys() + .01 };
-  const labs = placeLabels(items, pos, nxKey);
+  /* 从上往下扫：和上一个点挨得太近（会叠在一起）就并进同一堆 */
+  const groups = [];
+  for (const it of items.filter(q => pos[q.key].vis).sort((a, b) => pos[a.key].y - pos[b.key].y)) {
+    const q = pos[it.key], g = groups[groups.length - 1];
+    if (g && q.y - g.y < (q.s + g.s) / 2 + 2) { g.m.push(it); g.y = q.y; g.s = q.s; } else groups.push({ m: [it], y: q.y, s: q.s });
+  }
+  const shown = [], clus = [];
+  for (const g of groups) {
+    if (g.m.length === 1) { shown.push(g.m[0]); continue; }
+    const top = g.m.slice().sort((a, b) => b.imp - a.imp)[0], key = 'clu' + top.key; // 一堆的颜色和位置跟最重要的那件
+    pos[key] = { x, y: pos[top.key].y, s: Math.max(26, ...g.m.map(m => pos[m.key].s + 4)), vis: true };
+    const c = { key, k: 'clu', title: `${trunc(top.title, 5)}等${g.m.length}件`, imp: top.imp, color: top.color, risk: top.risk, over: g.m.some(m => m.over), m: g.m.slice().sort((a, b) => b.imp - a.imp), nx: g.m.some(m => m.key === nxKey) };
+    shown.push(c); clus.push(c);
+  }
+  const open = clus.find(c => c.key === openCl);
+  if (!open) openCl = '';
+  if (open) { // 点开的那一堆：成员在右边排成一列，各自带名字，可以点开、可以竖着拖
+    const n = open.m.length, gap = 30, cy = pos[open.key].y, top = MM.t + 12, bot = MM.t + PH - 12;
+    let y0 = Math.min(Math.max(cy - (n - 1) * gap / 2, top), Math.max(top, bot - (n - 1) * gap));
+    open.m.forEach((m, i) => { pos[m.key] = Object.assign({}, pos[m.key], { x: x + 44, y: y0 + i * gap, vis: true, fan: true }); });
+  }
+  const labs = placeLabels(shown, pos, nxKey);
+  const seen = new Set();
   for (const it of items) {
-    const q = pos[it.key], lb = labs[it.key]; seen.add(it.key);
+    const q = pos[it.key], fan = !!q.fan, single = shown.includes(it), lb = labs[it.key]; seen.add(it.key);
     let el = dotEls[it.key];
     if (!el) { el = document.createElement('button'); el.type = 'button'; el.className = 'mdot'; el.innerHTML = '<span class="mdl"></span>'; el.style.transform = `translate(${q.x}px,${q.y}px)`; plane.insertBefore(el, tcur); dotEls[it.key] = el; bindDot(el); }
     el.dataset.k = it.k; el.dataset.id = it.id;
     el.style.setProperty('--s', q.s + 'px');
-    el.style.setProperty('--c', RC[it.risk]);
+    el.style.setProperty('--c', it.color);
     el.style.transform = `translate(${q.x}px,${q.y}px)`;
-    el.classList.toggle('gone', !q.vis);
+    el.classList.toggle('gone', !q.vis || (!single && !fan));
+    el.classList.toggle('fan', fan);
     el.classList.toggle('nx', it.key === nxKey);
     el.classList.remove('pop');
-    el.classList.toggle('l', !!lb && lb.side === 'l');
-    el.classList.toggle('u', !!lb && lb.side === 'u');
-    el.firstChild.textContent = lb ? lb.txt : '';
+    el.classList.toggle('l', !fan && !!lb && lb.side === 'l');
+    el.classList.toggle('u', !fan && !!lb && lb.side === 'u');
+    el.firstChild.textContent = fan ? trunc(it.title, 9) : lb ? lb.txt : '';
     el.setAttribute('aria-label', `${it.title}，${it.over ? '已超期' : it.risk === 'bad' ? '来不及' : it.risk === 'warn' ? '有点紧' : '来得及'}`);
   }
   for (const key in dotEls) if (!seen.has(key)) dotEls[key].classList.add('gone'); // 做完的点弹完就不能再点
+  const cseen = new Set();
+  for (const c of clus) {
+    const q = pos[c.key], lb = labs[c.key]; cseen.add(c.key);
+    let el = cluEls[c.key];
+    if (!el) {
+      el = document.createElement('button'); el.type = 'button'; el.className = 'mclu'; el.innerHTML = '<b></b><span class="mdl"></span>';
+      el.style.transform = `translate(${q.x}px,${q.y}px)`; plane.insertBefore(el, tcur); cluEls[c.key] = el;
+      el.addEventListener('pointerdown', e => e.stopPropagation());
+      el.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+      el.addEventListener('click', () => { openCl = openCl === el.dataset.key ? '' : el.dataset.key; mDraw(); });
+    }
+    el.dataset.key = c.key;
+    el.style.setProperty('--s', q.s + 'px');
+    el.style.setProperty('--c', c.color);
+    el.style.transform = `translate(${q.x}px,${q.y}px)`;
+    el.firstChild.textContent = c.m.length;
+    el.classList.remove('gone');
+    el.classList.toggle('on', c.key === openCl);
+    el.classList.toggle('nx', c.nx);
+    el.classList.toggle('l', !!lb && lb.side === 'l');
+    el.classList.toggle('u', !!lb && lb.side === 'u');
+    el.lastChild.textContent = c.key === openCl ? '' : lb ? lb.txt : '';
+    el.setAttribute('aria-label', `${c.m.length} 件事叠在一起：${c.m.map(m => m.title).join('、')}，点开看`);
+  }
+  for (const key in cluEls) if (!cseen.has(key)) { cluEls[key].remove(); delete cluEls[key]; }
+  plane.classList.toggle('cluon', !!openCl);
   $('i', park).textContent = state.odds.length;
   park.classList.toggle('on', oddOpen);
   mreset.hidden = true;
@@ -263,7 +325,7 @@ function placeDots(items) {
 }
 function renderInfo(items) {
   const now = Math.abs(C - NX()) < .02, back = atHome() ? '' : '<button type="button" class="rnow">回到今天</button>';
-  if (now) { rinfo.innerHTML = `<span><i class="lg" style="background:var(--ok)"></i>来得及 <i class="lg" style="background:var(--mid)"></i>有点紧 <i class="lg" style="background:var(--hi)"></i>来不及</span>${back || '<span class="tip">点空白处加一件事</span>'}`; return; }
+  if (now) { rinfo.innerHTML = `<span><i class="lgg"></i>越接近截止越红</span>${back || '<span class="tip">点空白处加一件事</span>'}`; return; }
   const d = Math.floor(C), dt = new Date(dStart(d)), bad = items.filter(it => it.risk === 'bad').length;
   const when = `${d === 0 ? '今天' : d === 1 ? '明天' : d === -1 ? '昨天' : d > 0 ? `${d} 天后` : `${-d} 天前`} ${dt.getMonth() + 1}/${dt.getDate()}`;
   rinfo.innerHTML = `<span><b>${when}</b> · ${C > NX() ? (bad ? `不动手的话 <em>${bad} 件来不及</em>` : '不动手也都来得及') : '按当时的记录推算'}</span>${back}`;
@@ -339,6 +401,7 @@ tpill.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 
 
 /* 点空白处：点的那天是截止日，点的高度是重要程度 */
 function bgTap(px, py) {
+  if (openCl) { openCl = ''; return mDraw(); }
   if (oddOpen) { oddOpen = false; park.classList.remove('on'); return placeOdd(); }
   const r = plane.getBoundingClientRect(), lx = px - r.left, ly = py - r.top;
   if (lx < MM.l || lx > MM.l + PW || ly < MM.t || ly > MM.t + PH) return;
@@ -361,7 +424,7 @@ const fling = v => {
   };
   inert = requestAnimationFrame(step);
 };
-const onBg = e => !e.target.closest('.mdot,.park,.mreset,.oit,.tpill');
+const onBg = e => !e.target.closest('.mdot,.mclu,.park,.mreset,.oit,.tpill');
 plane.addEventListener('touchstart', e => {
   cancelAnimationFrame(inert); cancelAnimationFrame(mtw);
   if (e.touches.length === 2) {

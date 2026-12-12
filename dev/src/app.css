@@ -318,3 +318,24 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .tpill{position:absolute;top:3px;left:0;transform:translateX(-50%);min-width:54px;min-height:28px;padding:0 10px;border:0;border-radius:999px;background:var(--acc);color:var(--fabfg);font-size:13px;font-weight:800;white-space:nowrap;pointer-events:auto;touch-action:none;cursor:ew-resize;box-shadow:0 4px 10px -4px rgba(var(--acc-rgb),.75)}
 .tpill::before{content:"";position:absolute;inset:-8px -8px}
 .tcur.out .tpill{background:var(--ink);color:var(--bg)}
+
+/* ---- 3.2: 叠在一起的点合成带数字的点；颜色随截止逼近由绿变红 ---- */
+.mclu{position:absolute;left:0;top:0;z-index:1;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid var(--card);background:var(--c);color:#fff;transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s}
+.mclu b{font-size:13px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.mclu::before{content:"";position:absolute;inset:-8px}
+.mclu .mdl{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%)}
+.mclu.l .mdl{left:auto;right:calc(100% + 6px)}
+.mclu.u .mdl{left:0;top:auto;bottom:calc(100% + 1px);transform:none}
+.mclu.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
+.mclu.nx{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--acc)}
+.plane.live .mclu{transition:background-color .5s,opacity .3s}
+.plane.cluon>svg{opacity:.3}
+.plane.cluon .mdot:not(.fan):not(.gone),.plane.cluon .mclu:not(.on){opacity:.15;pointer-events:none}
+.mdot.fan{z-index:2}
+.lgg{display:inline-block;width:40px;height:8px;margin-right:6px;border-radius:4px;vertical-align:1px;background:linear-gradient(90deg,var(--ok),var(--mid),var(--hi))}
+.tcur{z-index:auto}
+.tcur i{z-index:0}
+.mdot{z-index:1}
+.mclu{z-index:1}
+.mdot.fan{z-index:2}
+.tpill{z-index:3}
