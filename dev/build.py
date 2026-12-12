@@ -19,7 +19,11 @@ VERSION_ = (R / 'VERSION').read_text().strip()
 app = app.replace('__VER__', VERSION_)
 VERSION = (R / 'VERSION').read_text().strip() if (R / 'VERSION').exists() else '1'
 
-PWA = "if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}"
+# 自动更新：打开或从后台切回来时检查新版；新版接管后自动刷新一次（第一次安装不刷新）
+PWA = ("if('serviceWorker' in navigator&&location.protocol==='https:'){const sw=navigator.serviceWorker;let had=!!sw.controller,done=false;"
+       "sw.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}had=true});"
+       "addEventListener('load',()=>{sw.register('sw.js').then(r=>r.update()).catch(()=>{})});"
+       "document.addEventListener('visibilitychange',()=>{if(!document.hidden)sw.getRegistration().then(r=>r&&r.update()).catch(()=>{})})}")
 
 dist = R / 'dist'
 dist.mkdir(exist_ok=True)
