@@ -7,3 +7,7 @@
 - `node dev/test.js` 运行排程算法的测试。
 
 数据只保存在你自己的设备上（浏览器本地存储），不会上传到这个仓库。
+
+## 态势图（原型）
+
+`taishi/` 是任务态势图：顶部直接告诉你下一件该做什么，下面一张「日历 × 重要程度」的平面，每件事钉在截止那天，颜色表示来不来得及。源文件在 `dev/taishi/`：改 `taishi.html` 后运行 `python3 dev/taishi/build_taishi.py`，把生成的 `dist-taishi/` 里的文件复制到 `taishi/`。
