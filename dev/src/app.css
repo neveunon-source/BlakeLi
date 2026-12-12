@@ -284,3 +284,27 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .plane.oddon>svg{opacity:.3}
 .plane.oddon .mdot:not(.gone){opacity:.15;pointer-events:none}
 .ver{margin:18px 0 0;text-align:center;font-size:13px;color:var(--mut)}
+
+/* ---- v12: 横轴是紧急程度，下面一条能左右滑的日期尺 ---- */
+.plane svg text.q{font-size:13px;font-weight:700}
+.plane.scrub .mdot{transition:transform .2s ease-out,background-color .2s,opacity .2s}
+.rwrap{position:relative;margin-top:8px}
+.ruler{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:14px;background:var(--card)}
+.ruler::-webkit-scrollbar{display:none}
+.ruler:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rpad{flex:none}
+.rd{flex:none;width:46px;height:56px;display:grid;justify-items:center;align-content:center;padding:0;border:0;background:none;scroll-snap-align:center;color:var(--ink)}
+.rd small{font-size:13px;line-height:1.2;color:var(--mut)}
+.rd b{font-size:17px;line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums}
+.rd i{width:5px;height:5px;margin-top:1px;border-radius:50%;background:var(--mut)}
+.rd i.no{visibility:hidden}
+.rd.past b{color:var(--mut);font-weight:600}
+.rd.now small,.rd.now b{color:var(--acc)}
+.rmark{position:absolute;top:3px;bottom:3px;left:50%;width:44px;margin-left:-22px;border-radius:11px;box-shadow:inset 0 0 0 2px var(--acc);pointer-events:none}
+.rinfo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 10px;min-height:40px;margin:2px 2px 0;font-size:13px;color:var(--mut)}
+.rinfo b{color:var(--ink)}
+.rinfo em{font-style:normal;color:var(--hi);font-weight:700}
+.rinfo .tip{color:var(--acc);font-weight:700}
+.rinfo .lg{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 6px;vertical-align:1px}
+.rinfo .lg:first-child{margin-left:0}
+.rnow{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;white-space:nowrap}
