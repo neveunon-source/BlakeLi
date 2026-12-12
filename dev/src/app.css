@@ -283,3 +283,4 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .plane>svg{transition:opacity .3s}
 .plane.oddon>svg{opacity:.3}
 .plane.oddon .mdot:not(.gone){opacity:.15;pointer-events:none}
+.ver{margin:18px 0 0;text-align:center;font-size:13px;color:var(--mut)}

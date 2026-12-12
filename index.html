@@ -302,6 +302,7 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .plane>svg{transition:opacity .3s}
 .plane.oddon>svg{opacity:.3}
 .plane.oddon .mdot:not(.gone){opacity:.15;pointer-events:none}
+.ver{margin:18px 0 0;text-align:center;font-size:13px;color:var(--mut)}
 
 /* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
    :root[data-mode=dark] = 深色暖橙；:root[data-mode=dark][data-pal=teal] = 深色松青（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
@@ -1069,7 +1070,8 @@ function viewSet() {
   <div class="grp sm"><h3>外观</h3>
     <div class="setrow"><span>明暗</span><div class="seg segsm" role="group" aria-label="浅色或深色">${APPEAR.map(([k, l]) => `<button type="button" data-appear="${k}" aria-pressed="${(st.appearance || 'system') === k}">${l}</button>`).join('')}</div></div>
     <div class="setrow"><span>配色</span><div class="palrow">${PALS.map(([k, l, , c]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div></div>
-  <div class="grp sm"><h3>数据</h3><div class="acts">${hasSample() ? '<button type="button" class="sec2" data-clearsample>清除示例</button>' : ''}<button type="button" class="sec2 del" data-clearall>清空全部</button></div></div>`;
+  <div class="grp sm"><h3>数据</h3><div class="acts">${hasSample() ? '<button type="button" class="sec2" data-clearsample>清除示例</button>' : ''}<button type="button" class="sec2 del" data-clearall>清空全部</button></div></div>
+  <p class="ver">排好 第 9 版</p>`;
 }
 const VIEWS = { today: viewToday, cal: viewCal, list: viewList, set: viewSet };
 function render() {
