@@ -20,3 +20,6 @@ DARK .panel{box-shadow:0 -1px 0 var(--line2)}
 DARK .panel .seg{background:var(--field)}
 DARK .note{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),.35)}
 DARK .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
+DARK .nxc{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
+DARK .plane{box-shadow:inset 0 0 0 1px var(--line)}
+DARKT .nxc{background:linear-gradient(160deg,#0f3a33 0%,var(--card) 70%)}

@@ -254,6 +254,52 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .palrow button[aria-pressed=true]{border-color:var(--acc);color:var(--ink)}
 .palrow i{width:14px;height:14px;border-radius:50%;flex:none}
 
+/* ---- v3: 首页 = 下一件 + 态势图 ---- */
+.nxc{margin:14px 0 0;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 2px var(--acc);transition:opacity .25s}
+.nxc.ticking{opacity:.45}
+.nxc .k{display:block;font-size:13px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+.nxc>b{display:block;margin-top:2px;font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere}
+.nxc small{display:block;margin-top:1px;font-size:14px;color:var(--mut)}
+.nxc p{margin:8px 0 0;font-size:15px}
+.nxc .nxw{margin-top:4px;font-size:14px;color:var(--mut)}
+.acts2{display:flex;gap:10px;margin-top:12px}
+.acts2 .go{flex:1;min-height:46px;border:0;border-radius:13px;background:var(--acc);color:var(--fabfg);font-size:16px;font-weight:800}
+.acts2 .adj{min-height:46px;padding:0 18px;border-radius:13px;border:1px solid var(--line2);background:var(--field);font-size:15px;font-weight:700}
+.pl{margin-top:12px}
+.plane{position:relative;width:100%;aspect-ratio:1/1;max-height:min(600px,66vh);border-radius:18px;background:var(--card);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.plane>svg{position:absolute;inset:0;width:100%;height:100%}
+.plane svg text{font-size:13px;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px;font-variant-numeric:tabular-nums}
+.mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s;touch-action:none}
+.mdot::before{content:"";position:absolute;inset:calc(min(0px,(var(--s) - 40px)/2))}
+.mdot.hol{background:var(--card);border-color:var(--mut)}
+.plane.live .mdot,.mdot.drag{transition:background-color .5s,opacity .3s}
+.mdot.nx{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--acc)}
+.mdot.gone{opacity:0;pointer-events:none}
+.mdot.pop{scale:1.9;opacity:0}
+.mdl{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 6px var(--card);pointer-events:none}
+.mdot.l .mdl{left:auto;right:calc(100% + 6px)}
+.mdot.u .mdl{left:0;top:auto;bottom:calc(100% + 1px);transform:none}
+.mdot.hol .mdl{font-weight:600;color:var(--mut)}
+.park{position:absolute;left:12px;bottom:40px;display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;font-size:13px;font-weight:700;color:var(--mut)}
+.park i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px dashed var(--mut);background:var(--card);color:var(--ink);font-style:normal;font-size:14px;font-variant-numeric:tabular-nums}
+.park span{text-shadow:0 0 3px var(--card),0 0 3px var(--card)}
+.park.on,.park.on i{color:var(--ink);border-color:var(--ink);border-style:solid}
+.oit{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;padding:0;border-radius:50%;border:2px solid var(--card);background:var(--mut);transition:transform .35s cubic-bezier(.3,.7,.2,1),opacity .25s}
+.oit::before{content:"";position:absolute;inset:-12px}
+.oit span{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:600;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 6px var(--card);pointer-events:none}
+.oit.off{opacity:0;pointer-events:none}
+.mreset{position:absolute;right:10px;top:5px;min-height:26px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
+.ghost{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.5px solid var(--acc);background:rgba(var(--acc-rgb),.2);pointer-events:none;animation:gh 1.2s ease-in-out infinite}
+@keyframes gh{50%{box-shadow:0 0 0 8px rgba(var(--acc-rgb),.14)}}
+.mleg{display:flex;flex-wrap:wrap;gap:2px 12px;margin:8px 2px 0;font-size:13px;color:var(--mut)}
+.mleg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.mleg .tip{color:var(--acc);font-weight:700}
+.sech{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 10px;margin:24px 0 0}
+.sech h3{margin:0;font-size:18px;font-weight:800}
+.sech span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.sech .link{min-height:36px;font-size:14px}
+.dot.od{background:transparent;border:2px dashed var(--mut)}
+
 /* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
    :root[data-mode=dark] = 深色暖橙；:root[data-mode=dark][data-pal=teal] = 深色松青（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
 :root[data-mode=dark]{color-scheme:dark;--bg:#131110;--ink:#f3eee8;--mut:#a39b92;--line:#2a2623;--line2:#3b3632;--card:#1e1b18;--field:#2a2622;--inbg:#2a2622;--sheet:#1e1b18;--tabbg:rgba(26,23,20,.94);--segon:#403a35;--barbg:#3a3430;--barfg:#ff6a2b;--acc:#ff6a2b;--acc-rgb:255,106,43;--hi:#ff5f52;--mid:#ffbf3c;--lo:#8d93a1;--ok:#3fcf78;--bad:#ff7468;--warnbg:#2f1a15;--capbg:linear-gradient(155deg,#2e2019 0%,#1e1b18 62%);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--acc);--prifg:#fff;--fabfg:#fff;--toastacc:#d9480f}
@@ -276,6 +322,9 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 :root[data-mode=dark] .panel .seg{background:var(--field)}
 :root[data-mode=dark] .note{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),.35)}
 :root[data-mode=dark] .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
+:root[data-mode=dark] .nxc{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
+:root[data-mode=dark] .plane{box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-mode=dark][data-pal=teal] .nxc{background:linear-gradient(160deg,#0f3a33 0%,var(--card) 70%)}
 /* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
    :root:not([data-mode])[data-theme=dark] = 深色暖橙；:root:not([data-mode])[data-theme=dark][data-pal=teal] = 深色松青（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
 :root:not([data-mode])[data-theme=dark]{color-scheme:dark;--bg:#131110;--ink:#f3eee8;--mut:#a39b92;--line:#2a2623;--line2:#3b3632;--card:#1e1b18;--field:#2a2622;--inbg:#2a2622;--sheet:#1e1b18;--tabbg:rgba(26,23,20,.94);--segon:#403a35;--barbg:#3a3430;--barfg:#ff6a2b;--acc:#ff6a2b;--acc-rgb:255,106,43;--hi:#ff5f52;--mid:#ffbf3c;--lo:#8d93a1;--ok:#3fcf78;--bad:#ff7468;--warnbg:#2f1a15;--capbg:linear-gradient(155deg,#2e2019 0%,#1e1b18 62%);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--acc);--prifg:#fff;--fabfg:#fff;--toastacc:#d9480f}
@@ -298,6 +347,9 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 :root:not([data-mode])[data-theme=dark] .panel .seg{background:var(--field)}
 :root:not([data-mode])[data-theme=dark] .note{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),.35)}
 :root:not([data-mode])[data-theme=dark] .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
+:root:not([data-mode])[data-theme=dark] .nxc{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
+:root:not([data-mode])[data-theme=dark] .plane{box-shadow:inset 0 0 0 1px var(--line)}
+:root:not([data-mode])[data-theme=dark][data-pal=teal] .nxc{background:linear-gradient(160deg,#0f3a33 0%,var(--card) 70%)}
 @media (prefers-color-scheme:dark){
 /* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
    :root:not([data-mode]):not([data-theme=light]) = 深色暖橙；:root:not([data-mode]):not([data-theme=light])[data-pal=teal] = 深色松青（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
@@ -321,6 +373,9 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 :root:not([data-mode]):not([data-theme=light]) .panel .seg{background:var(--field)}
 :root:not([data-mode]):not([data-theme=light]) .note{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),.35)}
 :root:not([data-mode]):not([data-theme=light]) .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
+:root:not([data-mode]):not([data-theme=light]) .nxc{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
+:root:not([data-mode]):not([data-theme=light]) .plane{box-shadow:inset 0 0 0 1px var(--line)}
+:root:not([data-mode]):not([data-theme=light])[data-pal=teal] .nxc{background:linear-gradient(160deg,#0f3a33 0%,var(--card) 70%)}
 }
 </style>
 </head>
@@ -474,7 +529,7 @@ const Sched = (() => {
     const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
     const todayKey = ymd(d0);
     const T = tasks.filter(t => !t.doneAt && t.mins > 0).map(t => ({
-      id: t.id, rem: Math.round(t.mins) * MIN, imp: t.imp || 2, split: t.split !== false, due: dueMs(t.dueDate, t.dueTime),
+      id: t.id, rem: Math.round(t.mins) * MIN, imp: t.imp != null ? +t.imp : .55, split: t.split !== false, due: dueMs(t.dueDate, t.dueTime),
       created: t.created || 0, pinDate: t.pinDate || '', pinTime: t.pinTime || '', pieces: [], left: 0, pinned: ''
     }));
     const maxDue = T.reduce((m, t) => Math.max(m, t.due), now);
@@ -612,7 +667,7 @@ const Sched = (() => {
       delete D.jobs;
     }
     blocks.sort((a, b) => a.s - b.s);
-    return { days, dmap, info, stageInfo, blocks, end, todayKey, now };
+    return { days, dmap, info, stageInfo, blocks, end, todayKey, now, slots };
   }
 
   return { plan, eventsOn, windowsFor, habitActive, simulate, merge, subtract, take, dueMs, ymd, parseYmd, hm, at, addDay, ceilQ, PARTS, MIN, DAY };
@@ -629,7 +684,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const WDS = '日一二三四五六';
-const IMP = { 3: '高', 2: '中', 1: '低' };
+const IMPV = { 3: .85, 2: .55, 1: .25 };
+const IMPS = [['高', .85], ['中', .55], ['低', .25]];
+const impTxt = v => v >= .7 ? '高' : v >= .4 ? '中' : '低';
+const impC = v => v >= .7 ? 'i3' : v >= .4 ? 'i2' : 'i1';
 const REP = { none: '', daily: '每天', weekdays: '工作日', weekly: '每周' };
 const PART = { any: '不限时段', am: '早上', pm: '下午', eve: '晚上' };
 const PCOL = ['#3b6cff', '#0f9d8a', '#8b5cf6', '#d6409f', '#0891b2'];
@@ -661,16 +719,18 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const defaults = () => ({ windows: [{ s: '08:00', e: '23:00' }], days: [1, 1, 1, 1, 1, 1, 1], mode: 'imp', minBlock: 15, overrides: {}, appearance: 'system', palette: 'orange' });
 function seed() {
   const now = Date.now(), today = offYmd(0);
-  const T = (title, mins, imp, d, time = '', split = true) => ({ id: uid(), title, mins, total: mins, imp, dueDate: offYmd(d), dueTime: time, split, created: now, sample: true });
+  const T = (title, mins, imp, d, time = '', split = true, ago = 0) => ({ id: uid(), title, mins, total: mins, imp, dueDate: offYmd(d), dueTime: time, split, created: addDays(now, -ago), sample: true });
+  const done = Object.assign(T('联系车主约看车', 30, .6, -1, '', true, 3), { mins: 0, lastMins: 30, doneAt: addDays(now, -1) });
   return {
-    v: 2,
-    tasks: [T('剪辑新视频', 120, 3, 2), T('回复客户询价', 30, 3, 1, '12:00'), T('整理报价单', 60, 2, 3), T('拍车源照片', 90, 2, 4, '', false), T('更新朋友圈文案', 20, 1, 2)],
+    v: 3,
+    tasks: [T('寄回车辆合同', 30, .7, -1, '', true, 4), T('回复客户询价', 30, .85, 1, '12:00', true, 1), T('剪辑新视频', 120, .8, 2, '', true, 2), T('更新朋友圈文案', 20, .2, 2), T('整理报价单', 60, .45, 3, '', true, 1), T('拍车源照片', 90, .6, 5, '', false), T('提交报告', 360, .75, 9, '', true, 3), done],
     events: [{ id: uid(), title: '客户看车', date: offYmd(1), start: '10:00', end: '11:00', repeat: 'none', sample: true }],
     projects: [],
     habits: [
       { id: uid(), title: '背单词', kind: 'fixed', time: '08:00', mins: 30, part: 'any', days: ALLD.slice(), start: today, log: {}, sample: true },
       { id: uid(), title: '读书', kind: 'flex', time: '', mins: 30, part: 'eve', days: ALLD.slice(), start: today, log: {}, sample: true }
     ],
+    odds: ['把资料发给王总', '最近去理个发', '想喝杯咖啡'].map(title => ({ id: uid(), title, created: now, sample: true })),
     dayPins: {},
     settings: defaults()
   };
@@ -690,6 +750,10 @@ function normalize(s) {
     if (w.length === 1 && w[0].s === '09:00' && w[0].e === '12:00') s.settings.windows = [{ s: '08:00', e: '23:00' }];
     s.v = 2;
   }
+  s.odds = Array.isArray(s.odds) ? s.odds.filter(o => o && o.id && o.title) : [];
+  if (s.v < 3) { s.tasks.forEach(t => { if (IMPV[t.imp]) t.imp = IMPV[t.imp]; }); s.v = 3; } // 第三版：重要程度从 高/中/低 变成 0–1，可以在图上拖
+  s.tasks.forEach(t => { t.imp = Math.min(.99, Math.max(.01, +t.imp || .55)); });
+  s.projects.forEach(p => { p.imp = p.imp == null ? .8 : Math.min(.99, Math.max(.01, +p.imp || .8)); });
   for (const k of Object.keys(s.settings.overrides)) if (k < today) delete s.settings.overrides[k];
   for (const k of Object.keys(s.dayPins)) if (k < today) delete s.dayPins[k];
   s.tasks.forEach(t => { if (t.pinDate && t.pinDate < today) { t.pinDate = ''; t.pinTime = ''; } });
@@ -705,7 +769,7 @@ let tab = pget('tab', 'today'); if (tab === 'plan') tab = 'cal'; if (!['today', 
 let seg = 'tasks';
 const thisMonth = () => { const d = new Date(); return S.ymd(new Date(d.getFullYear(), d.getMonth(), 1)); };
 let calMonth = thisMonth(), calSel = '';
-const hasSample = () => state.tasks.some(t => t.sample) || state.events.some(e => e.sample) || state.habits.some(h => h.sample);
+const hasSample = () => state.tasks.some(t => t.sample) || state.events.some(e => e.sample) || state.habits.some(h => h.sample) || state.odds.some(o => o.sample);
 
 /* ---------- 撤销提示 ---------- */
 let toastTimer;
@@ -734,8 +798,17 @@ function compute() {
   state.habits.forEach(h => { hById[h.id] = h; });
   state.projects.forEach((p, i) => { pById[p.id] = p; pcol[p.id] = PCOL[i % PCOL.length]; p.stages.forEach(s => { sById[s.id] = { s, p }; }); });
   const add = (k, m) => { (dueOn[k] = dueOn[k] || []).push(m); };
-  state.tasks.forEach(t => { if (!t.doneAt) add(t.dueDate, { c: `var(--${['', 'lo', 'mid', 'hi'][t.imp]})`, label: t.title, sq: false }); });
+  state.tasks.forEach(t => { if (!t.doneAt) add(t.dueDate, { c: `var(--${{ i3: 'hi', i2: 'mid', i1: 'lo' }[impC(t.imp)]})`, label: t.title, sq: false }); });
   state.projects.forEach(p => p.stages.forEach(s => { if (s.dueDate && !s.doneAt) add(s.dueDate, { c: pcol[p.id], label: `${p.title} · ${s.title}`, sq: true }); }));
+  P.next = findNext();
+}
+/* 下一件：从现在起第一段要做的事（任务、项目份额、每日计划），一周内找不到就算没有 */
+function findNext() {
+  for (const D of P.days) {
+    if (D.d0 > P.now + 7 * 864e5) break;
+    for (const b of D.blocks) if (b.e > P.now && b.kind !== 'event' && !(b.kind === 'fhabit' && b.done)) return { D, b };
+  }
+  return null;
 }
 function streak(h) {
   if (!h) return 0;
@@ -774,8 +847,8 @@ function row(b, D, live) {
   if (b.kind === 'task') {
     const t = byId[b.id]; if (!t) return '';
     const inf = P.info[b.id];
-    title = t.title; cls = `i${t.imp}`;
-    meta = [`<span class="chip i${t.imp}">${IMP[t.imp]}</span>`, `截止 ${esc(dueText(t, P.now))}`, dur(len) + (b.parts > 1 ? ` · 第${b.part}/${b.parts}段` : '')];
+    title = t.title; cls = impC(t.imp);
+    meta = [`<span class="chip ${cls}">${impTxt(t.imp)}</span>`, `截止 ${esc(dueText(t, P.now))}`, dur(len) + (b.parts > 1 ? ` · 第${b.part}/${b.parts}段` : '')];
     if (inf && inf.late) meta.push('<b class="late-t">会超期</b>');
   } else if (b.kind === 'stage') {
     const x = sById[b.id]; if (!x) return '';
@@ -816,22 +889,55 @@ function lateCard() {
 }
 const sampleNote = () => hasSample() ? '<div class="note"><span>现在显示的是示例</span><button type="button" class="link" data-clearsample>清除示例</button></div>' : '';
 
-/* ---------- 今天 ---------- */
+/* ---------- 今天：下一件 + 态势图 + 今天的时间表 ---------- */
+function nextCard() {
+  const nx = P.next, now = P.now;
+  if (!nx) {
+    const any = state.tasks.some(t => !t.doneAt) || state.projects.length || state.habits.length;
+    return `<div class="nxc"><span class="k">下一件</span><b>${any ? '暂时没有要做的事' : '还没有安排'}</b><p>${any ? '这一周排好的都做完了。' : '在下面的图上点一下，或者点右下角的 +，加一件事。'}${state.odds.length ? `有空可以清一清零碎事（${state.odds.length} 件）。` : ''}</p></div>`;
+  }
+  const { D, b } = nx, len = b.e - b.s, cur = b.s <= now + 6e4;
+  const when = cur ? `现在 → ${hhmm(b.e)}` : `${D.key === P.today ? '' : relDay(b.s, now) + ' '}${hhmm(b.s)} 开始`;
+  let title = '', small = '', why = '', btn = '';
+  if (b.kind === 'task') {
+    const t = byId[b.id], inf = P.info[b.id] || {}, due = S.dueMs(t.dueDate, t.dueTime);
+    const top = state.tasks.filter(x => !x.doneAt).sort((x, y) => y.imp - x.imp)[0];
+    title = t.title;
+    small = `截止 ${esc(dueText(t, now))} · 还要 ${durM(t.mins)}${b.parts > 1 ? ` · 这次 ${dur(len)}` : ''}`;
+    if (due < now) why = `已经超期 ${lateLen(now - due)}，先把它做掉。`;
+    else if (inf.late) why = `按现在的时间排不下，会晚 ${lateLen(inf.lateBy)}。先做它，再看要不要延后截止。`;
+    else if (b.pinned) why = '这是你自己定的时间。';
+    else if (top && top.id === t.id) why = '它是现在最重要的事，先做它也不会让别的事赶不上截止。';
+    else if (top && due < S.dueMs(top.dueDate, top.dueTime)) why = `它${relDay(due, now)}截止，得先做掉；更重要的「${esc(top.title)}」晚一点做也来得及。`;
+    else why = '按这个顺序做，所有事都赶得上截止。';
+    btn = t.mins - Math.round(len / 6e4) <= 0 ? '做完了' : '做完这一段';
+  } else if (b.kind === 'stage') {
+    const x = sById[b.id], i = P.stageInfo[b.id] || {};
+    title = x.s.title;
+    small = `${esc(x.p.title)} · 阶段截止 ${relDay(keyMs(x.s.dueDate), now)} · 这次 ${dur(len)}`;
+    why = i.quotaToday ? `长期项目按天平均分：今天要做 ${durM(i.quotaToday)}${i.doneToday ? `，已经做了 ${durM(i.doneToday)}` : ''}。` : '长期项目按天平均分到的份额。';
+    if (i.late) why += '按现在的进度会赶不上，能多做就多做一点。';
+    btn = '做完这一段';
+  } else {
+    const h = hById[b.id], n = streak(h);
+    title = h.title; small = `每日计划 · ${dur(len)}`;
+    why = n ? `已经连续 ${n} 天了。` : '每天的固定计划，今天还没打卡。';
+    btn = D.key <= P.today ? '打卡' : '';
+  }
+  const ev = D.blocks.find(x => x.kind === 'event' && x.s >= Math.max(now, b.s) && x.s < b.e + 18e5);
+  const evT = ev && (state.events.find(e => e.id === ev.id) || {}).title;
+  return `<div class="nxc"><span class="k">下一件 · ${when}</span><b>${esc(title)}</b><small>${small}</small><p>${why}</p>${evT ? `<p class="nxw">${hhmm(ev.s)} 有「${esc(evT)}」，到点停下。</p>` : ''}<div class="acts2">${btn ? `<button type="button" class="go" data-tick="${D.key}|${b.kind}|${b.id}|${len}|0">${btn}</button>` : ''}<button type="button" class="adj" data-blk="${D.key}|${b.kind}|${b.id}|${b.s}|${b.e}">调整</button></div></div>`;
+}
 function viewToday() {
   const now = P.now, D = P.dmap[P.today], today = new Date(now);
-  const wins = S.windowsFor(today, state.settings);
-  const ov = !!state.settings.overrides[P.today];
-  const winTxt = wins.length ? wins.map(w => `${w.s}–${w.e}`).join('、') : '今天不安排';
+  const wins = S.windowsFor(today, state.settings), ov = !!state.settings.overrides[P.today];
   const used = D ? D.used : 0, avail = D ? D.avail : 0;
-  const pct = avail ? Math.min(100, Math.round(used / avail * 100)) : 0;
-  let h = sampleNote() + lateCard();
-  h += `<div class="cap">${avail
-    ? `<div class="big"><b>${dur(used)}</b><span>已排 / 剩余可用 ${dur(avail)}</span></div><div class="bar${used >= avail - 6e4 ? ' full' : ''}"><i style="width:${pct}%"></i></div>`
-    : `<div class="big"><b>${wins.length ? '今天没有剩余可用时间' : '今天不安排任务'}</b></div>`}<div class="caprow"><span>可用时间 ${winTxt}${ov ? '（今天单独设置）' : ''}</span><button type="button" class="link" data-today>改今天</button></div></div>`;
+  let h = sampleNote() + nextCard() + '<div id="mapslot"></div>';
+  h += `<div class="sech"><h3>今天的安排</h3><span>${avail ? `已排 ${fmtH(used)} · 剩余可用 ${fmtH(avail)}` : wins.length ? '没有剩余可用时间' : '今天不安排'}${ov ? '（单独设置）' : ''}<button type="button" class="link" data-today>改今天</button></span></div>`;
   const rows = rowsFor(D, true);
   const anything = state.tasks.some(t => !t.doneAt) || state.habits.length || state.projects.length;
   if (rows) h += rows;
-  else if (!anything) h += '<div class="empty"><b>还没有安排</b>点右下角的 + 添加任务、项目或每日计划。</div>';
+  else if (!anything) h += '<div class="empty"><b>还没有安排</b>在上面的图上点一下，或者点右下角的 +。</div>';
   else if (avail) h += '<div class="empty"><b>今天没有要做的事</b>可以休息一下。</div>';
   const hasJob = D && D.blocks.some(b => b.kind !== 'event' && b.kind !== 'fhabit' && b.e > now);
   if (!hasJob) {
@@ -883,7 +989,7 @@ function taskItem(t) {
   const inf = P.info[t.id]; let st = '', bad = false;
   if (inf) { if (inf.late) { st = lateText(t); bad = true; } else st = relDay(inf.finish, P.now) + '做完'; }
   const pin = t.pinDate ? ` · 已定在${relDay(keyMs(t.pinDate), P.now)}${t.pinTime ? ' ' + t.pinTime : ''}` : '';
-  return `<button type="button" class="item" data-edit="${t.id}"><span class="dot i${t.imp}"></span><span class="it"><b>${esc(t.title)}</b><small>还需 ${durM(t.mins)} · 截止 ${esc(dueText(t, P.now))}${t.split === false ? ' · 一次做完' : ''}${pin}</small></span><em class="${bad ? 'bad' : ''}">${st}</em></button>`;
+  return `<button type="button" class="item" data-edit="${t.id}"><span class="dot ${impC(t.imp)}"></span><span class="it"><b>${esc(t.title)}</b><small>还需 ${durM(t.mins)} · 截止 ${esc(dueText(t, P.now))}${t.split === false ? ' · 一次做完' : ''}${pin}</small></span><em class="${bad ? 'bad' : ''}">${st}</em></button>`;
 }
 function projCard(p) {
   const col = pcol[p.id];
@@ -916,7 +1022,8 @@ function viewList() {
   let h = `<div class="seg" role="group" aria-label="分类">${segs.map(([k, l]) => `<button type="button" data-seg="${k}" aria-pressed="${seg === k}">${l}</button>`).join('')}</div>`;
   if (seg === 'tasks') {
     const list = state.tasks.filter(t => !t.doneAt).sort((a, b) => (P.info[a.id] ? P.info[a.id].finish : 9e15) - (P.info[b.id] ? P.info[b.id].finish : 9e15));
-    h += list.length ? list.map(taskItem).join('') : '<div class="empty"><b>没有待办任务</b>点右下角的 + 添加。</div>';
+    h += lateCard() + (list.length ? list.map(taskItem).join('') : '<div class="empty"><b>没有待办任务</b>点右下角的 + 添加。</div>');
+    if (state.odds.length) h += `<h3 class="sec">零碎事</h3>${state.odds.map(o => `<button type="button" class="item" data-odd="${o.id}"><span class="dot od"></span><span class="it"><b>${esc(o.title)}</b><small>不排进日程，想起来就做</small></span><em></em></button>`).join('')}`;
   } else if (seg === 'projects') {
     h += state.projects.length ? state.projects.map(projCard).join('') : '<div class="empty"><b>还没有项目</b>论文这类要做很久、分好几个阶段的事，可以建成项目。点右下角的 +，选「项目」，里面有论文模板。</div>';
   } else if (seg === 'habits') {
@@ -966,15 +1073,17 @@ function render() {
   applyTheme();
   compute();
   const now = P.now, todo = state.tasks.filter(t => !t.doneAt);
+  const doneN = state.tasks.filter(t => t.doneAt && t.doneAt >= sod(now)).length + state.habits.filter(h => h.log && h.log[P.today]).length;
   const heads = {
-    today: ['今天', `${md(now)} ${WD[new Date(now).getDay()]}`],
+    today: ['今天', `${md(now)} ${WD[new Date(now).getDay()]} · 还有 ${todo.length} 件事${doneN ? `，今天做完 ${doneN} 件` : ''}`],
     cal: ['日历', '点某一天看当天的安排'],
-    list: ['清单', `${todo.length} 个任务 · ${state.projects.length} 个项目 · ${state.habits.length} 个每日计划`],
+    list: ['清单', `${todo.length} 个任务 · ${state.odds.length} 件零碎事 · ${state.projects.length} 个项目 · ${state.habits.length} 个每日计划`],
     set: ['设置', '排程规则、备份和外观']
   };
   $('#h1').textContent = heads[tab][0];
   $('#sub').textContent = heads[tab][1];
   $('#view').innerHTML = VIEWS[tab]();
+  const slot = $('#mapslot'); if (slot) { slot.replaceWith(mapEl); drawMap(); }
   $$('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
   $('#fab').hidden = tab === 'set';
 }
@@ -1004,12 +1113,12 @@ function openSheet(html, mount) {
   panel.onclick = null; panel.onchange = null; panel.oninput = null;
   if (mount) mount(panel);
 }
-function closeSheet() { sheet.hidden = true; panel.innerHTML = ''; document.body.style.overflow = ''; }
+function closeSheet() { sheet.hidden = true; panel.innerHTML = ''; document.body.style.overflow = ''; hideGhost(); }
 $('#scrim').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
-const KINDS = [['task', '任务'], ['project', '项目'], ['habit', '每日'], ['event', '固定']];
+const KINDS = [['task', '任务'], ['odd', '零碎'], ['project', '项目'], ['habit', '每日'], ['event', '固定']];
 const addSeg = kind => `<h2>添加</h2><div class="seg" role="group" aria-label="类型">${KINDS.map(([k, l]) => `<button type="button" data-kind="${k}" aria-pressed="${kind === k}">${l}</button>`).join('')}</div>`;
-const openKind = k => ({ task: openTask, project: openProject, habit: openHabit, event: openEvent })[k]();
+const openKind = k => ({ task: openTask, odd: openOdd, project: openProject, habit: openHabit, event: openEvent })[k]();
 function armDelete(btn, label, fn) {
   if (btn.dataset.armed) return fn();
   btn.dataset.armed = '1'; const old = btn.textContent; btn.textContent = label;
@@ -1017,19 +1126,28 @@ function armDelete(btn, label, fn) {
 }
 
 /* 任务 */
-function openTask(id) {
+function planLine(t) {
+  const inf = P.info[t.id]; if (!inf) return '';
+  const first = P.blocks.find(x => x.kind === 'task' && x.id === t.id);
+  if (!first) return inf.finish === Infinity ? '<b class="late-t">按现在的可用时间排不下。</b>' : '';
+  return `按现在的安排：${relDay(first.s, P.now)} ${hhmm(first.s)} 开始，${relDay(inf.finish - 1, P.now)}做完${inf.late ? `，<b class="late-t">会晚 ${lateLen(inf.lateBy)}</b>` : ''}。`;
+}
+function openTask(id, pre) {
   const t = id ? byId[id] : null;
-  const f = t ? Object.assign({}, t) : { title: '', mins: 60, imp: 2, dueDate: offYmd(1), dueTime: '', split: true };
+  const f = t ? Object.assign({}, t) : Object.assign({ title: '', mins: 60, imp: .55, dueDate: offYmd(1), dueTime: '', split: true }, pre || {});
+  const std = IMPS.some(([, v]) => Math.abs(v - f.imp) < .005);
   const DUR = [15, 30, 45, 60, 90, 120, 180];
   const QUICK = [['今天', offYmd(0)], ['明天', offYmd(1)], ['后天', offYmd(2)], ['下周一', nextMonYmd()], ['一周后', offYmd(7)]];
-  openSheet(`<div class="grab"></div>${t ? '<h2>编辑任务</h2>' : addSeg('task')}
+  openSheet(`<div class="grab"></div>${t ? `<h2>编辑任务</h2><p class="hint">${planLine(t)}</p>` : addSeg('task')}
   <label class="f" for="f-title">做什么</label><input class="in" id="f-title" maxlength="60" placeholder="比如：剪辑新视频" value="${esc(f.title)}" autocomplete="off">
+  ${pre && pre.fromMap ? '<p class="hint">截止日期和重要程度按你在图上点的位置填好了。</p>' : ''}
   <span class="f">${t ? '还需要多久' : '需要多久'}</span>
   <div class="chips" id="f-durs">${DUR.map(m => `<button type="button" data-m="${m}">${durShort(m)}</button>`).join('')}</div>
   <div class="hm"><input class="in" id="f-h" type="number" inputmode="numeric" min="0" max="99" value="${Math.floor(f.mins / 60)}" aria-label="小时"><span>小时</span><input class="in" id="f-m" type="number" inputmode="numeric" min="0" max="59" value="${f.mins % 60}" aria-label="分钟"><span>分钟</span></div>
   ${t ? `<div class="chips minus"><span class="hint" style="margin:0">已经做了一部分：</span>${[15, 30, 60].map(m => `<button type="button" data-minus="${m}">减 ${durShort(m)}</button>`).join('')}</div>` : ''}
   <span class="f">重要程度</span>
-  <div class="seg imp" id="f-imp" role="group" aria-label="重要程度">${[3, 2, 1].map(v => `<button type="button" class="i${v}" data-imp="${v}" aria-pressed="${f.imp === v}">${IMP[v]}</button>`).join('')}</div>
+  <div class="seg imp" id="f-imp" role="group" aria-label="重要程度">${IMPS.map(([l, v]) => `<button type="button" class="${impC(v)}" data-impv="${v}" aria-pressed="${Math.abs(v - f.imp) < .005}">${l}</button>`).join('')}${std ? '' : `<button type="button" class="${impC(f.imp)}" data-impv="${f.imp}" aria-pressed="true">${Math.round(f.imp * 100)}%</button>`}</div>
+  <p class="hint">在首页的图上，竖着拖动圆点可以细调。</p>
   <span class="f">截止</span>
   <div class="chips" id="f-quick">${QUICK.map(([l, d]) => `<button type="button" data-d="${d}">${l}</button>`).join('')}</div>
   <div class="two" style="margin-top:10px"><input class="in" id="f-date" type="date" value="${f.dueDate}" aria-label="截止日期"><input class="in" id="f-time" type="time" value="${f.dueTime || ''}" aria-label="截止时间"></div>
@@ -1057,13 +1175,13 @@ function openTask(id) {
       if (d.kind && d.kind !== 'task') return openKind(d.kind);
       if (d.m) return setTotal(+d.m);
       if (d.minus) { const left = total() - +d.minus; setTotal(Math.max(0, left)); err.textContent = left <= 0 ? '剩余时间为 0，可以直接点「整个完成」' : ''; return; }
-      if (d.imp) return $$('#f-imp button', p).forEach(x => x.setAttribute('aria-pressed', x === b));
+      if (d.impv) return $$('#f-imp button', p).forEach(x => x.setAttribute('aria-pressed', x === b));
       if (d.d) { D.value = d.d; return sync(); }
       if (b.id === 'f-clr') { TM.value = ''; return sync(); }
       if (b.id === 'f-unpin') { closeSheet(); return act('已恢复自动安排', () => { const x = state.tasks.find(z => z.id === t.id); x.pinDate = ''; x.pinTime = ''; }); }
       if (b.id === 'f-save') {
         const title = $('#f-title', p).value.trim(), mins = total(), dueDate = D.value, dueTime = TM.value || '';
-        const imp = +$('#f-imp [aria-pressed=true]', p).dataset.imp, split = $('#f-split', p).checked;
+        const imp = +$('#f-imp [aria-pressed=true]', p).dataset.impv, split = $('#f-split', p).checked;
         if (!title) { err.textContent = '写一下要做什么'; return; }
         if (mins <= 0) { err.textContent = '需要的时间要大于 0'; return; }
         if (mins > 6000) { err.textContent = '单个任务最长 100 小时，太大的事建议建成项目'; return; }
@@ -1076,12 +1194,39 @@ function openTask(id) {
             const inf = P.info[nid], first = P.blocks.find(x => x.kind === 'task' && x.id === nid);
             if (!inf || !first) return `已添加「${title}」`;
             return inf.late ? `已添加「${title}」，但赶不上截止` : `已添加，${relDay(first.s, P.now)} ${hhmm(first.s)} 开始`;
-          }, () => state.tasks.push({ id: nid, title, mins, total: mins, imp, dueDate, dueTime, split, created: Date.now() }));
+          }, () => { state.tasks.push({ id: nid, title, mins, total: mins, imp, dueDate, dueTime, split, created: Date.now() }); if (pre && pre.fromOdd) state.odds = state.odds.filter(o => o.id !== pre.fromOdd); });
         }
         return;
       }
       if (b.id === 'f-finish') { closeSheet(); return act(`已完成「${t.title}」`, () => { const x = state.tasks.find(z => z.id === t.id); x.lastMins = x.mins; x.doneAt = Date.now(); x.mins = 0; }); }
       if (b.id === 'f-del') { closeSheet(); return act(`已删除「${t.title}」`, () => { state.tasks = state.tasks.filter(z => z.id !== t.id); }); }
+    };
+  });
+}
+
+/* 零碎事：不排进日程，收在图上左下角 */
+function openOdd(id) {
+  const o = id ? state.odds.find(x => x.id === id) : null;
+  if (id && !o) return;
+  openSheet(`<div class="grab"></div>${o ? '<h2>零碎事</h2>' : addSeg('odd')}
+  <label class="f" for="o-title">做什么</label><input class="in" id="o-title" maxlength="40" placeholder="比如：去理个发" value="${esc(o ? o.title : '')}" autocomplete="off">
+  <p class="hint">两分钟能做完的、想抽空做的事。不排进日程，收在首页图上左下角的圆点里，想起来就做。</p>
+  <p class="err" id="o-err"></p>
+  ${o ? '<button type="button" class="pri" id="o-done">做了</button><div class="acts"><button type="button" class="sec2" id="o-save">保存修改</button><button type="button" class="sec2" id="o-task">改成要按时做的</button><button type="button" class="sec2 del" id="o-drop">不做了</button></div>' : '<button type="button" class="pri" id="o-save">添加</button>'}`, pn => {
+    const err = $('#o-err', pn);
+    pn.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.kind && b.dataset.kind !== 'odd') return openKind(b.dataset.kind);
+      const title = $('#o-title', pn).value.trim();
+      if (b.id === 'o-save') {
+        if (!title) { err.textContent = '写一下要做什么'; return; }
+        closeSheet();
+        if (o) return act('已保存', () => { Object.assign(state.odds.find(x => x.id === o.id), { title, sample: false }); });
+        return act(`已放进零碎事`, () => state.odds.push({ id: uid(), title, created: Date.now() }));
+      }
+      if (b.id === 'o-done') { closeSheet(); return act(`做掉了「${o.title}」`, () => { state.odds = state.odds.filter(x => x.id !== o.id); }); }
+      if (b.id === 'o-drop') { closeSheet(); return act(`不做「${o.title}」了`, () => { state.odds = state.odds.filter(x => x.id !== o.id); }); }
+      if (b.id === 'o-task') return openTask(null, { title: title || o.title, fromOdd: o.id });
     };
   });
 }
@@ -1401,10 +1546,329 @@ function tickData(day, kind, id, len, undo) {
 }
 function tick(btn) {
   const [day, kind, id, len, done] = btn.dataset.tick.split('|');
-  const row = btn.closest('.row');
+  const row = btn.closest('.row,.nxc');
   if (row && done !== '1') row.classList.add('ticking');
+  if (done !== '1' && kind === 'task' && byId[id] && byId[id].mins - Math.round(+len / 6e4) <= 0) popDot('task', id);
   setTimeout(() => tickData(day, kind, id, +len, done === '1'), reduced() || done === '1' ? 0 : 280);
 }
+
+/* ---------- 态势图 ----------
+   横轴是日历（第 k 天占 [k, k+1)，0 = 今天），纵轴是重要程度。
+   每件事钉在截止那天：身后实线是已过去的日子，虚线是还剩的日子，虚线上的小方块是排程安排它的那几天。
+   颜色看临界比：截止前真正空着的时间 ÷ 到那天为止必须做完的工作量。 */
+const MM = { l: 10, r: 12, t: 34, b: 30 };
+const RC = { ok: 'var(--ok)', warn: 'var(--mid)', bad: 'var(--hi)' };
+const mapEl = document.createElement('div');
+mapEl.className = 'pl';
+mapEl.innerHTML = '<div class="plane"><svg aria-hidden="true"></svg><span class="ghost" hidden></span><button class="park" type="button"><i>0</i><span>零碎事</span></button><button class="mreset" type="button" hidden></button></div>'
+  + '<div class="mleg"><span><i style="background:var(--ok)"></i>来得及</span><span><i style="background:var(--mid)"></i>有点紧</span><span><i style="background:var(--hi)"></i>来不及</span><span>越高越重要</span><span class="tip">点空白处加一件事</span></div>';
+const plane = $('.plane', mapEl), msvg = $('svg', mapEl), park = $('.park', mapEl), mreset = $('.mreset', mapEl), ghost = $('.ghost', mapEl);
+let mview = null, oddOpen = false, mtw = 0, MI = [], PW = 0, PH = 0;
+const dotEls = {}, oddEls = {};
+const mX = t => MM.l + (t - mview.x0) / mview.span * PW;
+const mY = i => MM.t + (mview.y1 - i) / (mview.y1 - mview.y0) * PH;
+const dayOf = ms => dayDiff(ms, P.now);
+const trunc = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
+
+function mapItems() {
+  const now = P.now, out = [], work = {};
+  P.blocks.forEach(b => { if (b.kind === 'task' || b.kind === 'stage') (work[b.kind + b.id] = work[b.kind + b.id] || new Set()).add(dayOf(b.s)); });
+  const todo = state.tasks.filter(t => !t.doneAt).map(t => ({ t, due: S.dueMs(t.dueDate, t.dueTime) }));
+  const availTo = due => (P.slots || []).reduce((a, [s, e]) => a + Math.max(0, Math.min(e, due) - Math.max(s, now)), 0);
+  for (const { t, due } of todo) {
+    const inf = P.info[t.id] || {}, over = due < now, late = !over && !!inf.late;
+    const need = todo.filter(o => o.due <= due).reduce((a, o) => a + o.t.mins, 0) * 6e4;
+    const cr = over ? 0 : need ? availTo(due) / need : 9;
+    out.push({ k: 'task', id: t.id, title: t.title, imp: t.imp, due: dayOf(due), start: Math.min(dayOf(t.created || now), dayOf(due)), rem: t.mins,
+      risk: over || late || cr < 1 ? 'bad' : cr < 1.5 ? 'warn' : 'ok', over, late, fin: isFinite(inf.finish) ? dayOf(inf.finish - 1) : null, work: work['task' + t.id] });
+  }
+  state.projects.forEach(p => {
+    const st = p.stages.filter(s => s.dueDate).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const cur = st.find(s => !s.doneAt && +s.hours > 0 && stageRemain(s) > 0);
+    let prev = Math.min(dayOf(p.created || now), 0);
+    st.forEach(s => {
+      const d = dayOf(keyMs(s.dueDate)), i = P.stageInfo[s.id] || {}, rem = stageRemain(s), done = !!s.doneAt || (+s.hours > 0 && rem === 0);
+      out.push({ k: 'stage', id: s.id, pid: p.id, title: `${short(p.title)}·${s.title}`, imp: p.imp == null ? .8 : p.imp, due: d, start: Math.min(prev, d), rem, done, cur: s === cur,
+        risk: i.late ? 'bad' : 'ok', over: d < 0 && !done, late: false, fin: null, work: work['stage' + s.id] });
+      prev = d;
+    });
+  });
+  const back = now - 21 * 864e5; // 最近三周做完的事留一道痕
+  state.tasks.filter(t => t.doneAt && t.doneAt >= back).forEach(t => {
+    const dd = dayOf(t.doneAt);
+    out.push({ k: 'done', id: t.id, title: t.title, imp: t.imp, due: dd, start: Math.min(dayOf(t.created || t.doneAt), dd), late: t.doneAt > S.dueMs(t.dueDate, t.dueTime) });
+  });
+  return out;
+}
+const live = it => it.k !== 'done' && !(it.k === 'stage' && it.done);
+function mapLayout() { // 同一天截止的几件事在当天格子里错开
+  const by = {}, L = {};
+  MI.filter(live).forEach(it => { (by[it.due] = by[it.due] || []).push(it); });
+  for (const d in by) { by[d].sort((a, b) => b.imp - a.imp); by[d].forEach((it, i) => { L[it.k + it.id] = +d + (i + 1) / (by[d].length + 1); }); }
+  return L;
+}
+
+/* 伸缩范围由内容决定：最多缩到装下全部内容，最多放大到 3 天、重要程度 10% */
+function mRange() {
+  let a = 0, b = 1;
+  for (const it of MI) { a = Math.min(a, it.start); b = Math.max(b, it.due + 1, it.fin != null ? it.fin + 1 : 0); }
+  return [a, b];
+}
+function mBounds() { const [a, b] = mRange(), ext = Math.max(7, b - a), pad = Math.max(.6, ext * .05); return { lo: a - pad, hi: a + ext + pad, maxSpan: Math.min(400, ext + 2 * pad), minSpan: 3 }; }
+const mOver = () => { const B = mBounds(); return { x0: B.lo, span: B.maxSpan, y0: 0, y1: 1 }; };
+function mDefault() { const B = mBounds(); return B.maxSpan <= 31 ? mOver() : mClamp({ x0: Math.max(mRange()[0] - .6, -7), span: 31, y0: 0, y1: 1 }); }
+function mClamp(v) {
+  const B = mBounds();
+  v.span = Math.min(B.maxSpan, Math.max(B.minSpan, v.span));
+  v.x0 = Math.min(B.hi - v.span, Math.max(B.lo, v.x0));
+  const r = Math.min(1, Math.max(.1, v.y1 - v.y0));
+  if (v.y1 > 1) v.y1 = 1; v.y0 = v.y1 - r; if (v.y0 < 0) { v.y0 = 0; v.y1 = r; }
+  return v;
+}
+const mSame = (a, b) => Math.abs(a.x0 - b.x0) < .01 && Math.abs(a.span - b.span) < .01 && Math.abs(a.y0 - b.y0) < .005 && Math.abs(a.y1 - b.y1) < .005;
+const mZoomed = () => !mSame(mview, mDefault());
+const mChip = () => mZoomed() ? '复位' : mSame(mDefault(), mOver()) ? '' : '总览';
+function mAnimate(v1) {
+  cancelAnimationFrame(mtw);
+  if (reduced()) { mview = v1; return mDraw(); }
+  const v0 = Object.assign({}, mview), t0 = performance.now();
+  plane.classList.add('live');
+  const step = t => {
+    const k = Math.min(1, (t - t0) / 280), e = 1 - (1 - k) ** 3;
+    mview = { x0: v0.x0 + (v1.x0 - v0.x0) * e, span: v0.span + (v1.span - v0.span) * e, y0: v0.y0 + (v1.y0 - v0.y0) * e, y1: v0.y1 + (v1.y1 - v0.y1) * e };
+    mDraw();
+    if (k < 1) mtw = requestAnimationFrame(step); else { mview = v1; mDraw(); plane.classList.remove('live'); }
+  };
+  mtw = requestAnimationFrame(step);
+}
+
+function drawMap() { if (!plane.isConnected) return; MI = mapItems(); mview = mview ? mClamp(mview) : mDefault(); mDraw(); }
+function mDraw() {
+  const W = plane.clientWidth, H = plane.clientHeight; PW = W - MM.l - MM.r; PH = H - MM.t - MM.b;
+  if (PW < 60 || PH < 60) return;
+  const L = mapLayout(), ppd = PW / mview.span, step = [1, 2, 3, 7, 14].find(n => n * ppd >= 42) || 0, xe = MM.l + PW, d0 = sod(P.now);
+  const cx = x => Math.min(xe, Math.max(MM.l, x));
+  let s = '';
+  const ta = cx(mX(0)), tb = cx(mX(1));
+  if (tb > ta) s += `<rect x="${ta}" y="${MM.t}" width="${tb - ta}" height="${PH}" fill="var(--acc)" fill-opacity=".07"/>`;
+  /* 刻度随缩放切换：每天 → 隔几天 → 每周 → 每两周 → 按月；离「今天」太近的让位 */
+  const xt = mX(.5), lab = (x, t, a) => Math.abs(x - xt) < 40 ? '' : `<text x="${x}" y="${H - 10}" text-anchor="${a}">${t}</text>`;
+  for (let k = Math.floor(mview.x0); k <= mview.x0 + mview.span + 1; k++) {
+    const x = mX(k), d = new Date(addDays(d0, k)), mStart = d.getDate() === 1;
+    if ((ppd >= 14 || (step ? k % step === 0 : mStart)) && x > MM.l && x < xe) s += `<line x1="${x}" y1="${MM.t}" x2="${x}" y2="${MM.t + PH}" stroke="var(--line2)" stroke-opacity=".6"/>`;
+    if (k === 0) continue;
+    if (step && k % step === 0) { const xc = step === 1 ? mX(k + .5) : x, wl = step === 1 ? 20 : 0, wr = step === 1 ? 20 : 42; if (xc - wl >= MM.l && xc + wr <= W - MM.r) s += lab(xc, `${d.getMonth() + 1}/${d.getDate()}`, step === 1 ? 'middle' : 'start'); }
+    else if (!step && mStart && x >= MM.l && x + 30 <= W - MM.r) s += lab(x + 3, `${d.getMonth() + 1}月`, 'start');
+  }
+  if (xt - 16 >= MM.l && xt + 16 <= W - MM.r) s += `<text x="${xt}" y="${H - 10}" text-anchor="middle" style="fill:var(--acc);font-weight:700">今天</text>`;
+  const seg = (a, b, y, c, o, w, dash) => { const x1 = cx(mX(a)), x2 = cx(mX(b)); return x2 - x1 > .5 ? `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round"${dash ? ' stroke-dasharray="3 5"' : ''}/>` : ''; };
+  const tickMark = (x, y, c) => x >= MM.l && x <= xe ? `<text x="${x - 5}" y="${y + 5}" style="fill:${c};font-weight:800">✓</text>` : '';
+  for (const it of MI) {
+    const y = mY(it.imp);
+    if (y < MM.t - 2 || y > MM.t + PH + 2) continue;
+    if (!live(it)) { const c = it.late ? 'var(--hi)' : 'var(--ok)'; s += seg(it.start, it.due + .5, y, c, .28, 3) + tickMark(mX(it.due + .5), y, c); continue; }
+    const tx = L[it.k + it.id], c = it.k === 'stage' && !it.cur ? 'var(--mut)' : RC[it.risk];
+    if (it.over) s += seg(it.start, tx, y, c, .5, 3) + seg(tx, 0, y, 'var(--hi)', .9, 4);
+    else s += seg(it.start, 0, y, c, .45, 3) + seg(Math.max(0, it.start), tx, y, c, .75, 2, true);
+    if (it.late && it.fin != null && it.fin + .85 > tx) s += seg(tx, it.fin + .85, y, 'var(--hi)', .8, 2, true);
+    if (it.work && ppd >= 5 && !(it.k === 'stage' && !it.cur)) for (const k of it.work) { const a = cx(mX(k + .2)), b = cx(mX(k + .8)); if (b - a > 1) s += `<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="${it.late && k > it.due ? 'var(--hi)' : c}" stroke-width="6" stroke-linecap="round"/>`; }
+  }
+  const xn = mX(0);
+  if (xn >= MM.l - 1 && xn <= xe + 1) s += `<line x1="${xn}" y1="${MM.t - 8}" x2="${xn}" y2="${MM.t + PH}" stroke="var(--acc)" stroke-width="2.5"/><text x="${xn + 4}" y="${MM.t - 10}" style="fill:var(--acc);font-weight:700">现在</text>`;
+  else s += xn < MM.l ? `<text x="${MM.l + 2}" y="${MM.t - 10}" style="fill:var(--acc);font-weight:700">← 现在</text>` : `<text x="${W - MM.r}" y="${MM.t - 10}" text-anchor="end" style="fill:var(--acc);font-weight:700">现在 →</text>`;
+  const rx = W - MM.r - (mChip() ? 78 : 0);
+  if (mview.y0 > 0 || mview.y1 < 1) s += `<text x="${rx}" y="${MM.t - 10}" text-anchor="end">重要程度 ${Math.round(mview.y0 * 100)}–${Math.round(mview.y1 * 100)}%</text>`;
+  const later = MI.filter(it => live(it) && (it.k === 'task' || it.cur) && L[it.k + it.id] > mview.x0 + mview.span).length;
+  if (later) s += `<text x="${rx - 2}" y="${MM.t + 14}" text-anchor="end">后面还有 ${later} 件 →</text>`;
+  msvg.innerHTML = s;
+  placeDots(L);
+}
+/* 标签：按优先级逐个放，先试右边、再左边、再上面，和已经放好的标签或别的点重叠就不放 */
+function placeLabels(items, pos, nxKey) {
+  const W = plane.clientWidth, H = plane.clientHeight, boxes = [], dots = [];
+  for (const it of items) { const q = pos[it.k + it.id]; if (q.vis) dots.push([q.x - q.s / 2, q.y - q.s / 2, q.s, q.s, it.k + it.id]); }
+  const hit = (r, self) => r[0] < MM.l - 6 || r[0] + r[2] > W - 2 || r[1] < 2 || r[1] + r[3] > H - 22
+    || boxes.some(b => r[0] < b[0] + b[2] && r[0] + r[2] > b[0] && r[1] < b[1] + b[3] && r[1] + r[3] > b[1])
+    || dots.some(b => b[4] !== self && r[0] < b[0] + b[2] && r[0] + r[2] > b[0] && r[1] < b[1] + b[3] && r[1] + r[3] > b[1]);
+  const rank = it => (it.k + it.id === nxKey ? 0 : it.over ? 1 : it.late || it.risk === 'bad' ? 2 : it.risk === 'warn' ? 3 : it.cur ? 4 : it.k === 'stage' ? 9 : 5) - it.imp / 2;
+  const out = {};
+  for (const it of items.slice().sort((a, b) => rank(a) - rank(b))) {
+    const key = it.k + it.id, q = pos[key];
+    if (!q.vis || (it.k === 'stage' && !it.cur && mview.span > 45)) continue;
+    const txt = trunc(it.title, 9), w = [...txt].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 13 : 7.5), 0) + 2, r = q.s / 2;
+    const cand = { r: [q.x + r + 6, q.y - 9, w, 18], l: [q.x - r - 6 - w, q.y - 9, w, 18], u: [q.x - r, q.y - r - 19, w, 18] };
+    const side = (it.over ? ['l', 'u', 'r'] : ['r', 'l', 'u']).find(k => !hit(cand[k], key));
+    if (!side) continue;
+    boxes.push(cand[side]); out[key] = { side, txt };
+  }
+  return out;
+}
+function placeDots(L) {
+  const nx = P.next, nxKey = nx && (nx.b.kind === 'task' || nx.b.kind === 'stage') ? nx.b.kind + nx.b.id : '';
+  const items = MI.filter(live), seen = new Set(), pos = {};
+  const maxW = Math.max(60, ...items.filter(it => it.k === 'task' || it.cur).map(it => it.rem));
+  for (const it of items) {
+    const tx = L[it.k + it.id], hol = it.k === 'stage' && !it.cur;
+    pos[it.k + it.id] = { x: mX(Math.max(tx, mview.x0 + .05)), y: mY(it.imp), s: hol ? 12 : Math.round(14 + 22 * Math.sqrt(Math.max(0, it.rem) / maxW)), hol,
+      vis: tx <= mview.x0 + mview.span && it.imp >= mview.y0 - .01 && it.imp <= mview.y1 + .01 };
+  }
+  const labs = placeLabels(items, pos, nxKey);
+  for (const it of items) {
+    const key = it.k + it.id, q = pos[key], lb = labs[key]; seen.add(key);
+    let el = dotEls[key];
+    if (!el) { el = document.createElement('button'); el.type = 'button'; el.className = 'mdot'; el.dataset.k = it.k; el.dataset.id = it.id; el.innerHTML = '<span class="mdl"></span>'; plane.insertBefore(el, park); dotEls[key] = el; bindDot(el); }
+    el.style.setProperty('--s', q.s + 'px');
+    el.style.setProperty('--c', q.hol ? 'var(--mut)' : RC[it.risk]);
+    el.style.transform = `translate(${q.x}px,${q.y}px)`;
+    el.classList.toggle('gone', !q.vis);
+    el.classList.toggle('hol', q.hol);
+    el.classList.toggle('nx', key === nxKey);
+    el.classList.remove('pop');
+    el.classList.toggle('l', !!lb && lb.side === 'l');
+    el.classList.toggle('u', !!lb && lb.side === 'u');
+    el.firstChild.textContent = lb ? lb.txt : '';
+    el.setAttribute('aria-label', `${it.title}，${relDay(addDays(sod(P.now), it.due), P.now)}截止`);
+  }
+  for (const key in dotEls) if (!seen.has(key)) { dotEls[key].remove(); delete dotEls[key]; }
+  $('i', park).textContent = state.odds.length;
+  park.classList.toggle('on', oddOpen);
+  const cs = mChip(); mreset.hidden = !cs; mreset.textContent = cs;
+  placeOdd();
+}
+function placeOdd() { // 零碎事从左下角的圆点向右上方展开
+  if (!state.odds.length) oddOpen = false;
+  const pk = $('i', park), pr = plane.getBoundingClientRect(), kr = pk.getBoundingClientRect();
+  const c0 = kr.left + kr.width / 2 - pr.left, c1 = kr.top + kr.height / 2 - pr.top;
+  state.odds.forEach((o, i) => {
+    let el = oddEls[o.id];
+    if (!el) { el = document.createElement('button'); el.type = 'button'; el.className = 'oit off'; el.dataset.odd = o.id; el.innerHTML = '<span></span>'; el.style.transform = `translate(${c0}px,${c1}px) scale(.3)`; plane.insertBefore(el, park); oddEls[o.id] = el; }
+    el.firstChild.textContent = trunc(o.title, 8);
+    const ring = Math.floor(i / 5), inRing = Math.min(5, state.odds.length - ring * 5), j = i % 5;
+    const a = (inRing === 1 ? 50 : 80 - 62 * j / (inRing - 1)) * Math.PI / 180, R = 92 + ring * 44;
+    el.style.transform = oddOpen ? `translate(${c0 + R * Math.cos(a)}px,${c1 - R * Math.sin(a)}px)` : `translate(${c0}px,${c1}px) scale(.3)`;
+    el.classList.toggle('off', !oddOpen);
+    el.setAttribute('aria-label', `零碎事：${o.title}`);
+  });
+  for (const id in oddEls) if (!state.odds.some(o => o.id === id)) { oddEls[id].remove(); delete oddEls[id]; }
+}
+function popDot(k, id) { const el = dotEls[k + id]; if (el && !reduced()) el.classList.add('pop'); }
+function hideGhost() { ghost.hidden = true; }
+
+/* 竖着拖点改重要程度；轻点打开 */
+function bindDot(el) {
+  let sy = 0, moved = false, on = false, it = null;
+  const open = () => { if (it) (it.k === 'task' ? openTask : openStage)(it.id); };
+  el.addEventListener('pointerdown', e => { if (pinch) return; on = true; moved = false; sy = e.clientY; it = MI.find(x => x.k + x.id === el.dataset.k + el.dataset.id); try { el.setPointerCapture(e.pointerId); } catch (x) {} });
+  el.addEventListener('pointermove', e => {
+    if (!on || pinch || !it) return;
+    if (!moved && Math.abs(e.clientY - sy) < 5) return;
+    moved = true; el.classList.add('drag');
+    const r = plane.getBoundingClientRect();
+    it.imp = Math.min(.99, Math.max(.01, mview.y1 - (e.clientY - r.top - MM.t) / PH * (mview.y1 - mview.y0)));
+    const m = /translate\(([-\d.]+)px/.exec(el.style.transform);
+    el.style.transform = `translate(${m ? m[1] : 0}px,${mY(it.imp)}px)`;
+  });
+  const end = e => {
+    if (!on) return; on = false; el.classList.remove('drag');
+    if (!it) return;
+    if (!moved) { if (e.type === 'pointerup') open(); return; }
+    const v = Math.round(it.imp * 100) / 100, x = it;
+    act(`重要程度改成 ${Math.round(v * 100)}%`, () => {
+      if (x.k === 'task') { const t = state.tasks.find(z => z.id === x.id); if (t) t.imp = v; }
+      else { const p = state.projects.find(z => z.id === x.pid); if (p) p.imp = v; }
+    });
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('click', e => { if (e.detail === 0) { it = MI.find(x => x.k + x.id === el.dataset.k + el.dataset.id); open(); } });
+  el.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const x = MI.find(z => z.k + z.id === el.dataset.k + el.dataset.id); if (!x) return;
+    const v = Math.min(.99, Math.max(.01, Math.round((x.imp + (e.key === 'ArrowUp' ? .05 : -.05)) * 100) / 100));
+    act(null, () => { if (x.k === 'task') state.tasks.find(z => z.id === x.id).imp = v; else state.projects.find(z => z.id === x.pid).imp = v; });
+  });
+}
+
+/* 点空白处：在那一天、那个高度加一件事 */
+function bgTap(px, py) {
+  if (oddOpen) { oddOpen = false; park.classList.remove('on'); return placeOdd(); }
+  const [mx, my] = relXY(px, py);
+  if (mx < 0 || mx > 1 || my < 0 || my > 1) return;
+  const k = Math.max(0, Math.floor(mview.x0 + mx * mview.span)), imp = Math.round(Math.min(.95, Math.max(.05, mview.y1 - my * (mview.y1 - mview.y0))) * 100) / 100;
+  ghost.style.transform = `translate(${mX(k + .5)}px,${mY(imp)}px)`; ghost.hidden = false;
+  openTask(null, { dueDate: offYmd(k), imp, fromMap: true });
+}
+
+/* 双指：横向拉时间轴、竖向拉重要程度；放大后单指平移；电脑上 Ctrl + 滚轮缩放、拖动平移 */
+let pinch = null, pan = null, tapS = null, mpan = null;
+const relXY = (x, y) => { const r = plane.getBoundingClientRect(); return [(x - r.left - MM.l) / PW, (y - r.top - MM.t) / PH]; };
+const onBg = e => !e.target.closest('.mdot,.park,.mreset,.oit');
+plane.addEventListener('touchstart', e => {
+  tapS = null;
+  if (e.touches.length === 2) {
+    e.preventDefault(); pan = null;
+    const [a, b] = e.touches, [mx, my] = relXY((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+    pinch = { dx: Math.abs(a.clientX - b.clientX), dy: Math.abs(a.clientY - b.clientY), ax: mview.x0 + mx * mview.span, ay: mview.y1 - my * (mview.y1 - mview.y0), v: Object.assign({}, mview) };
+    plane.classList.add('live');
+  } else if (e.touches.length === 1 && onBg(e)) {
+    const t = e.touches[0]; tapS = { x: t.clientX, y: t.clientY, at: Date.now() };
+    if (mZoomed()) { e.preventDefault(); pan = { x: t.clientX, y: t.clientY, v: Object.assign({}, mview) }; plane.classList.add('live'); }
+  }
+}, { passive: false });
+plane.addEventListener('touchmove', e => {
+  const t0 = e.touches[0];
+  if (tapS && t0 && Math.hypot(t0.clientX - tapS.x, t0.clientY - tapS.y) > 8) tapS = null;
+  if (pinch && e.touches.length === 2) {
+    e.preventDefault();
+    const [a, b] = e.touches, dx = Math.abs(a.clientX - b.clientX), dy = Math.abs(a.clientY - b.clientY), [mx, my] = relXY((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+    const v = Object.assign({}, pinch.v);
+    if (pinch.dx > 30) v.span = pinch.v.span * pinch.dx / Math.max(20, dx);
+    if (pinch.dy > 30) { const r = (pinch.v.y1 - pinch.v.y0) * pinch.dy / Math.max(20, dy); v.y1 = pinch.ay + my * r; v.y0 = v.y1 - r; }
+    const B = mBounds(); v.span = Math.min(B.maxSpan, Math.max(B.minSpan, v.span)); v.x0 = pinch.ax - mx * v.span;
+    mview = mClamp(v); mDraw();
+  } else if (pan && e.touches.length === 1) {
+    e.preventDefault();
+    const v = Object.assign({}, pan.v), r = pan.v.y1 - pan.v.y0;
+    v.x0 = pan.v.x0 - (t0.clientX - pan.x) / PW * pan.v.span; v.y1 = pan.v.y1 + (t0.clientY - pan.y) / PH * r; v.y0 = v.y1 - r;
+    mview = mClamp(v); mDraw();
+  }
+}, { passive: false });
+plane.addEventListener('touchend', e => {
+  if (tapS && !e.touches.length && Date.now() - tapS.at < 500) { const t = e.changedTouches[0]; e.preventDefault(); bgTap(t.clientX, t.clientY); }
+  tapS = null;
+  if (e.touches.length < 2) pinch = null;
+  if (!e.touches.length) pan = null;
+  if (!pinch && !pan) plane.classList.remove('live');
+}, { passive: false });
+plane.addEventListener('gesturestart', e => e.preventDefault());
+plane.addEventListener('wheel', e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  const [mx, my] = relXY(e.clientX, e.clientY), k = Math.exp(e.deltaY * .01), r = mview.y1 - mview.y0;
+  const ax = mview.x0 + mx * mview.span, ay = mview.y1 - my * r, v = { span: mview.span * k }, nr = Math.min(1, Math.max(.1, r * k));
+  v.x0 = ax - mx * v.span; v.y1 = ay + my * nr; v.y0 = v.y1 - nr;
+  mview = mClamp(v); mDraw();
+}, { passive: false });
+plane.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' || !onBg(e)) return;
+  mpan = { x: e.clientX, y: e.clientY, v: Object.assign({}, mview), moved: false, zoom: mZoomed() };
+  try { plane.setPointerCapture(e.pointerId); } catch (x) {}
+});
+plane.addEventListener('pointermove', e => {
+  if (!mpan) return;
+  if (Math.hypot(e.clientX - mpan.x, e.clientY - mpan.y) > 4) mpan.moved = true;
+  if (!mpan.zoom || !mpan.moved) return;
+  plane.classList.add('live');
+  const v = Object.assign({}, mpan.v), r = mpan.v.y1 - mpan.v.y0;
+  v.x0 = mpan.v.x0 - (e.clientX - mpan.x) / PW * mpan.v.span; v.y1 = mpan.v.y1 + (e.clientY - mpan.y) / PH * r; v.y0 = v.y1 - r;
+  mview = mClamp(v); mDraw();
+});
+plane.addEventListener('pointerup', e => { if (!mpan) return; const m = mpan; mpan = null; plane.classList.remove('live'); if (!m.moved) bgTap(e.clientX, e.clientY); });
+park.addEventListener('click', () => { if (!state.odds.length) return openOdd(); oddOpen = !oddOpen; park.classList.toggle('on', oddOpen); placeOdd(); });
+mreset.addEventListener('click', () => mAnimate(mChip() === '总览' ? mOver() : mDefault()));
+const mro = new ResizeObserver(() => { if (plane.isConnected && P) mDraw(); });
+mro.observe(plane);
+
 
 /* ---------- 交互 ---------- */
 let armT;
@@ -1416,7 +1880,7 @@ $('#view').addEventListener('click', e => {
   if (d.cal) { calSel = d.cal; return render(); }
   if (d.mon) { const m = S.parseYmd(calMonth); m.setMonth(m.getMonth() + +d.mon); calMonth = S.ymd(m); calSel = ''; const first = S.ymd(m); if (first > P.today) calSel = first; return render(); }
   if ('today' in d) return openToday();
-  if ('clearsample' in d) return act('已清除示例', () => { state.tasks = state.tasks.filter(t => !t.sample); state.events = state.events.filter(x => !x.sample); state.habits = state.habits.filter(x => !x.sample); });
+  if ('clearsample' in d) return act('已清除示例', () => { state.tasks = state.tasks.filter(t => !t.sample); state.events = state.events.filter(x => !x.sample); state.habits = state.habits.filter(x => !x.sample); state.odds = state.odds.filter(x => !x.sample); });
   if (d.seg) { seg = d.seg; return render(); }
   if (d.restore) return act('已恢复', () => { const x = state.tasks.find(z => z.id === d.restore); x.doneAt = null; x.mins = x.lastMins || x.total || 30; });
   if (d.unlog) return act('已撤回打卡', () => { const h = state.habits.find(z => z.id === d.unlog); if (h && h.log) delete h.log[P.today]; });
@@ -1432,7 +1896,7 @@ $('#view').addEventListener('click', e => {
   if ('export' in d) return openExport();
   if ('import' in d) return openImport();
   if ('clearall' in d) {
-    if (el.dataset.armed) { clearTimeout(armT); return act('已清空全部数据', () => { state.tasks = []; state.events = []; state.projects = []; state.habits = []; state.dayPins = {}; state.settings.overrides = {}; }); }
+    if (el.dataset.armed) { clearTimeout(armT); return act('已清空全部数据', () => { state.tasks = []; state.events = []; state.projects = []; state.habits = []; state.odds = []; state.dayPins = {}; state.settings.overrides = {}; }); }
     el.dataset.armed = '1'; el.textContent = '再点一次确认清空';
     armT = setTimeout(() => { delete el.dataset.armed; el.textContent = '清空全部'; }, 3000);
     return;
@@ -1440,6 +1904,7 @@ $('#view').addEventListener('click', e => {
   if (d.proj) return openProject(d.proj);
   if (d.stage) return openStage(d.stage);
   if (d.habit) return openHabit(d.habit);
+  if (d.odd) return openOdd(d.odd);
   if (d.edit) return openTask(d.edit);
   if (d.ev) return openEvent(d.ev);
 });

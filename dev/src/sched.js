@@ -132,7 +132,7 @@ const Sched = (() => {
     const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
     const todayKey = ymd(d0);
     const T = tasks.filter(t => !t.doneAt && t.mins > 0).map(t => ({
-      id: t.id, rem: Math.round(t.mins) * MIN, imp: t.imp || 2, split: t.split !== false, due: dueMs(t.dueDate, t.dueTime),
+      id: t.id, rem: Math.round(t.mins) * MIN, imp: t.imp != null ? +t.imp : .55, split: t.split !== false, due: dueMs(t.dueDate, t.dueTime),
       created: t.created || 0, pinDate: t.pinDate || '', pinTime: t.pinTime || '', pieces: [], left: 0, pinned: ''
     }));
     const maxDue = T.reduce((m, t) => Math.max(m, t.due), now);
@@ -270,7 +270,7 @@ const Sched = (() => {
       delete D.jobs;
     }
     blocks.sort((a, b) => a.s - b.s);
-    return { days, dmap, info, stageInfo, blocks, end, todayKey, now };
+    return { days, dmap, info, stageInfo, blocks, end, todayKey, now, slots };
   }
 
   return { plan, eventsOn, windowsFor, habitActive, simulate, merge, subtract, take, dueMs, ymd, parseYmd, hm, at, addDay, ceilQ, PARTS, MIN, DAY };
