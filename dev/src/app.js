@@ -326,17 +326,18 @@ function applyTheme() {
 }
 function viewSet() {
   const st = state.settings;
-  return `<div class="grp"><h3>外观</h3><div class="seg" role="group" aria-label="浅色或深色">${APPEAR.map(([k, l]) => `<button type="button" data-appear="${k}" aria-pressed="${(st.appearance || 'system') === k}">${l}</button>`).join('')}</div><p class="hint">选「跟随系统」时，手机切到深色模式，App 也跟着变。</p>
-  <span class="f">配色</span><div class="pal">${PALS.map(([k, l, d, c, lt, dk]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><span class="sw"><i style="background:${lt}"></i><i style="background:${dk}"></i><b style="background:${c}"></b></span><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div>
-  <div class="grp"><h3>每天可用时间</h3><p>任务只会排进这些时间段。上班这类时间，用「固定安排」挡掉，选「工作日」重复。某一天不一样，可以在「今天」页点「改今天」。</p><div data-wins="def">${winRows(st.windows)}</div><button type="button" class="link" data-addwin="def">+ 添加时间段</button><p class="err" id="win-err"></p></div>
-  <div class="grp"><h3>哪几天安排任务</h3><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" data-day="${d}" aria-pressed="${!!st.days[d]}">${WDS[d]}</button>`).join('')}</div></div>
-  <div class="grp"><h3>普通任务的排序方式</h3><div class="opt">
+  return `<div class="grp"><h3>什么时候排任务</h3><p>任务只排进这些时间段。上班这类时间用「固定安排」挡掉；某一天不一样，到「今天」页点「改今天」。</p><div data-wins="def">${winRows(st.windows)}</div><button type="button" class="link" data-addwin="def">+ 添加时间段</button><p class="err" id="win-err"></p>
+    <span class="f">哪几天排</span><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" data-day="${d}" aria-pressed="${!!st.days[d]}">${WDS[d]}</button>`).join('')}</div></div>
+  <div class="grp"><h3>怎么排普通任务</h3><div class="opt">
     <button type="button" data-mode="imp" aria-pressed="${st.mode !== 'due'}"><b>重要优先</b><span>先做重要的事；不太重要的任务，排在刚好赶得上截止的位置</span></button>
     <button type="button" data-mode="due" aria-pressed="${st.mode === 'due'}"><b>截止优先</b><span>谁先到期先做谁，截止相同时先做重要的</span></button></div>
-    <p class="hint">两种方式都不会为了先做某个任务，让别的任务错过截止。项目阶段和每日计划按天分配，不受这里影响。</p></div>
-  <div class="grp"><h3>拆开做时，每段至少</h3><div class="chips">${[15, 30, 45, 60].map(m => `<button type="button" data-minb="${m}" aria-pressed="${st.minBlock === m}">${m} 分钟</button>`).join('')}</div><p class="hint">比这更短的零碎时间，不会用来排任务。</p></div>
-  <div class="grp"><h3>备份</h3><p>数据只保存在这台设备上。换手机或清理浏览器数据之前，先导出一份备份。</p><div class="acts"><button type="button" class="sec2" data-export>导出备份</button><button type="button" class="sec2" data-import>导入备份</button></div></div>
-  <div class="grp"><h3>数据</h3><div class="acts">${hasSample() ? '<button type="button" class="sec2" data-clearsample>清除示例</button>' : ''}<button type="button" class="sec2 del" data-clearall>清空全部</button></div></div>`;
+    <p class="hint">两种方式都不会让别的任务因此错过截止。项目阶段和每日计划按天分配，不受这里影响。</p>
+    <span class="f">拆开做时，每段至少</span><div class="chips">${[15, 30, 45, 60].map(m => `<button type="button" data-minb="${m}" aria-pressed="${st.minBlock === m}">${m} 分钟</button>`).join('')}</div></div>
+  <div class="grp"><h3>备份</h3><p>数据只保存在这台设备上。换手机或清理浏览器数据之前，先导出一份。</p><div class="acts"><button type="button" class="sec2" data-export>导出备份</button><button type="button" class="sec2" data-import>导入备份</button></div></div>
+  <div class="grp sm"><h3>外观</h3>
+    <div class="setrow"><span>明暗</span><div class="seg segsm" role="group" aria-label="浅色或深色">${APPEAR.map(([k, l]) => `<button type="button" data-appear="${k}" aria-pressed="${(st.appearance || 'system') === k}">${l}</button>`).join('')}</div></div>
+    <div class="setrow"><span>配色</span><div class="palrow">${PALS.map(([k, l, , c]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div></div>
+  <div class="grp sm"><h3>数据</h3><div class="acts">${hasSample() ? '<button type="button" class="sec2" data-clearsample>清除示例</button>' : ''}<button type="button" class="sec2 del" data-clearall>清空全部</button></div></div>`;
 }
 const VIEWS = { today: viewToday, cal: viewCal, list: viewList, set: viewSet };
 function render() {
@@ -347,7 +348,7 @@ function render() {
     today: ['今天', `${md(now)} ${WD[new Date(now).getDay()]}`],
     cal: ['日历', '点某一天看当天的安排'],
     list: ['清单', `${todo.length} 个任务 · ${state.projects.length} 个项目 · ${state.habits.length} 个每日计划`],
-    set: ['设置', '外观、可用时间和排序方式']
+    set: ['设置', '排程规则、备份和外观']
   };
   $('#h1').textContent = heads[tab][0];
   $('#sub').textContent = heads[tab][1];

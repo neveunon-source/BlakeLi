@@ -26,6 +26,7 @@ dist.mkdir(exist_ok=True)
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>排好</title>
 {PRE}
 <meta name="description" content="输入任务，按时长、重要程度和截止时间自动排好日程">
@@ -92,6 +93,7 @@ for s in (180, 192, 512):
 art = R / 'artifact'
 art.mkdir(exist_ok=True)
 (art / 'paihao.html').write_text(f'''<title>排好</title>
+<meta name="color-scheme" content="light dark">
 {PRE}
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
