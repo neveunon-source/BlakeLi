@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>排好</title>
+<script>try{var a=(JSON.parse(localStorage.getItem('paihao.v1'))||{}).settings||{},r=document.documentElement;if(a.appearance==='light'||a.appearance==='dark')r.setAttribute('data-mode',a.appearance);if(a.palette==='teal')r.setAttribute('data-pal','teal')}catch(e){}</script>
 <meta name="description" content="输入任务，按时长、重要程度和截止时间自动排好日程">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1a1411" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -21,10 +22,10 @@
    COLOUR white / near-black ground, ink, signal orange #ff5a1f for now + add, red / amber / grey for importance
    TYPE system SF + PingFang, heavy weights for times, tabular numerals
    LAYOUT phone: title, capacity card, timeline, fixed tab bar; laptop: the same column centred at 600px */
-:root{color-scheme:light dark;--bg:#fff;--ink:#15171b;--mut:#6b7280;--line:#ececf0;--line2:#d7d9df;--card:#f4f5f7;--acc:#ff5a1f;--hi:#e5372c;--mid:#e9a100;--lo:#9aa3b2;--ok:#16a34a;--bad:#d92d20;--warnbg:#fff1ee}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0f12;--ink:#f1f2f4;--mut:#9aa1ad;--line:#22252b;--line2:#353940;--card:#17191d;--hi:#ff5b4f;--mid:#ffbe3b;--lo:#6f7787;--ok:#34c26a;--bad:#ff6b5e;--warnbg:#2a1613}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0e0f12;--ink:#f1f2f4;--mut:#9aa1ad;--line:#22252b;--line2:#353940;--card:#17191d;--hi:#ff5b4f;--mid:#ffbe3b;--lo:#6f7787;--ok:#34c26a;--bad:#ff6b5e;--warnbg:#2a1613}
-:root[data-theme=light]{color-scheme:light}
+:root{color-scheme:light dark;--bg:#fff;--ink:#15171b;--mut:#6b7280;--line:#ececf0;--line2:#d7d9df;--card:#f4f5f7;--acc:#ff5a1f;--hi:#e5372c;--mid:#e9a100;--lo:#9aa3b2;--ok:#16a34a;--bad:#d92d20;--warnbg:#fff1ee;--field:#fff;--inbg:#f4f5f7;--sheet:#fff;--tabbg:#fff;--segon:#fff;--barbg:#d7d9df;--barfg:#15171b;--acc-rgb:255,90,31;--capbg:var(--card);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--ink);--prifg:var(--bg);--fabfg:#fff;--toastacc:var(--acc)}
+:root[data-mode=light],:root:not([data-mode])[data-theme=light]{color-scheme:light}
+/* 第二套配色「松青」（浅色）；深色版在 dark.css */
+:root[data-pal=teal]{--acc:#0b7a6c;--acc-rgb:11,122,108;--ink:#10201c;--mut:#5b6e69;--line:#e2ebe8;--line2:#cbdad6;--card:#edf4f2;--inbg:#edf4f2;--barbg:#cbdad6;--barfg:#0b7a6c;--capbg:#0d5c53;--capink:#fff;--capmut:rgba(255,255,255,.76);--caplink:#a6f3df;--capbar:rgba(255,255,255,.22);--capfill:#a6f3df;--capfull:#fff;--pribg:#0b7a6c;--prifg:#fff;--toastacc:#7fe8cf}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:var(--bg)}
@@ -36,24 +37,28 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top h1{margin:0;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .top p{margin:4px 0 0;color:var(--mut);font-size:15px}
 
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,calc((100vw - 600px)/2),env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,calc((100vw - 600px)/2),env(safe-area-inset-left,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--tabbg);border-top:1px solid var(--line);padding:6px max(8px,calc((100vw - 600px)/2),env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,calc((100vw - 600px)/2),env(safe-area-inset-left,0px))}
 .tabs button{display:grid;justify-items:center;gap:1px;min-height:50px;border:0;background:none;color:var(--mut);font-size:13px;font-weight:600}
 .tabs svg{width:25px;height:25px}
 .tabs button[aria-current=page]{color:var(--acc)}
-#fab{position:fixed;z-index:21;right:max(18px,calc((100vw - 600px)/2 + 18px),calc(env(safe-area-inset-right,0px) + 18px));bottom:calc(80px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;box-shadow:0 8px 18px -8px rgba(255,90,31,.75);display:grid;place-items:center;transition:transform .15s}
+#fab{position:fixed;z-index:21;right:max(18px,calc((100vw - 600px)/2 + 18px),calc(env(safe-area-inset-right,0px) + 18px));bottom:calc(80px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:var(--fabfg);box-shadow:0 8px 18px -8px rgba(var(--acc-rgb),.75);display:grid;place-items:center;transition:transform .15s}
 #fab svg{width:28px;height:28px}
 #fab:active{transform:scale(.92)}
 
 .note{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 0;padding:0 4px 0 14px;border:1px dashed var(--line2);border-radius:12px;font-size:14px;color:var(--mut)}
 .link{border:0;background:none;color:var(--acc);font-weight:700;padding:0 2px;min-height:44px;font-size:15px;white-space:nowrap}
-.cap{margin:14px 0 4px;padding:16px 16px 4px;border-radius:18px;background:var(--card)}
+.cap{margin:14px 0 4px;padding:16px 16px 4px;border-radius:18px;background:var(--capbg);color:var(--capink)}
 .cap .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .cap .big b{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cap .big span{color:var(--mut);font-size:15px}
-.bar{height:8px;border-radius:99px;background:var(--line2);overflow:hidden;margin:12px 0 2px}
-.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.cap .big span{color:var(--capmut);font-size:15px}
+.bar{height:8px;border-radius:99px;background:var(--barbg);overflow:hidden;margin:12px 0 2px}
+.bar i{display:block;height:100%;background:var(--barfg);border-radius:99px}
 .bar.full i{background:var(--acc)}
-.caprow{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--mut)}
+.cap .bar{background:var(--capbar)}
+.cap .bar i{background:var(--capfill)}
+.cap .bar.full i{background:var(--capfull)}
+.cap .link{color:var(--caplink)}
+.caprow{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--capmut)}
 
 .warn{margin:12px 0 4px;padding:14px 16px 10px;border-radius:18px;background:var(--warnbg)}
 .warn h3{margin:0 0 4px;font-size:16px;color:var(--bad)}
@@ -92,12 +97,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dayh h2 small{font-size:14px;color:var(--mut);font-weight:500;margin-left:8px}
 .dayh span{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 .mini{height:4px;border-radius:9px;background:var(--line);margin:8px 0 0;overflow:hidden}
-.mini i{display:block;height:100%;background:var(--ink)}
+.mini i{display:block;height:100%;background:var(--barfg)}
 .more{margin:24px 0;color:var(--mut);font-size:14px}
 
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:3px;border-radius:12px;background:var(--card);margin:14px 0 4px}
 .seg button{min-height:40px;border:0;border-radius:9px;background:none;font-size:15px;font-weight:700;color:var(--mut)}
-.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg button[aria-pressed=true]{background:var(--segon);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .seg.imp button[aria-pressed=true].i3{background:var(--hi);color:#fff}
 .seg.imp button[aria-pressed=true].i2{background:var(--mid);color:#2b2000}
 .seg.imp button[aria-pressed=true].i1{background:var(--lo);color:#fff}
@@ -121,21 +126,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .win{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 40px;gap:8px;align-items:center;margin-bottom:8px;color:var(--mut)}
 .x{width:40px;height:44px;border:0;background:none;color:var(--mut);font-size:24px;line-height:1}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.days button{min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--bg);font-weight:700}
+.days button{min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--field);font-weight:700}
 .days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .opt{display:grid;gap:8px}
-.opt button{text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line2);background:var(--bg)}
+.opt button{text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line2);background:var(--field)}
 .opt button b{display:block;font-size:16px}
 .opt button span{display:block;font-size:13px;color:var(--mut)}
 .opt button[aria-pressed=true]{border-color:var(--acc)}
 
 .sheet{position:fixed;inset:0;z-index:40}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);animation:fade .2s}
-.panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:600px;max-height:92vh;max-height:92svh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border-radius:22px 22px 0 0;padding:10px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:600px;max-height:92vh;max-height:92svh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--sheet);border-radius:22px 22px 0 0;padding:10px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));animation:up .28s cubic-bezier(.2,.8,.2,1)}
 .grab{width:40px;height:5px;border-radius:9px;background:var(--line2);margin:0 auto 12px}
 .panel h2{margin:0 0 4px;font-size:22px;font-weight:800}
 .f{display:block;margin:18px 0 8px;font-size:14px;font-weight:700;color:var(--mut)}
-.in{display:block;width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.in{display:block;width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line2);border-radius:12px;background:var(--inbg);color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
 input[type=date].in,input[type=time].in{line-height:46px}
 .in::-webkit-date-and-time-value{text-align:left}
 .in:focus{outline:2px solid var(--acc);outline-offset:-1px}
@@ -156,14 +161,14 @@ input[type=date].in,input[type=time].in{line-height:46px}
 .err.okm{color:var(--ok)}
 .err:empty{min-height:0;margin:0}
 .win .in{padding:0 10px}
-.pri{display:block;width:100%;min-height:52px;margin-top:6px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-size:17px;font-weight:700}
+.pri{display:block;width:100%;min-height:52px;margin-top:6px;border:0;border-radius:14px;background:var(--pribg);color:var(--prifg);font-size:17px;font-weight:700}
 .pri:active{opacity:.85}
 .sec2{min-height:48px;border-radius:14px;border:1px solid var(--line2);background:none;font-size:16px;font-weight:700}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
 textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo,monospace;resize:vertical}
 #toast{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);padding:8px 8px 8px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 10px 26px -12px rgba(0,0,0,.6);animation:fade .2s}
 #toast span{min-height:28px;display:flex;align-items:center}
-#toast button{border:0;background:none;color:var(--acc);font-weight:800;min-height:36px;padding:0 10px;white-space:nowrap}
+#toast button{border:0;background:none;color:var(--toastacc);font-weight:800;min-height:36px;padding:0 10px;white-space:nowrap}
 @keyframes up{from{transform:translateY(100%)}}
 @keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -185,7 +190,7 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .wk span{text-align:center;font-size:13px;color:var(--mut);padding:2px 0}
 .cc{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:64px;padding:5px 1px 5px;border:0;border-radius:12px;background:none}
 .cc b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
-.cc.today b{background:var(--acc);color:#fff}
+.cc.today b{background:var(--acc);color:var(--fabfg)}
 .cc.sel{box-shadow:inset 0 0 0 2px var(--ink)}
 .cc.past{opacity:.35}
 .cc.empty{visibility:hidden}
@@ -233,6 +238,86 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .big2 b{font-size:28px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
 .seg button{padding:0 2px}
 @media(max-width:360px){.srb{margin-right:0;margin-left:0}.seg button{font-size:14px}}
+
+/* ---- 外观设置 ---- */
+.grp .seg{background:var(--line);margin:0}
+.pal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pal button{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:2px solid var(--line2);background:var(--field);text-align:left}
+.pal button[aria-pressed=true]{border-color:var(--acc)}
+.pal .sw{position:relative;display:grid;grid-template-columns:1fr 1fr;width:44px;height:44px;flex:none;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line2)}
+.pal .sw i{display:block}
+.pal .sw b{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%}
+.pal span b{display:block;font-size:16px}
+.pal small{display:block;font-size:13px;color:var(--mut)}
+
+/* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
+   :root[data-mode=dark] = 深色暖橙；:root[data-mode=dark][data-pal=teal] = 深色松青（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
+:root[data-mode=dark]{color-scheme:dark;--bg:#131110;--ink:#f3eee8;--mut:#a39b92;--line:#2a2623;--line2:#3b3632;--card:#1e1b18;--field:#2a2622;--inbg:#2a2622;--sheet:#1e1b18;--tabbg:rgba(26,23,20,.94);--segon:#403a35;--barbg:#3a3430;--barfg:#ff6a2b;--acc:#ff6a2b;--acc-rgb:255,106,43;--hi:#ff5f52;--mid:#ffbf3c;--lo:#8d93a1;--ok:#3fcf78;--bad:#ff7468;--warnbg:#2f1a15;--capbg:linear-gradient(155deg,#2e2019 0%,#1e1b18 62%);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--acc);--prifg:#fff;--fabfg:#fff;--toastacc:#d9480f}
+:root[data-mode=dark][data-pal=teal]{--bg:#0d1413;--ink:#e6f2ee;--mut:#8fa6a0;--line:#1f2e2b;--line2:#2c403c;--card:#142020;--field:#1c2b29;--inbg:#1c2b29;--sheet:#142020;--tabbg:rgba(16,26,25,.94);--segon:#2c423e;--barbg:#2a3d3a;--barfg:#3fd8b8;--acc:#3fd8b8;--acc-rgb:63,216,184;--capbg:linear-gradient(155deg,#0f3a33 0%,#142020 62%);--prifg:#04221c;--fabfg:#04221c;--toastacc:#0b7a6c;--warnbg:#2f1a17}
+:root[data-mode=dark] body{background:radial-gradient(150% 440px at 50% -80px,rgba(var(--acc-rgb),.22),rgba(var(--acc-rgb),0) 72%) no-repeat,var(--bg)}
+:root[data-mode=dark] .cap{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.16)}
+:root[data-mode=dark] .row,:root[data-mode=dark] .item{background:var(--card);border-bottom:0;border-radius:16px;margin-top:8px}
+:root[data-mode=dark] .row{padding:12px}
+:root[data-mode=dark] .item{padding:12px 14px}
+:root[data-mode=dark] .row.ev{background:transparent;border:1px dashed var(--line2);padding:11px}
+:root[data-mode=dark] .row.isdone{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-mode=dark] .pcard{box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-mode=dark] .grp{box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-mode=dark] .cc{background:var(--card)}
+:root[data-mode=dark] .cc.past{opacity:.3}
+:root[data-mode=dark] .tabs{border-top-color:var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+:root[data-mode=dark] #fab{box-shadow:0 10px 26px -6px rgba(var(--acc-rgb),.7)}
+:root[data-mode=dark] .scrim{background:rgba(0,0,0,.62)}
+:root[data-mode=dark] .panel{box-shadow:0 -1px 0 var(--line2)}
+:root[data-mode=dark] .panel .seg{background:var(--field)}
+:root[data-mode=dark] .note{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),.35)}
+:root[data-mode=dark] .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
+/* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
+   :root:not([data-mode])[data-theme=dark] = 深色暖橙；:root:not([data-mode])[data-theme=dark][data-pal=teal] = 深色松青（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
+:root:not([data-mode])[data-theme=dark]{color-scheme:dark;--bg:#131110;--ink:#f3eee8;--mut:#a39b92;--line:#2a2623;--line2:#3b3632;--card:#1e1b18;--field:#2a2622;--inbg:#2a2622;--sheet:#1e1b18;--tabbg:rgba(26,23,20,.94);--segon:#403a35;--barbg:#3a3430;--barfg:#ff6a2b;--acc:#ff6a2b;--acc-rgb:255,106,43;--hi:#ff5f52;--mid:#ffbf3c;--lo:#8d93a1;--ok:#3fcf78;--bad:#ff7468;--warnbg:#2f1a15;--capbg:linear-gradient(155deg,#2e2019 0%,#1e1b18 62%);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--acc);--prifg:#fff;--fabfg:#fff;--toastacc:#d9480f}
+:root:not([data-mode])[data-theme=dark][data-pal=teal]{--bg:#0d1413;--ink:#e6f2ee;--mut:#8fa6a0;--line:#1f2e2b;--line2:#2c403c;--card:#142020;--field:#1c2b29;--inbg:#1c2b29;--sheet:#142020;--tabbg:rgba(16,26,25,.94);--segon:#2c423e;--barbg:#2a3d3a;--barfg:#3fd8b8;--acc:#3fd8b8;--acc-rgb:63,216,184;--capbg:linear-gradient(155deg,#0f3a33 0%,#142020 62%);--prifg:#04221c;--fabfg:#04221c;--toastacc:#0b7a6c;--warnbg:#2f1a17}
+:root:not([data-mode])[data-theme=dark] body{background:radial-gradient(150% 440px at 50% -80px,rgba(var(--acc-rgb),.22),rgba(var(--acc-rgb),0) 72%) no-repeat,var(--bg)}
+:root:not([data-mode])[data-theme=dark] .cap{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.16)}
+:root:not([data-mode])[data-theme=dark] .row,:root:not([data-mode])[data-theme=dark] .item{background:var(--card);border-bottom:0;border-radius:16px;margin-top:8px}
+:root:not([data-mode])[data-theme=dark] .row{padding:12px}
+:root:not([data-mode])[data-theme=dark] .item{padding:12px 14px}
+:root:not([data-mode])[data-theme=dark] .row.ev{background:transparent;border:1px dashed var(--line2);padding:11px}
+:root:not([data-mode])[data-theme=dark] .row.isdone{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+:root:not([data-mode])[data-theme=dark] .pcard{box-shadow:inset 0 0 0 1px var(--line)}
+:root:not([data-mode])[data-theme=dark] .grp{box-shadow:inset 0 0 0 1px var(--line)}
+:root:not([data-mode])[data-theme=dark] .cc{background:var(--card)}
+:root:not([data-mode])[data-theme=dark] .cc.past{opacity:.3}
+:root:not([data-mode])[data-theme=dark] .tabs{border-top-color:var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+:root:not([data-mode])[data-theme=dark] #fab{box-shadow:0 10px 26px -6px rgba(var(--acc-rgb),.7)}
+:root:not([data-mode])[data-theme=dark] .scrim{background:rgba(0,0,0,.62)}
+:root:not([data-mode])[data-theme=dark] .panel{box-shadow:0 -1px 0 var(--line2)}
+:root:not([data-mode])[data-theme=dark] .panel .seg{background:var(--field)}
+:root:not([data-mode])[data-theme=dark] .note{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),.35)}
+:root:not([data-mode])[data-theme=dark] .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
+@media (prefers-color-scheme:dark){
+/* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
+   :root:not([data-mode]):not([data-theme=light]) = 深色暖橙；:root:not([data-mode]):not([data-theme=light])[data-pal=teal] = 深色松青（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
+:root:not([data-mode]):not([data-theme=light]){color-scheme:dark;--bg:#131110;--ink:#f3eee8;--mut:#a39b92;--line:#2a2623;--line2:#3b3632;--card:#1e1b18;--field:#2a2622;--inbg:#2a2622;--sheet:#1e1b18;--tabbg:rgba(26,23,20,.94);--segon:#403a35;--barbg:#3a3430;--barfg:#ff6a2b;--acc:#ff6a2b;--acc-rgb:255,106,43;--hi:#ff5f52;--mid:#ffbf3c;--lo:#8d93a1;--ok:#3fcf78;--bad:#ff7468;--warnbg:#2f1a15;--capbg:linear-gradient(155deg,#2e2019 0%,#1e1b18 62%);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--acc);--prifg:#fff;--fabfg:#fff;--toastacc:#d9480f}
+:root:not([data-mode]):not([data-theme=light])[data-pal=teal]{--bg:#0d1413;--ink:#e6f2ee;--mut:#8fa6a0;--line:#1f2e2b;--line2:#2c403c;--card:#142020;--field:#1c2b29;--inbg:#1c2b29;--sheet:#142020;--tabbg:rgba(16,26,25,.94);--segon:#2c423e;--barbg:#2a3d3a;--barfg:#3fd8b8;--acc:#3fd8b8;--acc-rgb:63,216,184;--capbg:linear-gradient(155deg,#0f3a33 0%,#142020 62%);--prifg:#04221c;--fabfg:#04221c;--toastacc:#0b7a6c;--warnbg:#2f1a17}
+:root:not([data-mode]):not([data-theme=light]) body{background:radial-gradient(150% 440px at 50% -80px,rgba(var(--acc-rgb),.22),rgba(var(--acc-rgb),0) 72%) no-repeat,var(--bg)}
+:root:not([data-mode]):not([data-theme=light]) .cap{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.16)}
+:root:not([data-mode]):not([data-theme=light]) .row,:root:not([data-mode]):not([data-theme=light]) .item{background:var(--card);border-bottom:0;border-radius:16px;margin-top:8px}
+:root:not([data-mode]):not([data-theme=light]) .row{padding:12px}
+:root:not([data-mode]):not([data-theme=light]) .item{padding:12px 14px}
+:root:not([data-mode]):not([data-theme=light]) .row.ev{background:transparent;border:1px dashed var(--line2);padding:11px}
+:root:not([data-mode]):not([data-theme=light]) .row.isdone{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+:root:not([data-mode]):not([data-theme=light]) .pcard{box-shadow:inset 0 0 0 1px var(--line)}
+:root:not([data-mode]):not([data-theme=light]) .grp{box-shadow:inset 0 0 0 1px var(--line)}
+:root:not([data-mode]):not([data-theme=light]) .cc{background:var(--card)}
+:root:not([data-mode]):not([data-theme=light]) .cc.past{opacity:.3}
+:root:not([data-mode]):not([data-theme=light]) .tabs{border-top-color:var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+:root:not([data-mode]):not([data-theme=light]) #fab{box-shadow:0 10px 26px -6px rgba(var(--acc-rgb),.7)}
+:root:not([data-mode]):not([data-theme=light]) .scrim{background:rgba(0,0,0,.62)}
+:root:not([data-mode]):not([data-theme=light]) .panel{box-shadow:0 -1px 0 var(--line2)}
+:root:not([data-mode]):not([data-theme=light]) .panel .seg{background:var(--field)}
+:root:not([data-mode]):not([data-theme=light]) .note{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),.35)}
+:root:not([data-mode]):not([data-theme=light]) .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
+}
 </style>
 </head>
 <body>
@@ -569,7 +654,7 @@ const short = s => s.length > 4 ? s.slice(0, 4) : s;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- 数据 ---------- */
-const defaults = () => ({ windows: [{ s: '08:00', e: '23:00' }], days: [1, 1, 1, 1, 1, 1, 1], mode: 'imp', minBlock: 15, overrides: {} });
+const defaults = () => ({ windows: [{ s: '08:00', e: '23:00' }], days: [1, 1, 1, 1, 1, 1, 1], mode: 'imp', minBlock: 15, overrides: {}, appearance: 'system', palette: 'orange' });
 function seed() {
   const now = Date.now(), today = offYmd(0);
   const T = (title, mins, imp, d, time = '', split = true) => ({ id: uid(), title, mins, total: mins, imp, dueDate: offYmd(d), dueTime: time, split, created: now, sample: true });
@@ -770,12 +855,12 @@ function viewCal() {
     const key = S.ymd(new Date(y, mo, d)), D = P.dmap[key], used = D ? D.used : 0;
     const ratio = D && D.avail ? Math.min(1, used / D.avail) : 0;
     const mk = (dueOn[key] || []).slice(0, 3).map(m => `<i${m.sq ? ' class="sq"' : ''} style="background:${m.c}"></i>`).join('');
-    const bg = used ? ` style="background:rgba(255,90,31,${(0.07 + ratio * 0.28).toFixed(2)})"` : '';
+    const bg = used ? ` style="background:rgba(var(--acc-rgb),${(0.07 + ratio * 0.28).toFixed(2)})"` : '';
     cells += `<button type="button" class="cc${key === P.today ? ' today' : ''}${key === sel ? ' sel' : ''}${key < P.today ? ' past' : ''}" data-cal="${key}"${bg} aria-label="${md(keyMs(key))}${used ? '，已排 ' + dur(used) : ''}"><b>${d}</b><span class="hrs">${used ? fmtH(used) : ''}</span><span class="mk">${mk}</span></button>`;
   }
   let h = `<div class="calhead"><button type="button" data-mon="-1" aria-label="上个月"${calMonth <= thisMonth() ? ' disabled' : ''}>‹</button><h2>${y}年${mo + 1}月</h2><button type="button" data-mon="1" aria-label="下个月"${calMonth >= lastMonth ? ' disabled' : ''}>›</button></div>
   <div class="wk">${'一二三四五六日'.split('').map(c => `<span>${c}</span>`).join('')}</div><div class="grid">${cells}</div>
-  <div class="legend"><span><i style="background:rgba(255,90,31,.3)"></i>颜色越深排得越满</span><span><i></i>任务截止</span><span><i class="sq"></i>项目阶段截止</span></div>`;
+  <div class="legend"><span><i style="background:rgba(var(--acc-rgb),.3)"></i>颜色越深排得越满</span><span><i></i>任务截止</span><span><i class="sq"></i>项目阶段截止</span></div>`;
   const SD = P.dmap[sel], sms = keyMs(sel);
   h += `<div class="dsel"><h3>${dayFull(sms, now)}</h3><span>${SD ? `已排 ${dur(SD.used)} / 可用 ${dur(SD.avail)}` : ''}</span></div>`;
   const dues = dueOn[sel] || [];
@@ -848,9 +933,20 @@ function viewList() {
 
 /* ---------- 设置 ---------- */
 const winRows = ws => ws.length ? ws.map((w, i) => `<div class="win" data-i="${i}"><input class="in" type="time" data-k="s" value="${w.s}" aria-label="开始时间"><span>至</span><input class="in" type="time" data-k="e" value="${w.e}" aria-label="结束时间"><button type="button" class="x" data-rmwin="${i}" aria-label="删除这个时间段">×</button></div>`).join('') : '<p class="hint">没有时间段，不会安排任务。</p>';
+const APPEAR = [['system', '跟随系统'], ['light', '浅色'], ['dark', '深色']];
+const PALS = [['orange', '暖橙', '醒目、活力', '#ff5a1f', '#ffffff', '#131110'], ['teal', '松青', '安静、专注', '#0b7a6c', '#ffffff', '#0d1413']];
+function applyTheme() {
+  const r = document.documentElement, st = state.settings;
+  if (st.appearance === 'light' || st.appearance === 'dark') r.setAttribute('data-mode', st.appearance); else r.removeAttribute('data-mode');
+  if (st.palette === 'teal') r.setAttribute('data-pal', 'teal'); else r.removeAttribute('data-pal');
+  const dark = st.palette === 'teal' ? '#0d1413' : '#1a1411';
+  $$('meta[name=theme-color]').forEach(m => { const isDark = /dark/.test(m.getAttribute('media') || ''); m.setAttribute('content', st.appearance === 'light' ? '#ffffff' : st.appearance === 'dark' ? dark : isDark ? dark : '#ffffff'); });
+}
 function viewSet() {
   const st = state.settings;
-  return `<div class="grp"><h3>每天可用时间</h3><p>任务只会排进这些时间段。上班这类时间，用「固定安排」挡掉，选「工作日」重复。某一天不一样，可以在「今天」页点「改今天」。</p><div data-wins="def">${winRows(st.windows)}</div><button type="button" class="link" data-addwin="def">+ 添加时间段</button><p class="err" id="win-err"></p></div>
+  return `<div class="grp"><h3>外观</h3><div class="seg" role="group" aria-label="浅色或深色">${APPEAR.map(([k, l]) => `<button type="button" data-appear="${k}" aria-pressed="${(st.appearance || 'system') === k}">${l}</button>`).join('')}</div><p class="hint">选「跟随系统」时，手机切到深色模式，App 也跟着变。</p>
+  <span class="f">配色</span><div class="pal">${PALS.map(([k, l, d, c, lt, dk]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><span class="sw"><i style="background:${lt}"></i><i style="background:${dk}"></i><b style="background:${c}"></b></span><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div>
+  <div class="grp"><h3>每天可用时间</h3><p>任务只会排进这些时间段。上班这类时间，用「固定安排」挡掉，选「工作日」重复。某一天不一样，可以在「今天」页点「改今天」。</p><div data-wins="def">${winRows(st.windows)}</div><button type="button" class="link" data-addwin="def">+ 添加时间段</button><p class="err" id="win-err"></p></div>
   <div class="grp"><h3>哪几天安排任务</h3><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" data-day="${d}" aria-pressed="${!!st.days[d]}">${WDS[d]}</button>`).join('')}</div></div>
   <div class="grp"><h3>普通任务的排序方式</h3><div class="opt">
     <button type="button" data-mode="imp" aria-pressed="${st.mode !== 'due'}"><b>重要优先</b><span>先做重要的事；不太重要的任务，排在刚好赶得上截止的位置</span></button>
@@ -862,13 +958,14 @@ function viewSet() {
 }
 const VIEWS = { today: viewToday, cal: viewCal, list: viewList, set: viewSet };
 function render() {
+  applyTheme();
   compute();
   const now = P.now, todo = state.tasks.filter(t => !t.doneAt);
   const heads = {
     today: ['今天', `${md(now)} ${WD[new Date(now).getDay()]}`],
     cal: ['日历', '点某一天看当天的安排'],
     list: ['清单', `${todo.length} 个任务 · ${state.projects.length} 个项目 · ${state.habits.length} 个每日计划`],
-    set: ['设置', '可用时间和排序方式']
+    set: ['设置', '外观、可用时间和排序方式']
   };
   $('#h1').textContent = heads[tab][0];
   $('#sub').textContent = heads[tab][1];
@@ -1322,6 +1419,8 @@ $('#view').addEventListener('click', e => {
   if ('cleardone' in d) return act('已清空已完成', () => { state.tasks = state.tasks.filter(z => !z.doneAt); });
   if (d.day) return act(null, () => { const k = +d.day; state.settings.days[k] = state.settings.days[k] ? 0 : 1; });
   if (d.mode) return act(null, () => { state.settings.mode = d.mode; });
+  if (d.appear) return act(null, () => { state.settings.appearance = d.appear; });
+  if (d.palette) return act(null, () => { state.settings.palette = d.palette; });
   if (d.minb) return act(null, () => { state.settings.minBlock = +d.minb; });
   if (d.addwin) { const ws = addWin(rawWins($('[data-wins=def]'))); return applyDefWins(ws); }
   if ('rmwin' in d) { const ws = rawWins($('[data-wins=def]')); ws.splice(+d.rmwin, 1); return applyDefWins(ws); }

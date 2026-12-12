@@ -36,7 +36,7 @@ const short = s => s.length > 4 ? s.slice(0, 4) : s;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- 数据 ---------- */
-const defaults = () => ({ windows: [{ s: '08:00', e: '23:00' }], days: [1, 1, 1, 1, 1, 1, 1], mode: 'imp', minBlock: 15, overrides: {} });
+const defaults = () => ({ windows: [{ s: '08:00', e: '23:00' }], days: [1, 1, 1, 1, 1, 1, 1], mode: 'imp', minBlock: 15, overrides: {}, appearance: 'system', palette: 'orange' });
 function seed() {
   const now = Date.now(), today = offYmd(0);
   const T = (title, mins, imp, d, time = '', split = true) => ({ id: uid(), title, mins, total: mins, imp, dueDate: offYmd(d), dueTime: time, split, created: now, sample: true });
@@ -237,12 +237,12 @@ function viewCal() {
     const key = S.ymd(new Date(y, mo, d)), D = P.dmap[key], used = D ? D.used : 0;
     const ratio = D && D.avail ? Math.min(1, used / D.avail) : 0;
     const mk = (dueOn[key] || []).slice(0, 3).map(m => `<i${m.sq ? ' class="sq"' : ''} style="background:${m.c}"></i>`).join('');
-    const bg = used ? ` style="background:rgba(255,90,31,${(0.07 + ratio * 0.28).toFixed(2)})"` : '';
+    const bg = used ? ` style="background:rgba(var(--acc-rgb),${(0.07 + ratio * 0.28).toFixed(2)})"` : '';
     cells += `<button type="button" class="cc${key === P.today ? ' today' : ''}${key === sel ? ' sel' : ''}${key < P.today ? ' past' : ''}" data-cal="${key}"${bg} aria-label="${md(keyMs(key))}${used ? '，已排 ' + dur(used) : ''}"><b>${d}</b><span class="hrs">${used ? fmtH(used) : ''}</span><span class="mk">${mk}</span></button>`;
   }
   let h = `<div class="calhead"><button type="button" data-mon="-1" aria-label="上个月"${calMonth <= thisMonth() ? ' disabled' : ''}>‹</button><h2>${y}年${mo + 1}月</h2><button type="button" data-mon="1" aria-label="下个月"${calMonth >= lastMonth ? ' disabled' : ''}>›</button></div>
   <div class="wk">${'一二三四五六日'.split('').map(c => `<span>${c}</span>`).join('')}</div><div class="grid">${cells}</div>
-  <div class="legend"><span><i style="background:rgba(255,90,31,.3)"></i>颜色越深排得越满</span><span><i></i>任务截止</span><span><i class="sq"></i>项目阶段截止</span></div>`;
+  <div class="legend"><span><i style="background:rgba(var(--acc-rgb),.3)"></i>颜色越深排得越满</span><span><i></i>任务截止</span><span><i class="sq"></i>项目阶段截止</span></div>`;
   const SD = P.dmap[sel], sms = keyMs(sel);
   h += `<div class="dsel"><h3>${dayFull(sms, now)}</h3><span>${SD ? `已排 ${dur(SD.used)} / 可用 ${dur(SD.avail)}` : ''}</span></div>`;
   const dues = dueOn[sel] || [];
@@ -315,9 +315,20 @@ function viewList() {
 
 /* ---------- 设置 ---------- */
 const winRows = ws => ws.length ? ws.map((w, i) => `<div class="win" data-i="${i}"><input class="in" type="time" data-k="s" value="${w.s}" aria-label="开始时间"><span>至</span><input class="in" type="time" data-k="e" value="${w.e}" aria-label="结束时间"><button type="button" class="x" data-rmwin="${i}" aria-label="删除这个时间段">×</button></div>`).join('') : '<p class="hint">没有时间段，不会安排任务。</p>';
+const APPEAR = [['system', '跟随系统'], ['light', '浅色'], ['dark', '深色']];
+const PALS = [['orange', '暖橙', '醒目、活力', '#ff5a1f', '#ffffff', '#131110'], ['teal', '松青', '安静、专注', '#0b7a6c', '#ffffff', '#0d1413']];
+function applyTheme() {
+  const r = document.documentElement, st = state.settings;
+  if (st.appearance === 'light' || st.appearance === 'dark') r.setAttribute('data-mode', st.appearance); else r.removeAttribute('data-mode');
+  if (st.palette === 'teal') r.setAttribute('data-pal', 'teal'); else r.removeAttribute('data-pal');
+  const dark = st.palette === 'teal' ? '#0d1413' : '#1a1411';
+  $$('meta[name=theme-color]').forEach(m => { const isDark = /dark/.test(m.getAttribute('media') || ''); m.setAttribute('content', st.appearance === 'light' ? '#ffffff' : st.appearance === 'dark' ? dark : isDark ? dark : '#ffffff'); });
+}
 function viewSet() {
   const st = state.settings;
-  return `<div class="grp"><h3>每天可用时间</h3><p>任务只会排进这些时间段。上班这类时间，用「固定安排」挡掉，选「工作日」重复。某一天不一样，可以在「今天」页点「改今天」。</p><div data-wins="def">${winRows(st.windows)}</div><button type="button" class="link" data-addwin="def">+ 添加时间段</button><p class="err" id="win-err"></p></div>
+  return `<div class="grp"><h3>外观</h3><div class="seg" role="group" aria-label="浅色或深色">${APPEAR.map(([k, l]) => `<button type="button" data-appear="${k}" aria-pressed="${(st.appearance || 'system') === k}">${l}</button>`).join('')}</div><p class="hint">选「跟随系统」时，手机切到深色模式，App 也跟着变。</p>
+  <span class="f">配色</span><div class="pal">${PALS.map(([k, l, d, c, lt, dk]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><span class="sw"><i style="background:${lt}"></i><i style="background:${dk}"></i><b style="background:${c}"></b></span><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div>
+  <div class="grp"><h3>每天可用时间</h3><p>任务只会排进这些时间段。上班这类时间，用「固定安排」挡掉，选「工作日」重复。某一天不一样，可以在「今天」页点「改今天」。</p><div data-wins="def">${winRows(st.windows)}</div><button type="button" class="link" data-addwin="def">+ 添加时间段</button><p class="err" id="win-err"></p></div>
   <div class="grp"><h3>哪几天安排任务</h3><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" data-day="${d}" aria-pressed="${!!st.days[d]}">${WDS[d]}</button>`).join('')}</div></div>
   <div class="grp"><h3>普通任务的排序方式</h3><div class="opt">
     <button type="button" data-mode="imp" aria-pressed="${st.mode !== 'due'}"><b>重要优先</b><span>先做重要的事；不太重要的任务，排在刚好赶得上截止的位置</span></button>
@@ -329,13 +340,14 @@ function viewSet() {
 }
 const VIEWS = { today: viewToday, cal: viewCal, list: viewList, set: viewSet };
 function render() {
+  applyTheme();
   compute();
   const now = P.now, todo = state.tasks.filter(t => !t.doneAt);
   const heads = {
     today: ['今天', `${md(now)} ${WD[new Date(now).getDay()]}`],
     cal: ['日历', '点某一天看当天的安排'],
     list: ['清单', `${todo.length} 个任务 · ${state.projects.length} 个项目 · ${state.habits.length} 个每日计划`],
-    set: ['设置', '可用时间和排序方式']
+    set: ['设置', '外观、可用时间和排序方式']
   };
   $('#h1').textContent = heads[tab][0];
   $('#sub').textContent = heads[tab][1];
@@ -789,6 +801,8 @@ $('#view').addEventListener('click', e => {
   if ('cleardone' in d) return act('已清空已完成', () => { state.tasks = state.tasks.filter(z => !z.doneAt); });
   if (d.day) return act(null, () => { const k = +d.day; state.settings.days[k] = state.settings.days[k] ? 0 : 1; });
   if (d.mode) return act(null, () => { state.settings.mode = d.mode; });
+  if (d.appear) return act(null, () => { state.settings.appearance = d.appear; });
+  if (d.palette) return act(null, () => { state.settings.palette = d.palette; });
   if (d.minb) return act(null, () => { state.settings.minBlock = +d.minb; });
   if (d.addwin) { const ws = addWin(rawWins($('[data-wins=def]'))); return applyDefWins(ws); }
   if ('rmwin' in d) { const ws = rawWins($('[data-wins=def]')); ws.splice(+d.rmwin, 1); return applyDefWins(ws); }

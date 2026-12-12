@@ -4,6 +4,14 @@ from PIL import Image, ImageDraw
 
 R = pathlib.Path(__file__).parent
 css = (R / 'src/app.css').read_text()
+# 深色规则只写一遍（DARK 占位），这里展开成「跟随系统」和「Claude 深色主题」两份
+_dark = (R / 'src/dark.css').read_text()
+def _dk(root): return _dark.replace('DARKT', root + '[data-pal=teal]').replace('DARK', root)
+# 手动选深色 / 跟随系统时 Claude 是深色 / 跟随系统时手机是深色
+css += '\n' + _dk(':root[data-mode=dark]') + _dk(':root:not([data-mode])[data-theme=dark]') + '@media (prefers-color-scheme:dark){\n' + _dk(':root:not([data-mode]):not([data-theme=light])') + '}\n'
+# 打开时先套用保存的外观，避免闪一下默认配色
+PRE = "<script>try{var a=(JSON.parse(localStorage.getItem('paihao.v1'))||{}).settings||{},r=document.documentElement;if(a.appearance==='light'||a.appearance==='dark')r.setAttribute('data-mode',a.appearance);if(a.palette==='teal')r.setAttribute('data-pal','teal')}catch(e){}</script>"
+
 body = (R / 'src/body.html').read_text()
 sched = (R / 'src/sched.js').read_text()
 app = (R / 'src/app.js').read_text()
@@ -19,9 +27,10 @@ dist.mkdir(exist_ok=True)
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>排好</title>
+{PRE}
 <meta name="description" content="输入任务，按时长、重要程度和截止时间自动排好日程">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1a1411" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -83,6 +92,7 @@ for s in (180, 192, 512):
 art = R / 'artifact'
 art.mkdir(exist_ok=True)
 (art / 'paihao.html').write_text(f'''<title>排好</title>
+{PRE}
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 {css}</style>
