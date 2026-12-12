@@ -181,8 +181,9 @@ function placeDots(L) {
   const cs = mChip(); mreset.hidden = !cs; mreset.textContent = cs;
   placeOdd();
 }
-function placeOdd() { // 零碎事从左下角的圆点向右上方展开
+function placeOdd() { // 零碎事从右下角的圆点向左上方展开
   if (!state.odds.length) oddOpen = false;
+  plane.classList.toggle('oddon', oddOpen);
   const pk = $('i', park), pr = plane.getBoundingClientRect(), kr = pk.getBoundingClientRect();
   const c0 = kr.left + kr.width / 2 - pr.left, c1 = kr.top + kr.height / 2 - pr.top;
   state.odds.forEach((o, i) => {
@@ -190,7 +191,7 @@ function placeOdd() { // 零碎事从左下角的圆点向右上方展开
     if (!el) { el = document.createElement('button'); el.type = 'button'; el.className = 'oit off'; el.dataset.odd = o.id; el.innerHTML = '<span></span>'; el.style.transform = `translate(${c0}px,${c1}px) scale(.3)`; plane.insertBefore(el, park); oddEls[o.id] = el; }
     el.firstChild.textContent = trunc(o.title, 8);
     const ring = Math.floor(i / 5), inRing = Math.min(5, state.odds.length - ring * 5), j = i % 5;
-    const a = (inRing === 1 ? 50 : 80 - 62 * j / (inRing - 1)) * Math.PI / 180, R = 92 + ring * 44;
+    const a = (inRing === 1 ? 130 : 100 + 62 * j / (inRing - 1)) * Math.PI / 180, R = 92 + ring * 44;
     el.style.transform = oddOpen ? `translate(${c0 + R * Math.cos(a)}px,${c1 - R * Math.sin(a)}px)` : `translate(${c0}px,${c1}px) scale(.3)`;
     el.classList.toggle('off', !oddOpen);
     el.setAttribute('aria-label', `零碎事：${o.title}`);

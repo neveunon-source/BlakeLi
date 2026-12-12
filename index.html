@@ -280,13 +280,13 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .mdot.l .mdl{left:auto;right:calc(100% + 6px)}
 .mdot.u .mdl{left:0;top:auto;bottom:calc(100% + 1px);transform:none}
 .mdot.hol .mdl{font-weight:600;color:var(--mut)}
-.park{position:absolute;left:12px;bottom:40px;display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;font-size:13px;font-weight:700;color:var(--mut)}
+.park{position:absolute;right:12px;bottom:40px;display:flex;flex-direction:row-reverse;align-items:center;gap:6px;padding:0;border:0;background:none;font-size:13px;font-weight:700;color:var(--mut)}
 .park i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px dashed var(--mut);background:var(--card);color:var(--ink);font-style:normal;font-size:14px;font-variant-numeric:tabular-nums}
 .park span{text-shadow:0 0 3px var(--card),0 0 3px var(--card)}
 .park.on,.park.on i{color:var(--ink);border-color:var(--ink);border-style:solid}
 .oit{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;padding:0;border-radius:50%;border:2px solid var(--card);background:var(--mut);transition:transform .35s cubic-bezier(.3,.7,.2,1),opacity .25s}
 .oit::before{content:"";position:absolute;inset:-12px}
-.oit span{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:600;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 6px var(--card);pointer-events:none}
+.oit span{position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:600;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 6px var(--card);pointer-events:none}
 .oit.off{opacity:0;pointer-events:none}
 .mreset{position:absolute;right:10px;top:5px;min-height:26px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
 .ghost{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.5px solid var(--acc);background:rgba(var(--acc-rgb),.2);pointer-events:none;animation:gh 1.2s ease-in-out infinite}
@@ -299,6 +299,9 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .sech span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .sech .link{min-height:36px;font-size:14px}
 .dot.od{background:transparent;border:2px dashed var(--mut)}
+.plane>svg{transition:opacity .3s}
+.plane.oddon>svg{opacity:.3}
+.plane.oddon .mdot:not(.gone){opacity:.15;pointer-events:none}
 
 /* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
    :root[data-mode=dark] = 深色暖橙；:root[data-mode=dark][data-pal=teal] = 深色松青（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
@@ -1204,13 +1207,13 @@ function openTask(id, pre) {
   });
 }
 
-/* 零碎事：不排进日程，收在图上左下角 */
+/* 零碎事：不排进日程，收在图上右下角 */
 function openOdd(id) {
   const o = id ? state.odds.find(x => x.id === id) : null;
   if (id && !o) return;
   openSheet(`<div class="grab"></div>${o ? '<h2>零碎事</h2>' : addSeg('odd')}
   <label class="f" for="o-title">做什么</label><input class="in" id="o-title" maxlength="40" placeholder="比如：去理个发" value="${esc(o ? o.title : '')}" autocomplete="off">
-  <p class="hint">两分钟能做完的、想抽空做的事。不排进日程，收在首页图上左下角的圆点里，想起来就做。</p>
+  <p class="hint">两分钟能做完的、想抽空做的事。不排进日程，收在首页图上右下角的圆点里，想起来就做。</p>
   <p class="err" id="o-err"></p>
   ${o ? '<button type="button" class="pri" id="o-done">做了</button><div class="acts"><button type="button" class="sec2" id="o-save">保存修改</button><button type="button" class="sec2" id="o-task">改成要按时做的</button><button type="button" class="sec2 del" id="o-drop">不做了</button></div>' : '<button type="button" class="pri" id="o-save">添加</button>'}`, pn => {
     const err = $('#o-err', pn);
@@ -1735,8 +1738,9 @@ function placeDots(L) {
   const cs = mChip(); mreset.hidden = !cs; mreset.textContent = cs;
   placeOdd();
 }
-function placeOdd() { // 零碎事从左下角的圆点向右上方展开
+function placeOdd() { // 零碎事从右下角的圆点向左上方展开
   if (!state.odds.length) oddOpen = false;
+  plane.classList.toggle('oddon', oddOpen);
   const pk = $('i', park), pr = plane.getBoundingClientRect(), kr = pk.getBoundingClientRect();
   const c0 = kr.left + kr.width / 2 - pr.left, c1 = kr.top + kr.height / 2 - pr.top;
   state.odds.forEach((o, i) => {
@@ -1744,7 +1748,7 @@ function placeOdd() { // 零碎事从左下角的圆点向右上方展开
     if (!el) { el = document.createElement('button'); el.type = 'button'; el.className = 'oit off'; el.dataset.odd = o.id; el.innerHTML = '<span></span>'; el.style.transform = `translate(${c0}px,${c1}px) scale(.3)`; plane.insertBefore(el, park); oddEls[o.id] = el; }
     el.firstChild.textContent = trunc(o.title, 8);
     const ring = Math.floor(i / 5), inRing = Math.min(5, state.odds.length - ring * 5), j = i % 5;
-    const a = (inRing === 1 ? 50 : 80 - 62 * j / (inRing - 1)) * Math.PI / 180, R = 92 + ring * 44;
+    const a = (inRing === 1 ? 130 : 100 + 62 * j / (inRing - 1)) * Math.PI / 180, R = 92 + ring * 44;
     el.style.transform = oddOpen ? `translate(${c0 + R * Math.cos(a)}px,${c1 - R * Math.sin(a)}px)` : `translate(${c0}px,${c1}px) scale(.3)`;
     el.classList.toggle('off', !oddOpen);
     el.setAttribute('aria-label', `零碎事：${o.title}`);

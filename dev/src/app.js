@@ -527,13 +527,13 @@ function openTask(id, pre) {
   });
 }
 
-/* 零碎事：不排进日程，收在图上左下角 */
+/* 零碎事：不排进日程，收在图上右下角 */
 function openOdd(id) {
   const o = id ? state.odds.find(x => x.id === id) : null;
   if (id && !o) return;
   openSheet(`<div class="grab"></div>${o ? '<h2>零碎事</h2>' : addSeg('odd')}
   <label class="f" for="o-title">做什么</label><input class="in" id="o-title" maxlength="40" placeholder="比如：去理个发" value="${esc(o ? o.title : '')}" autocomplete="off">
-  <p class="hint">两分钟能做完的、想抽空做的事。不排进日程，收在首页图上左下角的圆点里，想起来就做。</p>
+  <p class="hint">两分钟能做完的、想抽空做的事。不排进日程，收在首页图上右下角的圆点里，想起来就做。</p>
   <p class="err" id="o-err"></p>
   ${o ? '<button type="button" class="pri" id="o-done">做了</button><div class="acts"><button type="button" class="sec2" id="o-save">保存修改</button><button type="button" class="sec2" id="o-task">改成要按时做的</button><button type="button" class="sec2 del" id="o-drop">不做了</button></div>' : '<button type="button" class="pri" id="o-save">添加</button>'}`, pn => {
     const err = $('#o-err', pn);
