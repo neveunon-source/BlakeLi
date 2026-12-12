@@ -308,3 +308,13 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .rinfo .lg{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 6px;vertical-align:1px}
 .rinfo .lg:first-child{margin-left:0}
 .rnow{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;white-space:nowrap}
+
+/* ---- 3.1: 横轴是日历，点在「现在」这条线上跑；缩放像看照片 ---- */
+.plane{touch-action:pan-y}
+.plane.zy{touch-action:none}
+.tcur{position:absolute;left:0;top:0;bottom:0;width:0;pointer-events:none;z-index:2}
+.tcur i{position:absolute;left:-1.25px;top:30px;bottom:30px;width:2.5px;border-radius:2px;background:var(--acc)}
+.tcur.out i{display:none}
+.tpill{position:absolute;top:3px;left:0;transform:translateX(-50%);min-width:54px;min-height:28px;padding:0 10px;border:0;border-radius:999px;background:var(--acc);color:var(--fabfg);font-size:13px;font-weight:800;white-space:nowrap;pointer-events:auto;touch-action:none;cursor:ew-resize;box-shadow:0 4px 10px -4px rgba(var(--acc-rgb),.75)}
+.tpill::before{content:"";position:absolute;inset:-8px -8px}
+.tcur.out .tpill{background:var(--ink);color:var(--bg)}

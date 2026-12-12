@@ -464,7 +464,7 @@ function openTask(id, pre) {
   const QUICK = [['今天', offYmd(0)], ['明天', offYmd(1)], ['后天', offYmd(2)], ['下周一', nextMonYmd()], ['一周后', offYmd(7)]];
   openSheet(`<div class="grab"></div>${t ? `<h2>编辑任务</h2><p class="hint">${planLine(t)}</p>` : addSeg('task')}
   <label class="f" for="f-title">做什么</label><input class="in" id="f-title" maxlength="60" placeholder="比如：剪辑新视频" value="${esc(f.title)}" autocomplete="off">
-  ${pre && pre.fromMap ? '<p class="hint">重要程度按你在图上点的高度填好了，截止日期选一下。</p>' : ''}
+  ${pre && pre.fromMap ? '<p class="hint">截止日期和重要程度按你在图上点的位置填好了。</p>' : ''}
   <span class="f">${t ? '还需要多久' : '需要多久'}</span>
   <div class="chips" id="f-durs">${DUR.map(m => `<button type="button" data-m="${m}">${durShort(m)}</button>`).join('')}</div>
   <div class="hm"><input class="in" id="f-h" type="number" inputmode="numeric" min="0" max="99" value="${Math.floor(f.mins / 60)}" aria-label="小时"><span>小时</span><input class="in" id="f-m" type="number" inputmode="numeric" min="0" max="59" value="${f.mins % 60}" aria-label="分钟"><span>分钟</span></div>
