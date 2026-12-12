@@ -1,0 +1,95 @@
+"""把 src/ 拼成两个版本：dist/（GitHub Pages 用的完整 PWA）和 artifact/（试用网页）"""
+import json, pathlib, shutil
+from PIL import Image, ImageDraw
+
+R = pathlib.Path(__file__).parent
+css = (R / 'src/app.css').read_text()
+body = (R / 'src/body.html').read_text()
+sched = (R / 'src/sched.js').read_text()
+app = (R / 'src/app.js').read_text()
+VERSION = (R / 'VERSION').read_text().strip() if (R / 'VERSION').exists() else '1'
+
+PWA = "if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}"
+
+dist = R / 'dist'
+dist.mkdir(exist_ok=True)
+(dist / 'index.html').write_text(f'''<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>排好</title>
+<meta name="description" content="输入任务，按时长、重要程度和截止时间自动排好日程">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="排好">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+{css}</style>
+</head>
+<body>
+{body}
+<script>
+{sched}</script>
+<script>
+{app.replace('/*PWA*/', PWA)}</script>
+</body>
+</html>
+''')
+
+(dist / 'manifest.webmanifest').write_text(json.dumps({
+    "name": "排好", "short_name": "排好", "description": "按时长、重要程度和截止时间自动排好日程",
+    "lang": "zh-CN", "start_url": "./", "scope": "./", "display": "standalone",
+    "background_color": "#ffffff", "theme_color": "#ffffff",
+    "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
+}, ensure_ascii=False, indent=2))
+
+(dist / 'sw.js').write_text(f'''// 离线缓存：先用缓存秒开，同时在后台取新版本，下次打开就是新版
+const C = 'paihao-v{VERSION}';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+self.addEventListener('install', e => {{ e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS))); self.skipWaiting(); }});
+self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
+self.addEventListener('fetch', e => {{
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.open(C).then(async c => {{
+    const hit = await c.match(e.request, {{ ignoreSearch: true }});
+    const net = fetch(e.request).then(r => {{ if (r.ok) c.put(e.request, r.clone()); return r; }}).catch(() => hit);
+    return hit || net;
+  }}));
+}});
+''')
+(dist / '.nojekyll').write_text('')
+
+# 图标：橙底白色三条横线，由长到短，表示“排好顺序”
+def icon(size):
+    S = 1024
+    im = Image.new('RGB', (S, S), (255, 90, 31))
+    d = ImageDraw.Draw(im)
+    x0, h, gap = 250, 104, 92
+    y = (S - (3 * h + 2 * gap)) // 2
+    for w in (524, 404, 284):
+        d.rounded_rectangle([x0, y, x0 + w, y + h], radius=h // 2, fill='white')
+        y += h + gap
+    return im.resize((size, size), Image.LANCZOS)
+for s in (180, 192, 512):
+    icon(s).save(dist / f'icon-{s}.png')
+
+art = R / 'artifact'
+art.mkdir(exist_ok=True)
+(art / 'paihao.html').write_text(f'''<title>排好</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+{css}</style>
+{body}
+<script>
+{sched}</script>
+<script>
+{app.replace('/*PWA*/', '').replace('<button type="button" class="sec2" id="ex-dl">存成文件</button>', '')}</script>
+''')
+print('built', VERSION)
