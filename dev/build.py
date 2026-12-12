@@ -15,7 +15,8 @@ PRE = "<script>try{var a=(JSON.parse(localStorage.getItem('paihao.v1'))||{}).set
 body = (R / 'src/body.html').read_text()
 sched = (R / 'src/sched.js').read_text()
 app = (R / 'src/app.js').read_text().replace('/*MAP*/', (R / 'src/map.js').read_text())
-VERSION_ = (R / 'VERSION').read_text().strip()
+# 给人看的版本号（第几版.第几次小更新）；VERSION 是内部构建号，只用来让手机缓存换新
+VERSION_ = (R / 'RELEASE').read_text().strip()
 app = app.replace('__VER__', VERSION_)
 VERSION = (R / 'VERSION').read_text().strip() if (R / 'VERSION').exists() else '1'
 
