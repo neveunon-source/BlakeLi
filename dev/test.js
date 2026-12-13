@@ -2,10 +2,11 @@
    在模拟的 iPhone / 安卓 / 电脑上真的点一遍，每一项不对就算失败（退出码 1）。
    只打印汇总；想看每一步的细节加 -v，想存截图加 --shots（存到 $SHOTS 或 /tmp/paihao-shots）。
    1. 排程算法（sched_test.js）
-   2. 首页：添加、完成、拖点、零碎事、缩放、深色
+   2. 首页：添加、过期的划掉 / 改截止、完成、纵轴按做事顺序、零碎事、缩放、深色
    3. 旧数据迁移（v2 数据、旧的「项目」拆成任务）
    4. 开始时间：以前开始、以后开始、截止早于开始、装不下的提醒、展开全部
    5. 按小时看：双击放大、粗段和名字、固定安排、缩回
+   5b. 事情多的时候：总览每行一样高；上下放大像滚歌词，上下划移动、松手吸到一行
    6. 添加到桌面：各种手机和浏览器 */
 const { chromium, devices } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -56,6 +57,8 @@ const OLD = { v: 2, tasks: [
   const plane = page => page.$eval('.plane', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   const todayX = page => page.evaluate(() => { const t = [...document.querySelectorAll('.plane svg > text')].find(e => e.textContent === '今天'); const r = t.getBoundingClientRect(); return r.left + r.width / 2; });
   const stored = page => page.evaluate(() => JSON.parse(localStorage.getItem('paihao.v1')));
+  // 图上看得见的点，按从上到下：t 名字、y 目标位置（不等动画）、fs 名字的字号；cy 是图的正中
+  const mdots = page => page.$$eval('.mdot[data-k=task]:not(.gone)', a => a.map(e => { const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(e.style.transform); return { t: e.getAttribute('aria-label').replace(/^第 \d+ 件：/, '').replace(/，[^，]*$/, ''), y: +m[2], fs: parseFloat(e.style.getPropertyValue('--fs')), cy: 34 + 12 + (e.parentNode.clientHeight - 64 - 18) / 2 }; }).sort((p, q) => p.y - q.y));
 
   // 2. 首页（示例数据）
   let page = await open('首页');
@@ -76,12 +79,19 @@ const OLD = { v: 2, tasks: [
   const goneNow = !(await page.$('.nudge')); await page.reload(); await page.waitForTimeout(400);
   ok(goneNow && !(await page.$('.nudge')), '点 ×：提示不再出现（刷新后也不出现）');
   const first = await txt(page, '.orow.first .ot');
+  ok((await page.$$eval('.orow.first .acts2 button', a => a.map(e => e.textContent).join('/'))) === '划掉/改截止', '过期的第 1 件：按钮是 划掉 / 改截止', first);
+  await page.click('.orow.first .adj'); await page.waitForTimeout(350);
+  ok(/编辑/.test(await txt(page, '.panel h2')), '点「改截止」打开这件事');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   await page.click('.orow.first .go'); await page.waitForTimeout(700);
-  ok((await txt(page, '#toast')).includes(`已完成「${first}」`) && (await txt(page, '.orow.first .ot')) !== first, '点「做完了」后换下一件');
-  await page.$eval('.plane', e => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(200);
-  const dot = await page.$('.mdot[data-k=task]:not(.gone)'), db = await dot.boundingBox();
-  await page.mouse.move(db.x + db.width / 2, db.y + db.height / 2); await page.mouse.down(); await page.mouse.move(db.x + db.width / 2, db.y + db.height / 2 - 60, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(400);
-  ok(/重要程度改成/.test(await txt(page, '#toast')), '竖着拖点改重要程度');
+  ok((await txt(page, '#toast')).includes(`已划掉「${first}」`) && (await txt(page, '.orow.first .ot')) !== first, '点「划掉」后换下一件');
+  const second = await txt(page, '.orow.first .ot');
+  await page.click('.orow.first .go'); await page.waitForTimeout(700);
+  ok(/^已完成/.test(await txt(page, '#toast')) && (await txt(page, '#toast')).includes(`「${second}」`), '没过期的第 1 件：点「做完了」');
+  { const dots = await mdots(page), list = await page.$$eval('.orow .ot', a => a.map(e => e.textContent));
+    ok(list.length >= 3 && list.every((t, k) => dots[k] && dots[k].t === t), '纵轴按做事顺序：图上从上到下 = 下面的列表', dots.slice(0, 4).map(d => d.t).join(' / '));
+    const live = await page.evaluate(() => JSON.parse(localStorage.getItem('paihao.v1')).tasks.filter(t => !t.doneAt && !(t.start > Date.now())).length);
+    ok(dots.length === live && !(await page.$('.mclu')), '不合并：每件没做完的事一个点', `${dots.length} 个点 / ${live} 件`); }
   await page.click('.park'); await page.waitForTimeout(450);
   const odds = await page.$$eval('.oit:not(.off)', a => a.length);
   await page.click('.oit:not(.off)'); await page.waitForTimeout(300); await page.click('#o-done'); await page.waitForTimeout(300);
@@ -143,7 +153,7 @@ const OLD = { v: 2, tasks: [
   await page.click('#f-save'); await page.waitForTimeout(400);
   st = await stored(page);
   const fut = tk('下周拍新到的车');
-  ok(fut.id && (await page.$$eval(`.mdot[data-id="${fut.id}"]:not(.gone)`, a => a.length)) === 0 && !(await txt(page, '#view')).includes('下周拍新到的车'), '以后开始：之前图上没点、今天不排');
+  ok(fut.id && (await page.$$eval(`.mdot[data-id="${fut.id}"]:not(.gone)`, a => a.length)) === 0 && !(await page.$$eval('.orow', a => a.map(e => e.textContent).join(''))).includes('下周拍新到的车') && (await page.$$eval('.plane svg text.fl', a => a.map(e => e.textContent).join('|'))).includes('下周拍新到的车'), '以后开始：之前图上没点、今天不排，图上淡淡写着名字');
   await page.click('#fab'); await page.waitForTimeout(300);
   await page.$eval('#f-dur', e => { e.value = 25; e.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.click('#f-quick [data-d="2026-12-12"]');
@@ -160,21 +170,41 @@ const OLD = { v: 2, tasks: [
   for (const scheme of ['light', 'dark']) {
     page = await open('按小时看 ' + scheme, { scheme });
     b = await plane(page);
-    await page.mouse.dblclick(await todayX(page), b.y + b.h * .92); await page.waitForTimeout(650);
+    await page.mouse.dblclick(await todayX(page), b.y + b.h - 12); await page.waitForTimeout(650);
     const ax = await axis(page), bars = await page.$$eval('.plane svg rect.mb', a => a.length), names = await page.$$eval('.plane svg text.bl', a => a.length);
     ok(/今天/.test(ax) && /:00/.test(ax) && bars >= 5 && names >= 3, `双击放大到今天（${scheme}）`, `刻度 ${ax.slice(0, 40)} · 粗段 ${bars} · 名字 ${names}`);
     await shot(page, `5-hours-${scheme}`);
     await page.mouse.move(b.x + b.w * .8, b.y + b.h * .5); await page.mouse.down(); await page.mouse.move(b.x + b.w * .1, b.y + b.h * .5, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(400);
     ok(/明天/.test(await axis(page)), `往左划到明天（${scheme}）`);
     await page.mouse.move(b.x + b.w / 2, b.y + b.h / 2); await page.keyboard.down('Control'); for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -80); await page.keyboard.up('Control'); await page.waitForTimeout(200);
-    ok(/重要程度 \d+–\d+%/.test(await axis(page)), `再放大：上下最多 4 倍（${scheme}）`);
+    ok(await page.$eval('.plane', e => e.classList.contains('zy')) && !/重要程度/.test(await axis(page)), `再放大：上下也放大（${scheme}）`);
     await page.mouse.dblclick(b.x + b.w * .5, b.y + b.h * .95); await page.waitForTimeout(650);
     ok(!/:00/.test(await axis(page)), `再双击缩回三周（${scheme}）`);
   }
   page = await open('固定安排', { scheme: 'dark', time: '2026-12-12T21:40:00+08:00' });
   b = await plane(page);
-  await page.mouse.dblclick(await todayX(page) + 17, b.y + b.h * .92); await page.waitForTimeout(650);
+  await page.mouse.dblclick(await todayX(page) + 17, b.y + b.h - 12); await page.waitForTimeout(650);
   ok((await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|'))) === '客户看车', '按小时看：固定安排灰底上写名字');
+
+  // 5b. 事情多的时候：30 件
+  { const many = JSON.parse(JSON.stringify(OLD)); many.v = 3; many.projects = []; many.events = []; many.habits = [];
+    many.tasks = Array.from({ length: 30 }, (_, k) => ({ id: 'm' + k, title: `第${k + 1}件事`, mins: 60, total: 60, imp: [.85, .55, .25][k % 3], dueDate: `2026-12-${String(13 + Math.floor(k / 2)).padStart(2, '0')}`, dueTime: '', split: true, created: new Date(2026, 11, 11).getTime() }));
+    page = await open('事情多', { data: many });
+    let d = await mdots(page);
+    const gaps = d.slice(1).map((q, k) => q.y - d[k].y);
+    ok(d.length === 30 && Math.max(...gaps) - Math.min(...gaps) < .6, '30 件事：总览每件一行、一样高', `${d.length} 个点 · 行距 ${Math.min(...gaps).toFixed(1)}–${Math.max(...gaps).toFixed(1)}`);
+    b = await plane(page);
+    const nowX = await page.$eval('.tpill', e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; });
+    await page.mouse.move(nowX, b.y + b.h / 2); await page.keyboard.down('Control'); for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -80); await page.keyboard.up('Control'); await page.waitForTimeout(300);
+    d = await mdots(page);
+    const near = q => q.reduce((a, x) => Math.abs(x.y - x.cy) < Math.abs(a.y - a.cy) ? x : a);
+    const g2 = d.slice(1).map((q, k) => q.y - d[k].y), mid = near(d);
+    ok(Math.max(...g2) > 2.5 * Math.min(...g2) && mid.fs >= Math.max(...d.map(x => x.fs)) - .01 && mid.fs > Math.min(...d.map(x => x.fs)), '上下放大：正中那行最大，往上往下渐渐变小', `行距 ${Math.min(...g2).toFixed(1)}–${Math.max(...g2).toFixed(1)} · 正中「${mid.t}」字号 ${mid.fs}`);
+    await shot(page, '5b-lyric');
+    await page.mouse.move(b.x + b.w * .85, b.y + b.h * .6); await page.mouse.down(); await page.mouse.move(b.x + b.w * .85, b.y + b.h * .6 - 100, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(700);
+    d = await mdots(page); const mid2 = near(d);
+    ok(mid2.t !== mid.t && Math.abs(mid2.y - mid2.cy) < 1.5, '上下划：在队伍里移动，松手吸到最近一行', `${mid.t} → ${mid2.t}`);
+  }
 
   // 6. 添加到桌面
   const UA = {

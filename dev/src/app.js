@@ -224,7 +224,7 @@ function whyOf(D, b) {
   let why = '';
   const t = byId[b.id], inf = P.info[b.id] || {}, due = S.dueMs(t.dueDate, t.dueTime);
   const top = state.tasks.filter(x => !x.doneAt && !(x.start > now)).sort((x, y) => y.imp - x.imp)[0];
-  if (due < now) why = `已经超期 ${lateLen(now - due)}，先把它做掉。`;
+  if (due < now) why = `已经超期 ${lateLen(now - due)}。做完了或不做了就划掉；还要做就改个截止。`;
   else if (inf.late) why = `按现在的时间排不下，会晚 ${lateLen(inf.lateBy)}。先做它，再看要不要延后截止。`;
   else if (b.pinned) why = '这是你自己定的时间。';
   else if (top && top.id === t.id) why = '它是现在最重要的事，先做它也不会让别的事赶不上截止。';
@@ -256,7 +256,11 @@ function orderRow({ D, b, n }, i) {
   if (i === 0) {
     const w = whyOf(D, b);
     const when = cur ? `现在 → ${hhmm(b.e)}` : `${D.key === P.today ? '' : relDay(b.s, now) + ' '}${hhmm(b.s)} 开始`;
-    return `<div class="orow first" style="--c:${c}"><div class="onum">1</div><div class="obody" data-blk="${blk}"><span class="ow">先做这件 · ${when}</span><b class="ot">${esc(title)}</b><small>${meta}</small><p>${w.why}</p>${w.ev}</div><div class="acts2"><button type="button" class="go" data-tick="${tick}">${w.btn}</button><button type="button" class="adj" data-blk="${blk}">调整</button></div></div>`;
+    /* 过期的事只有两种结局：划掉（做完了或不做了，都让它走）、改截止（还要做）。处理一次就离开第 1 张卡片 */
+    const over = S.dueMs(t.dueDate, t.dueTime) < now;
+    const acts = over ? `<button type="button" class="go" data-strike="${b.id}">划掉</button><button type="button" class="adj" data-edit="${b.id}">改截止</button>`
+      : `<button type="button" class="go" data-tick="${tick}">${w.btn}</button><button type="button" class="adj" data-blk="${blk}">调整</button>`;
+    return `<div class="orow first" style="--c:${c}"><div class="onum">1</div><div class="obody" data-blk="${blk}"><span class="ow">先做这件 · ${when}</span><b class="ot">${esc(title)}</b><small>${meta}</small><p>${w.why}</p>${w.ev}</div><div class="acts2">${acts}</div></div>`;
   }
   return `<div class="orow" style="--c:${c}" data-blk="${blk}"><div class="onum">${i + 1}</div><div class="obody"><b class="ot">${esc(title)}</b><small>${meta}</small></div><div class="owhen">${cur ? '现在' : hhmm(b.s)}</div><button type="button" class="chk" data-tick="${tick}" aria-label="完成「${esc(title)}」">${CHECK}</button></div>`;
 }
@@ -901,6 +905,7 @@ $('#view').addEventListener('click', e => {
   const el = e.target.closest('button,[data-blk],[data-ev],[data-edit]'); if (!el) return;
   const d = el.dataset;
   if (d.tick) return tick(el);
+  if (d.strike) { const t = byId[d.strike]; if (!t) return; popDot('task', t.id); return act(`已划掉「${t.title}」`, () => { const x = state.tasks.find(z => z.id === t.id); x.lastMins = x.mins; x.doneAt = Date.now(); x.mins = 0; x.pinDate = ''; x.pinTime = ''; }); }
   if (d.blk) { const [key, k, id, s, en] = d.blk.split('|'); const D = P.dmap[key]; if (D) openBlock(D, k, id, +s, +en); return; }
   if (d.cal) { calSel = d.cal; return render(); }
   if (d.mon) { const m = S.parseYmd(calMonth); m.setMonth(m.getMonth() + +d.mon); calMonth = S.ymd(m); calSel = ''; const first = S.ymd(m); if (first > P.today) calSel = first; return render(); }

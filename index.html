@@ -212,15 +212,14 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .plane{position:relative;width:100%;aspect-ratio:1/1;max-height:min(600px,66vh);border-radius:18px;background:var(--card);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .plane>svg{position:absolute;inset:0;width:100%;height:100%}
 .plane svg text{font-size:13px;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px;font-variant-numeric:tabular-nums}
-.mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s;touch-action:none}
-.mdot::before{content:"";position:absolute;inset:calc(min(0px,(var(--s) - 40px)/2))}
-.plane.live .mdot,.mdot.drag{transition:background-color .5s,opacity .3s}
+.mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s,width .3s,height .3s,margin .3s;touch-action:manipulation}
+.mdot::before{content:"";position:absolute;inset:calc(-1*var(--hy,0px)) calc(min(0px,(var(--s) - 40px)/2))}
+.plane.live .mdot{transition:background-color .5s,opacity .3s}
 .mdot.nx{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--acc)}
 .mdot.gone{opacity:0;pointer-events:none}
 .mdot.pop{scale:1.9;opacity:0}
-.mdl{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 6px var(--card);pointer-events:none}
+.mdl{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:var(--fs,13px);font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 6px var(--card);pointer-events:none}
 .mdot.l .mdl{left:auto;right:calc(100% + 6px)}
-.mdot.u .mdl{left:0;top:auto;bottom:calc(100% + 1px);transform:none}
 .park{position:absolute;right:12px;bottom:40px;display:flex;flex-direction:row-reverse;align-items:center;gap:6px;padding:0;border:0;background:none;font-size:13px;font-weight:700;color:var(--mut)}
 .park i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px dashed var(--mut);background:var(--card);color:var(--ink);font-style:normal;font-size:14px;font-variant-numeric:tabular-nums}
 .park span{text-shadow:0 0 3px var(--card),0 0 3px var(--card)}
@@ -258,25 +257,11 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .tpill::before{content:"";position:absolute;inset:-8px -8px}
 .tcur.out .tpill{background:var(--ink);color:var(--bg)}
 
-/* ---- 3.2: 叠在一起的点合成带数字的点；颜色随截止逼近由绿变红 ---- */
-.mclu{position:absolute;left:0;top:0;z-index:1;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid var(--card);background:var(--c);color:#fff;transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s}
-.mclu b{font-size:13px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.mclu::before{content:"";position:absolute;inset:-8px}
-.mclu .mdl{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%)}
-.mclu.l .mdl{left:auto;right:calc(100% + 6px)}
-.mclu.u .mdl{left:0;top:auto;bottom:calc(100% + 1px);transform:none}
-.mclu.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
-.mclu.nx{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--acc)}
-.plane.live .mclu{transition:background-color .5s,opacity .3s}
-.plane.cluon>svg{opacity:.3}
-.plane.cluon .mdot:not(.fan):not(.gone),.plane.cluon .mclu:not(.on){opacity:.15;pointer-events:none}
-.mdot.fan{z-index:2}
+/* ---- 3.2: 颜色随截止逼近由绿变红 ---- */
 .lgg{display:inline-block;width:40px;height:8px;margin-right:6px;border-radius:4px;vertical-align:1px;background:linear-gradient(90deg,var(--ok),var(--mid),var(--hi))}
 .tcur{z-index:auto}
 .tcur i{z-index:0}
 .mdot{z-index:1}
-.mclu{z-index:1}
-.mdot.fan{z-index:2}
 .tpill{z-index:3}
 
 /* ---- 3.3: 需要多久 = 一把时长尺 ---- */
@@ -909,7 +894,7 @@ function whyOf(D, b) {
   let why = '';
   const t = byId[b.id], inf = P.info[b.id] || {}, due = S.dueMs(t.dueDate, t.dueTime);
   const top = state.tasks.filter(x => !x.doneAt && !(x.start > now)).sort((x, y) => y.imp - x.imp)[0];
-  if (due < now) why = `已经超期 ${lateLen(now - due)}，先把它做掉。`;
+  if (due < now) why = `已经超期 ${lateLen(now - due)}。做完了或不做了就划掉；还要做就改个截止。`;
   else if (inf.late) why = `按现在的时间排不下，会晚 ${lateLen(inf.lateBy)}。先做它，再看要不要延后截止。`;
   else if (b.pinned) why = '这是你自己定的时间。';
   else if (top && top.id === t.id) why = '它是现在最重要的事，先做它也不会让别的事赶不上截止。';
@@ -941,7 +926,11 @@ function orderRow({ D, b, n }, i) {
   if (i === 0) {
     const w = whyOf(D, b);
     const when = cur ? `现在 → ${hhmm(b.e)}` : `${D.key === P.today ? '' : relDay(b.s, now) + ' '}${hhmm(b.s)} 开始`;
-    return `<div class="orow first" style="--c:${c}"><div class="onum">1</div><div class="obody" data-blk="${blk}"><span class="ow">先做这件 · ${when}</span><b class="ot">${esc(title)}</b><small>${meta}</small><p>${w.why}</p>${w.ev}</div><div class="acts2"><button type="button" class="go" data-tick="${tick}">${w.btn}</button><button type="button" class="adj" data-blk="${blk}">调整</button></div></div>`;
+    /* 过期的事只有两种结局：划掉（做完了或不做了，都让它走）、改截止（还要做）。处理一次就离开第 1 张卡片 */
+    const over = S.dueMs(t.dueDate, t.dueTime) < now;
+    const acts = over ? `<button type="button" class="go" data-strike="${b.id}">划掉</button><button type="button" class="adj" data-edit="${b.id}">改截止</button>`
+      : `<button type="button" class="go" data-tick="${tick}">${w.btn}</button><button type="button" class="adj" data-blk="${blk}">调整</button>`;
+    return `<div class="orow first" style="--c:${c}"><div class="onum">1</div><div class="obody" data-blk="${blk}"><span class="ow">先做这件 · ${when}</span><b class="ot">${esc(title)}</b><small>${meta}</small><p>${w.why}</p>${w.ev}</div><div class="acts2">${acts}</div></div>`;
   }
   return `<div class="orow" style="--c:${c}" data-blk="${blk}"><div class="onum">${i + 1}</div><div class="obody"><b class="ot">${esc(title)}</b><small>${meta}</small></div><div class="owhen">${cur ? '现在' : hhmm(b.s)}</div><button type="button" class="chk" data-tick="${tick}" aria-label="完成「${esc(title)}」">${CHECK}</button></div>`;
 }
@@ -1579,11 +1568,12 @@ function tick(btn) {
 }
 
 /* ---------- 态势图 ----------
-   横轴是日历（单位：天，0 = 今天零点），纵轴是重要程度。
+   横轴是日历（单位：天，0 = 今天零点），纵轴是先后次序：每件没做完的事占一行，按做事顺序从上往下排，不合并。
    每件事是一条横线：从开始那天画到截止那天，两头不画点。开始在以后的事，到那天之前只画一条淡虚线，没有圆点。
    会跑的点在「现在」这条竖线和横线相交的地方：时间往前走，点就沿着自己的线往右滑；
    滑过截止还没做完，后面拖一段红线。按住「现在」顶上的把手往右拖，看一直不动手会怎样；往左拖回看过去。
-   缩放像看照片：双指捏合整体放大缩小，单指左右划在时间上前后移动（带惯性），放大后才能上下移动。
+   缩放像看照片：双指捏合整体放大缩小，单指左右划在时间上前后移动（带惯性）。
+   总览时每行一样高；上下捏放大后像滚歌词：正中那一行最大，往上往下渐渐变小，单指上下划在队伍里移动，松手吸到最近一行。
    时间能一直放大到一屏 6 小时；上下最多放大 4 倍，再捏只放大时间。双击空白处：放大到那一天（按小时看），再双击缩回去。
    放大到按小时看时，线上会长出粗的一段：那是排好去做这件事的时间；灰底是不排事的时间（休息、固定安排）。
    线的粗细按屏幕像素画，不会跟着放大变粗。
@@ -1613,9 +1603,45 @@ const NX = () => (P.now - sod(P.now)) / 864e5;           // 现在在今天里�
 const xOf = ms => (ms - sod(P.now)) / 864e5;             // 时刻 → 横轴上的天数
 const xs = () => BASE / view.k, ys = () => 1 / view.ky;
 const mX = t => MM.l + (t - view.x0) / xs() * PW;
-const mY = i => MM.t + (view.y0 + ys() - i) / ys() * PH;
 const invX = px => view.x0 + (px - MM.l) / PW * xs();
-const invY = py => view.y0 + ys() - (py - MM.t) / PH * ys();
+
+/* 纵轴：view.ky 是上下放大的程度（1 = 总览，KY = 最大），view.y0 是屏幕正中对着第几行（可以带小数）。
+   每行的高度 = 边上的行距 pe ×（1 + 正中放大的倍数 × 离正中越远越小的钟形），总览时倍数为 0，每行一样高。 */
+let rows = [], rowIdx = {};
+const SIG = 1.8, HC = 44, PE = 9; // SIG：放大的范围有几行宽；HC：正中那行最高多少像素；PE：边上的行最少多少像素
+const RT = 12, RB = 6, PR = () => PH - RT - RB; // 行区上下留白：第一行让开「现在」的把手
+const erf = x => { const sg = Math.sign(x), a = Math.abs(x), t = 1 / (1 + .3275911 * a); return sg * (1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-a * a)); };
+function lens(v = view) {
+  const n = Math.max(1, rows.length), p0 = PR() / n, t = (v.ky - 1) / (KY - 1);
+  const pe = p0 + (Math.max(p0, PE) - p0) * t, hc = p0 + (Math.max(p0, HC) - p0) * t;
+  return { n, pe, M: hc / pe, f: v.y0 };
+}
+const Phi = (d, L) => L.pe * (d + (L.M - 1) * SIG * .8862269 * erf(d / SIG)); // 从正中往下数 d 行，一共多高
+const rowY = (i, L) => MM.t + RT + PR() / 2 + Phi(i - L.f, L);                       // 第 i 行的中线
+const rowH = (i, L) => Phi(i - L.f + .5, L) - Phi(i - L.f - .5, L);
+const hcOf = L => L.pe * L.M;                                                  // 正中那行多高：手指划过这么多，队伍挪一行
+/* 正中能对着的范围：总览时只能对着中间（整条队伍铺满）；越放大，越能把第一行或最后一行划到正中 */
+function fRange(ky) { const c = (Math.max(1, rows.length) - 1) / 2, t = (ky - 1) / (KY - 1); return [c * (1 - t), c * (1 + t)]; }
+function rowAt(py, L) { let lo = -1, hi = L.n; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (rowY(m, L) < py) lo = m; else hi = m; } return (lo + hi) / 2; }
+/* 调 y0，让第 r 行（连续值）停在屏幕上的 py：捏合时手指下面那一行不跑 */
+function anchor(v, r, py) {
+  let [lo, hi] = fRange(v.ky);
+  for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (rowY(r, lens(Object.assign({}, v, { y0: m }))) > py) lo = m; else hi = m; }
+  v.y0 = (lo + hi) / 2; return v;
+}
+/* 松手后吸到最近的一行，像歌词停在正中 */
+function snapRow(target) {
+  if (view.ky < 1.02) return;
+  const [a, b] = fRange(view.ky), y = Math.max(a, Math.min(b, Math.round(Math.max(a, Math.min(b, target)))));
+  if (Math.abs(y - view.y0) > .001) mAnimate(Object.assign({}, view, { y0: y }));
+}
+/* 做事顺序：每件事第一次出现在排程里的先后；排不进去的放最后，按截止早晚 */
+function orderRows() {
+  const out = [], seen = new Set();
+  for (const b of P.blocks || []) if (b.kind === 'task' && b.e > P.now && !seen.has(b.id) && byId[b.id] && !byId[b.id].doneAt) { seen.add(b.id); out.push(b.id); }
+  state.tasks.filter(t => !t.doneAt && !seen.has(t.id)).sort((a, b) => S.dueMs(a.dueDate, a.dueTime) - S.dueMs(b.dueDate, b.dueTime) || b.imp - a.imp).forEach(t => out.push(t.id));
+  return out;
+}
 const dayOf = ms => dayDiff(ms, P.now);
 const dStart = k => addDays(sod(P.now), k);
 const trunc = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
@@ -1683,16 +1709,16 @@ function frameAt(d) {
 /* 看第几天的状态：现在以前用当天结束时的记录，今天用此刻，以后用那天早上（一直不动手） */
 const frameFor = c => c >= NX() && c < 1 ? frameAt(0) : frameAt(Math.floor(c) === 0 ? 0 : Math.floor(c));
 
-/* 视图：k 是放大倍数（1 = 看 21 天、全部重要程度），像看照片一样整体缩放 */
+/* 视图：k 是放大倍数（1 = 看 21 天、整条队伍），像看照片一样整体缩放 */
 function defView() { return mClamp({ k: 1, ky: 1, x0: NX() - 6.5, y0: 0 }); } // 现在落在左边三分之一处：左边放名字，右边看还剩多少天
 function mClamp(v) {
   v.k = Math.min(KMAX, Math.max(KMIN, v.k)); v.ky = Math.min(KY, Math.max(1, v.ky || 1));
-  const w = BASE / v.k, h = 1 / v.ky;
+  const w = BASE / v.k, [a, b] = fRange(v.ky);
   v.x0 = Math.max(XMIN, Math.min(XMAX - w, v.x0));
-  v.y0 = Math.max(0, Math.min(1 - h, v.y0));
+  v.y0 = Math.max(a, Math.min(b, isFinite(v.y0) ? v.y0 : a));
   return v;
 }
-const atHome = () => follow && Math.abs(view.k - 1) < .01 && Math.abs(view.ky - 1) < .01 && Math.abs(view.x0 - defView().x0) < .5 && view.y0 < .005;
+const atHome = () => follow && Math.abs(view.k - 1) < .01 && Math.abs(view.ky - 1) < .01 && Math.abs(view.x0 - defView().x0) < .5;
 function mAnimate(v1, c1) {
   cancelAnimationFrame(mtw); cancelAnimationFrame(inert);
   const v0 = Object.assign({}, view), c0 = C, t0 = performance.now();
@@ -1713,6 +1739,7 @@ function prepMap() {
   fcache = {}; freeCache = {}; slotDay = {}; blk = {};
   for (const b of P.blocks || []) if (b.kind === 'task') (blk[b.id] = blk[b.id] || []).push([b.s, b.e]); // 排好去做的时段
   for (const [s0, e0] of P.slots || []) for (let s = s0; s < e0;) { const k = dayOf(s), e = Math.min(e0, dStart(k + 1)); (slotDay[k] = slotDay[k] || []).push([s, e]); s = e; }
+  rows = orderRows(); rowIdx = {}; rows.forEach((id, i) => { rowIdx[id] = i; });
   readPal();
 }
 /* 现在这一刻某件事有多急（0 绿 … 1 红），首页的顺序列表和图上用同一套算法 */
@@ -1731,11 +1758,11 @@ function drawMap() {
   view = view ? mClamp(view) : defView();
   mDraw();
 }
-/* 每件事的横线：开始 → 截止；做完的到完成那一刻为止 */
+/* 每件没做完的事一条横线：开始 → 截止。做完的不再占一行（在首页「今天完成」里看） */
 function mLines() {
-  const out = [], back = P.now - PAST * 864e5;
+  const out = [];
   for (const t of state.tasks) {
-    if (t.doneAt && t.doneAt < back) continue;
+    if (t.doneAt) continue;
     const s = xOf(tStart(t)), e = xOf(S.dueMs(t.dueDate, t.dueTime));
     out.push({ k: 'task', id: t.id, title: t.title, imp: t.imp, s: Math.min(s, e), e, dn: t.doneAt ? xOf(t.doneAt) : null, rem: t.mins });
   }
@@ -1783,9 +1810,9 @@ function hourAxis(ppd, d0, H, x0, x1, grid) {
 let labBoxes = [];
 function barLabels(bars) {
   const boxes = labBoxes.concat(bars.map(b => [b.p, b.y - 4, b.q - b.p, 8])), done = new Set(); let o = '';
-  const hit = r => r[0] < MM.l || r[0] + r[2] > MM.l + PW || boxes.some(q => r[0] < q[0] + q[2] && r[0] + r[2] > q[0] && r[1] < q[1] + q[3] && r[1] + r[3] > q[1]);
+  const hit = r => r[0] < MM.l || r[0] + r[2] > MM.l + PW || r[1] < MM.t || r[1] + r[3] > MM.t + PH || boxes.some(q => r[0] < q[0] + q[2] && r[0] + r[2] > q[0] && r[1] < q[1] + q[3] && r[1] + r[3] > q[1]);
   for (const b of bars.slice().sort((u, v) => u.p - v.p)) {
-    if (done.has(b.k)) continue;
+    if (done.has(b.k) || b.h < 13) continue; // 行太窄（放大后的上下边上）不写
     const txt = trunc(b.t, 6), w = [...txt].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 11.5 : 6.5), 0) + 2;
     const r = [[b.q + 4, b.y - 6, w, 12], [b.p - 4 - w, b.y - 6, w, 12]].find(c => !hit(c));
     if (!r) continue;
@@ -1820,35 +1847,42 @@ function mDraw() {
     else if (!step && mStart && x >= x0 && x + 30 <= W - MM.r) ax += lab(x + 3, `${d.getMonth() + 1}月`, 'start');
   }
   if (!HM && xt - 16 >= x0 && xt + 16 <= W - MM.r) ax += `<text x="${xt}" y="${H - 9}" text-anchor="middle" style="fill:var(--acc);font-weight:700">今天</text>`;
-  ax += `<text transform="translate(14 ${(y0 + y1) / 2}) rotate(-90)" text-anchor="middle">越往上越重要 →</text>`;
-  { const used = [[mX(C) - 46, mX(C) + 46]]; // 固定安排的名字写在灰底正上方，让开把手、「重要程度」和彼此
-    if (ys() < .999) used.push(mX(C) < W / 2 ? [x1 - 115, x1] : [x0, x0 + 115]);
-    for (const e of evl) { const w = [...e.t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 11.5 : 6.5), 0), a = Math.max(x0, e.x - w / 2), b = a + w;
-      if (b > x1 || used.some(([u, v]) => a < v + 4 && b > u - 4)) continue;
+  ax += `<text transform="translate(14 ${(y0 + y1) / 2}) rotate(-90)" text-anchor="middle">越往上越先做 →</text>`;
+  { const used = [[mX(C) - 46, mX(C) + 46]]; // 固定安排的名字写在灰底正上方，让开把手和彼此；靠右边放不下就往左挪
+    for (const e of evl) { const w = [...e.t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 11.5 : 6.5), 0), a = Math.max(x0, Math.min(x1 - w, e.x - w / 2)), b = a + w;
+      if (b > x1 + .5 || used.some(([u, v]) => a < v + 4 && b > u - 4)) continue;
       used.push([a, b]); ax += `<text class="evl" x="${a.toFixed(1)}" y="${y0 - 8}">${esc(e.t)}</text>`; } }
-  if (ys() < .999) { const rt = mX(C) < W / 2; ax += `<text x="${rt ? x1 - 4 : x0 + 4}" y="${y0 - 10}" text-anchor="${rt ? 'end' : 'start'}">重要程度 ${Math.round(view.y0 * 100)}–${Math.round((view.y0 + ys()) * 100)}%</text>`; } // 放在把手的另一边
-  const seg = (a, b, y, c, o, w, dash) => { const p = cx(mX(a)), q = cx(mX(b)); return q - p > .5 ? `<line x1="${p}" y1="${y}" x2="${q}" y2="${y}" stroke="${c}" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round"${dash ? ' stroke-dasharray="3 5"' : ''}/>` : ''; };
-  const tick = (x, y, c) => x >= x0 - 4 && x <= x1 + 4 ? `<text x="${x - 5}" y="${y + 5}" style="fill:${c};font-weight:800">✓</text>` : '';
-  const pts = [], lines = mLines(), bars = [], atNow = Math.abs(C - nx) < .02;
+  const seg = (a, b, y, c, o, w, dash) => { const p = cx(mX(a)), q = cx(mX(b)); return q - p > .5 ? `<line x1="${p}" y1="${y.toFixed(1)}" x2="${q}" y2="${y.toFixed(1)}" stroke="${c}" stroke-opacity="${o}" stroke-width="${w.toFixed(1)}" stroke-linecap="round"${dash ? ' stroke-dasharray="3 5"' : ''}/>` : ''; };
+  const pts = [], lines = mLines(), bars = [], atNow = Math.abs(C - nx) < .02, LZ = lens();
   for (const L of lines) {
-    const y = mY(L.imp);
-    if (y < y0 - 2 || y > y1 + 2) continue;
+    const i = rowIdx[L.id]; if (i == null) continue;
+    const y = rowY(i, LZ), h = rowH(i, LZ);
+    if (y < y0 - h / 2 - 1 || y > y1 + h / 2 + 1) continue; // 划出去的行不画
     const key = 'task' + L.id, it = fr[key];
     const u = urg(C, L.s, L.e, it ? it.sl : null, C > L.e), c = ucol(u);
-    if (L.dn != null && L.dn <= C) { const lc = L.dn > L.e ? 'var(--hi)' : 'var(--ok)'; s += seg(L.s, L.dn, y, lc, .3, 3) + tick(mX(L.dn), y, lc); continue; }
+    const lw = w => Math.max(1, w * Math.min(1, h / 18)), bh = Math.max(3, Math.min(8, h * .55)); // 行越窄，线越细
     let bs = ''; // 粗的一段 = 排好去做的时间；不是现在时（拖着看过去未来）淡一点
     if (bf > 0) for (const [a, b] of blk[L.id] || []) {
       const p = cx(mX(xOf(a))), q = cx(mX(xOf(b)));
       if (q - p < 1) continue;
-      bs += `<rect class="mb" x="${p.toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${(q - p).toFixed(1)}" height="8" rx="${Math.min(2.5, (q - p) / 2).toFixed(1)}" fill="${L.s > C ? 'var(--mut)' : c}" fill-opacity="${(.85 * bf * (atNow ? 1 : .4)).toFixed(2)}"/>`;
-      bars.push({ p, q, y, t: L.title, k: L.id });
+      bs += `<rect class="mb" x="${p.toFixed(1)}" y="${(y - bh / 2).toFixed(1)}" width="${(q - p).toFixed(1)}" height="${bh.toFixed(1)}" rx="${Math.min(2.5, (q - p) / 2).toFixed(1)}" fill="${L.s > C ? 'var(--mut)' : c}" fill-opacity="${(.85 * bf * (atNow ? 1 : .4)).toFixed(2)}"/>`;
+      bars.push({ p, q, y, h, t: L.title, k: L.id });
     }
-    if (L.s > C) { s += seg(L.s, L.e, y, 'var(--mut)', .4, 2, true) + bs; continue; }
-    s += seg(L.s, Math.min(C, L.e), y, c, .45, 3);
-    if (C < L.e) s += seg(C, L.e, y, c, .75, 2, true);
-    else s += seg(L.e, C, y, 'var(--hi)', .9, 4);
+    if (L.s > C) { // 还没开始的：淡虚线，名字淡淡地写在线头前面（放不下就写在线尾后面）
+      s += seg(L.s, L.e, y, 'var(--mut)', .4, lw(2), true) + bs;
+      if (h >= 13 && !(bf > 0 && (blk[L.id] || []).length)) {
+        const fs = Math.max(10.5, Math.min(13, h * .42)), t = trunc(L.title, 8), w = [...t].reduce((a2, ch) => a2 + (ch.charCodeAt(0) > 255 ? fs : fs * .6), 0);
+        const ps = mX(L.s), pe = mX(L.e);
+        if (ps - 6 - w >= x0 && ps - 6 <= x1) ax += `<text class="fl" x="${(ps - 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" text-anchor="end" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
+        else if (pe + 6 + w <= x1 && pe + 6 >= x0) ax += `<text class="fl" x="${(pe + 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
+      }
+      continue;
+    }
+    s += seg(L.s, Math.min(C, L.e), y, c, .45, lw(3));
+    if (C < L.e) s += seg(C, L.e, y, c, .75, lw(2), true);
+    else s += seg(L.e, C, y, 'var(--hi)', .9, lw(4));
     s += bs;
-    pts.push({ key, k: 'task', id: L.id, title: L.title, imp: L.imp, rem: it ? it.rem : (L.rem || 60), risk: u >= .999 ? 'bad' : u >= .5 ? 'warn' : 'ok', over: C > L.e, u, color: c });
+    pts.push({ key, k: 'task', id: L.id, title: L.title, y, h, rem: it ? it.rem : (L.rem || 60), risk: u >= .999 ? 'bad' : u >= .5 ? 'warn' : 'ok', over: C > L.e, u, color: c });
   }
   const xn = mX(nx);
   if (Math.abs(C - nx) > .02 && xn > x0 && xn < x1) s += `<line x1="${xn}" y1="${y0}" x2="${xn}" y2="${y1}" stroke="var(--acc)" stroke-opacity=".45" stroke-dasharray="2 4"/>`;
@@ -1868,103 +1902,39 @@ function placeCursor() {
   tpill.textContent = now ? '现在' : `${inView ? '' : x < MM.l ? '← ' : ''}${d === 0 ? (hrs ? '' : '今天') : d === 1 ? '明天' : d === -1 ? '昨天' : `${dt.getMonth() + 1}/${dt.getDate()}`}${tm}${inView ? '' : x > MM.l ? ' →' : ''}`.trim();
   tpill.classList.toggle('now', now);
 }
-/* 标签：先试右边、再左边、再上面；和已放好的标签或别的点重叠就不放（红的、黄的、下一件一定要有名字） */
-function placeLabels(items, pos, nxKey) {
-  const W = plane.clientWidth, H = plane.clientHeight, boxes = [], dots = [];
-  for (const it of items) { const q = pos[it.key]; if (q.vis) dots.push([q.x - q.s / 2, q.y - q.s / 2, q.s, q.s, it.key]); }
-  const hit = (r, self) => r[0] < MM.l - 2 || r[0] + r[2] > W - 2 || r[1] < 2 || r[1] + r[3] > H - 26
-    || boxes.some(b => r[0] < b[0] + b[2] && r[0] + r[2] > b[0] && r[1] < b[1] + b[3] && r[1] + r[3] > b[1])
-    || dots.some(b => b[4] !== self && r[0] < b[0] + b[2] && r[0] + r[2] > b[0] && r[1] < b[1] + b[3] && r[1] + r[3] > b[1]);
-  const rank = it => (it.key === nxKey ? 0 : it.over ? 1 : it.risk === 'bad' ? 2 : it.risk === 'warn' ? 3 : 5) - it.imp / 2;
-  const out = {};
-  for (const it of items.slice().sort((a, b) => rank(a) - rank(b))) {
-    const q = pos[it.key];
-    if (!q.vis) continue;
-    const txt = trunc(it.title, 9), w = [...txt].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 13 : 7.5), 0) + 2, r = q.s / 2;
-    const cand = { r: [q.x + r + 6, q.y - 8, w, 16], l: [q.x - r - 6 - w, q.y - 8, w, 16], u: [q.x - r, q.y - r - 18, w, 16] };
-    const order = q.x - r - 6 - w >= MM.l ? ['l', 'r', 'u'] : ['r', 'l', 'u']; // 名字尽量放在左边（过去那一侧），别挡住右边还剩的日子
-    const inside = c => c[0] >= MM.l - 2 && c[0] + c[2] <= W - 2 && c[1] >= 2;
-    const side = order.find(k => !hit(cand[k], it.key)) || (rank(it) < 4 ? order.find(k => inside(cand[k])) : null);
-    if (!side) continue;
-    boxes.push(cand[side]); out[it.key] = { side, txt };
-  }
-  labBoxes = boxes.concat(dots.map(d => d.slice(0, 4)));
-  return out;
-}
-let openCl = '';
-const cluEls = {};
+/* 点：每行一个，在「现在」这条竖线上。点的大小看还剩多少活，但不超过这一行的高度；
+   名字写在点的左边（过去那一侧），放不下就写右边。行太窄（不到 11 像素）就不写名字，只给下一件写；
+   名字的字号跟着行高渐变：放大后正中那几行字最大，往上往下慢慢变小 */
 function placeDots(items) {
   const nx = Math.abs(C - NX()) < .02 && P.next, nxKey = nx && nx.b.kind === 'task' ? 'task' + nx.b.id : '';
-  const pos = {}, x = mX(C), inX = x >= MM.l - 1 && x <= MM.l + PW + 1;
-  const maxW = Math.max(60, ...items.map(it => it.rem || 0));
-  for (const it of items) pos[it.key] = { x, y: mY(it.imp), s: Math.round(12 + 12 * Math.sqrt(Math.max(0, it.rem || 0) / maxW)), vis: inX && it.imp >= view.y0 - .01 && it.imp <= view.y0 + ys() + .01 };
-  /* 从上往下扫：和上一个点挨得太近（会叠在一起）就并进同一堆 */
-  const groups = [];
-  for (const it of items.filter(q => pos[q.key].vis).sort((a, b) => pos[a.key].y - pos[b.key].y)) {
-    const q = pos[it.key], g = groups[groups.length - 1];
-    if (g && q.y - g.y < (q.s + g.s) / 2 + 2) { g.m.push(it); g.y = q.y; g.s = q.s; } else groups.push({ m: [it], y: q.y, s: q.s });
-  }
-  const shown = [], clus = [];
-  for (const g of groups) {
-    if (g.m.length === 1) { shown.push(g.m[0]); continue; }
-    const top = g.m.slice().sort((a, b) => b.imp - a.imp)[0], key = 'clu' + top.key; // 一堆的颜色和位置跟最重要的那件
-    pos[key] = { x, y: pos[top.key].y, s: Math.max(26, ...g.m.map(m => pos[m.key].s + 4)), vis: true };
-    const c = { key, k: 'clu', title: `${trunc(top.title, 5)}等${g.m.length}件`, imp: top.imp, color: top.color, risk: top.risk, over: g.m.some(m => m.over), m: g.m.slice().sort((a, b) => b.imp - a.imp), nx: g.m.some(m => m.key === nxKey) };
-    shown.push(c); clus.push(c);
-  }
-  const open = clus.find(c => c.key === openCl);
-  if (!open) openCl = '';
-  if (open) { // 点开的那一堆：成员在右边排成一列，各自带名字，可以点开、可以竖着拖
-    const n = open.m.length, gap = 30, cy = pos[open.key].y, top = MM.t + 12, bot = MM.t + PH - 12;
-    let y0 = Math.min(Math.max(cy - (n - 1) * gap / 2, top), Math.max(top, bot - (n - 1) * gap));
-    open.m.forEach((m, i) => { pos[m.key] = Object.assign({}, pos[m.key], { x: x + 44, y: y0 + i * gap, vis: true, fan: true }); });
-  }
-  const labs = placeLabels(shown, pos, nxKey);
-  const seen = new Set();
+  const x = mX(C), inX = x >= MM.l - 1 && x <= MM.l + PW + 1;
+  const maxW = Math.max(60, ...items.map(it => it.rem || 0)), boxes = [], seen = new Set();
   for (const it of items) {
-    const q = pos[it.key], fan = !!q.fan, single = shown.includes(it), lb = labs[it.key]; seen.add(it.key);
+    const h = it.h, s = Math.round(Math.max(4, Math.min(12 + 12 * Math.sqrt(Math.max(0, it.rem || 0) / maxW), h - 3, 26)));
+    const vis = inX && it.y >= MM.t - 2 && it.y <= MM.t + PH + 2;
+    const fs = Math.max(10.5, Math.min(15, h * .42)), named = vis && (h >= 11 || it.key === nxKey);
+    const txt = named ? trunc(it.title, 9) : '', tw = [...txt].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * .6), 0) + 2;
+    const left = x - s / 2 - 6 - tw >= MM.l;
+    if (named) boxes.push([left ? x - s / 2 - 6 - tw : x + s / 2 + 6, it.y - fs * .65, tw, fs * 1.3]);
+    if (vis) boxes.push([x - s / 2, it.y - s / 2, s, s]);
+    seen.add(it.key);
     let el = dotEls[it.key];
-    if (!el) { el = document.createElement('button'); el.type = 'button'; el.className = 'mdot'; el.innerHTML = '<span class="mdl"></span>'; el.style.transform = `translate(${q.x}px,${q.y}px)`; plane.insertBefore(el, tcur); dotEls[it.key] = el; bindDot(el); }
+    if (!el) { el = document.createElement('button'); el.type = 'button'; el.className = 'mdot'; el.innerHTML = '<span class="mdl"></span>'; el.style.transform = `translate(${x}px,${it.y}px)`; plane.insertBefore(el, tcur); dotEls[it.key] = el; bindDot(el); }
     el.dataset.k = it.k; el.dataset.id = it.id;
-    el.style.setProperty('--s', q.s + 'px');
+    el.style.setProperty('--s', s + 'px');
     el.style.setProperty('--c', it.color);
-    el.style.transform = `translate(${q.x}px,${q.y}px)`;
-    el.classList.toggle('gone', !q.vis || (!single && !fan));
-    el.classList.toggle('fan', fan);
+    el.style.setProperty('--fs', fs.toFixed(1) + 'px');
+    el.style.setProperty('--hy', Math.max(0, (Math.min(40, h) - s) / 2).toFixed(1) + 'px'); // 能点到的范围：上下不超过自己这一行
+    el.style.transform = `translate(${x}px,${it.y.toFixed(1)}px)`;
+    el.classList.toggle('gone', !vis);
     el.classList.toggle('nx', it.key === nxKey);
     el.classList.remove('pop');
-    el.classList.toggle('l', !fan && !!lb && lb.side === 'l');
-    el.classList.toggle('u', !fan && !!lb && lb.side === 'u');
-    el.firstChild.textContent = fan ? trunc(it.title, 9) : lb ? lb.txt : '';
-    el.setAttribute('aria-label', `${it.title}，${it.over ? '已超期' : it.risk === 'bad' ? '来不及' : it.risk === 'warn' ? '有点紧' : '来得及'}`);
+    el.classList.toggle('l', left);
+    el.firstChild.textContent = txt;
+    el.setAttribute('aria-label', `第 ${rowIdx[it.id] + 1} 件：${it.title}，${it.over ? '已超期' : it.risk === 'bad' ? '来不及' : it.risk === 'warn' ? '有点紧' : '来得及'}`);
   }
+  labBoxes = boxes;
   for (const key in dotEls) if (!seen.has(key)) dotEls[key].classList.add('gone'); // 做完的点弹完就不能再点
-  const cseen = new Set();
-  for (const c of clus) {
-    const q = pos[c.key], lb = labs[c.key]; cseen.add(c.key);
-    let el = cluEls[c.key];
-    if (!el) {
-      el = document.createElement('button'); el.type = 'button'; el.className = 'mclu'; el.innerHTML = '<b></b><span class="mdl"></span>';
-      el.style.transform = `translate(${q.x}px,${q.y}px)`; plane.insertBefore(el, tcur); cluEls[c.key] = el;
-      el.addEventListener('pointerdown', e => e.stopPropagation());
-      el.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
-      el.addEventListener('click', () => { openCl = openCl === el.dataset.key ? '' : el.dataset.key; mDraw(); });
-    }
-    el.dataset.key = c.key;
-    el.style.setProperty('--s', q.s + 'px');
-    el.style.setProperty('--c', c.color);
-    el.style.transform = `translate(${q.x}px,${q.y}px)`;
-    el.firstChild.textContent = c.m.length;
-    el.classList.remove('gone');
-    el.classList.toggle('on', c.key === openCl);
-    el.classList.toggle('nx', c.nx);
-    el.classList.toggle('l', !!lb && lb.side === 'l');
-    el.classList.toggle('u', !!lb && lb.side === 'u');
-    el.lastChild.textContent = c.key === openCl ? '' : lb ? lb.txt : '';
-    el.setAttribute('aria-label', `${c.m.length} 件事叠在一起：${c.m.map(m => m.title).join('、')}，点开看`);
-  }
-  for (const key in cluEls) if (!cseen.has(key)) { cluEls[key].remove(); delete cluEls[key]; }
-  plane.classList.toggle('cluon', !!openCl);
   $('i', park).textContent = state.odds.length;
   park.classList.toggle('on', oddOpen);
   mreset.hidden = true;
@@ -1997,30 +1967,10 @@ function placeOdd() { // 零碎事从右下角的圆点向左上方展开
 function popDot(k, id) { const el = dotEls[k + id]; if (el && !reduced()) el.classList.add('pop'); }
 function hideGhost() { ghost.hidden = true; }
 
-/* 竖着拖点改重要程度；轻点打开 */
+/* 轻点打开这件事；在点上划和捏照样交给图（上下滚队伍、左右挪时间、缩放）。重要程度在打开的面板里改 */
 function bindDot(el) {
-  let sy = 0, moved = false, on = false, imp = .5;
-  const open = () => { if (el.dataset.k === 'task') openTask(el.dataset.id); };
-  el.addEventListener('pointerdown', e => { if (pinch) return; on = true; moved = false; sy = e.clientY; imp = invY(sy - plane.getBoundingClientRect().top); try { el.setPointerCapture(e.pointerId); } catch (x) {} e.stopPropagation(); });
-  el.addEventListener('pointermove', e => {
-    if (!on || pinch) return;
-    if (!moved && Math.abs(e.clientY - sy) < 5) return;
-    moved = true; el.classList.add('drag');
-    imp = Math.min(.99, Math.max(.01, invY(e.clientY - plane.getBoundingClientRect().top)));
-    const m = /translate\(([-\d.]+)px/.exec(el.style.transform);
-    el.style.transform = `translate(${m ? m[1] : 0}px,${mY(imp)}px)`;
-  });
-  const end = e => {
-    if (!on) return; on = false; el.classList.remove('drag');
-    if (!moved) { if (e.type === 'pointerup') open(); return; }
-    const v = Math.round(imp * 100) / 100, id = el.dataset.id;
-    act(`重要程度改成 ${Math.round(v * 100)}%`, () => {
-      const t = state.tasks.find(z => z.id === id); if (t) t.imp = v;
-    });
-  };
-  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-  el.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
-  el.addEventListener('click', e => { if (e.detail === 0) open(); });
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') e.stopPropagation(); }); // 鼠标在点上按下不拖图
+  el.addEventListener('click', () => { if (el.dataset.k === 'task') openTask(el.dataset.id); });
 }
 
 /* 把手：按住左右拖，所有点沿着自己的线跑；松手离「现在」很近就吸回去 */
@@ -2045,13 +1995,12 @@ tpill.addEventListener('pointerup', tEnd); tpill.addEventListener('pointercancel
 tpill.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
 tpill.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); C = Math.max(XMIN, Math.min(XMAX, Math.floor(C) + (e.key === 'ArrowLeft' ? -1 : 1) + .5)); follow = false; mDraw(); });
 
-/* 点空白处不做任何事；只在零碎事或叠在一起的点展开时，把它们收起来（加事情用右下角的 +） */
+/* 点空白处不做任何事；只在零碎事展开时把它们收起来（加事情用右下角的 +） */
 function bgTap() {
-  if (openCl) { openCl = ''; return mDraw(); }
   if (oddOpen) { oddOpen = false; park.classList.remove('on'); placeOdd(); }
 }
 
-/* 像看照片：双指整体缩放（以两指中间为中心，同时能挪），单指左右划在时间上移动（带惯性）；放大后上下也能挪 */
+/* 像看照片：双指整体缩放（以两指中间为中心，同时能挪），单指左右划在时间上移动（带惯性）；上下放大后，单指上下划滚队伍 */
 let pinch = null, g = null, mpan = null;
 /* 双击空白处：放大到那一天，正好铺满能排事的时段（前后各留半小时），上下不放大；已经放大了就缩回三周 */
 function dblZoom(px) {
@@ -2076,17 +2025,17 @@ const fling = v => {
   };
   inert = requestAnimationFrame(step);
 };
-const onBg = e => !e.target.closest('.mdot,.mclu,.park,.mreset,.oit,.tpill');
+const onBg = e => !e.target.closest('.mdot,.park,.mreset,.oit,.tpill');
 plane.addEventListener('touchstart', e => {
   cancelAnimationFrame(inert); cancelAnimationFrame(mtw);
   if (e.touches.length === 2) {
     e.preventDefault(); g = null;
     const [a, b] = e.touches, r = plane.getBoundingClientRect(), fx = (a.clientX + b.clientX) / 2 - r.left, fy = (a.clientY + b.clientY) / 2 - r.top;
-    pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k: view.k, ky: view.ky, ax: invX(fx), ay: invY(fy) };
+    pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k: view.k, ky: view.ky, ax: invX(fx), row: rowAt(fy, lens()) };
     plane.classList.add('live');
-  } else if (e.touches.length === 1 && onBg(e)) {
+  } else if (e.touches.length === 1 && !e.target.closest('.park,.mreset,.oit,.tpill')) { // 在点上按下也能划：轻点才算打开
     const t = e.touches[0];
-    g = { x: t.clientX, y: t.clientY, at: Date.now(), x0: view.x0, y0: view.y0, lock: '', vx: 0, lx: t.clientX, lt: performance.now() };
+    g = { x: t.clientX, y: t.clientY, at: Date.now(), x0: view.x0, y0: view.y0, lock: '', vx: 0, vy: 0, lx: t.clientX, ly: t.clientY, lt: performance.now(), dot: !!e.target.closest('.mdot') };
   }
 }, { passive: false });
 plane.addEventListener('touchmove', e => {
@@ -2095,37 +2044,49 @@ plane.addEventListener('touchmove', e => {
     const [a, b] = e.touches, r = plane.getBoundingClientRect(), fx = (a.clientX + b.clientX) / 2 - r.left, fy = (a.clientY + b.clientY) / 2 - r.top;
     const r2 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / Math.max(10, pinch.d);
     const k = Math.min(KMAX, Math.max(KMIN, pinch.k * r2)), ky = Math.min(KY, Math.max(1, pinch.ky * r2));
-    const w = BASE / k, h = 1 / ky;
-    view = mClamp({ k, ky, x0: pinch.ax - (fx - MM.l) / PW * w, y0: pinch.ay - h + (fy - MM.t) / PH * h });
+    view = mClamp(anchor({ k, ky, x0: pinch.ax - (fx - MM.l) / PW * BASE / k, y0: view.y0 }, pinch.row, fy)); // 两指中间那一行不跑
     mDraw(); return;
   }
   if (!g || e.touches.length !== 1) return;
   const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-  if (!g.lock && Math.hypot(dx, dy) > 6) g.lock = Math.abs(dx) > Math.abs(dy) ? 'h' : ys() < .999 ? 'v' : 'page';
+  if (!g.lock && Math.hypot(dx, dy) > 6) g.lock = Math.abs(dx) > Math.abs(dy) ? 'h' : view.ky > 1.001 ? 'v' : 'page'; // 总览时上下划是滚页面
   if (g.lock !== 'h' && g.lock !== 'v') return;
   if (e.cancelable) e.preventDefault();
-  const now = performance.now(); g.vx = .7 * g.vx + .3 * ((t.clientX - g.lx) / Math.max(1, now - g.lt)); g.lx = t.clientX; g.lt = now;
-  view = mClamp({ k: view.k, ky: view.ky, x0: g.x0 - dx / PW * xs(), y0: ys() < .999 ? g.y0 + dy / PH * ys() : 0 });
+  const now = performance.now(), dt = Math.max(1, now - g.lt);
+  g.vx = .7 * g.vx + .3 * ((t.clientX - g.lx) / dt); g.vy = .7 * g.vy + .3 * ((t.clientY - g.ly) / dt); g.lx = t.clientX; g.ly = t.clientY; g.lt = now;
+  if (g.lock === 'h') view = mClamp({ k: view.k, ky: view.ky, x0: g.x0 - dx / PW * xs(), y0: view.y0 });
+  else view = mClamp({ k: view.k, ky: view.ky, x0: view.x0, y0: g.y0 - dy / hcOf(lens()) }); // 上下划：在队伍里移动，手指下的行跟着走
   plane.classList.add('live'); mDraw();
 }, { passive: false });
 plane.addEventListener('touchend', e => {
+  let snap = null;
   if (g && !g.lock && !e.touches.length && Date.now() - g.at < 500) {
-    const t = e.changedTouches[0], r = plane.getBoundingClientRect(); e.preventDefault(); bgTap(t.clientX, t.clientY);
-    if (lastTap && Date.now() - lastTap.at < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) { lastTap = null; dblZoom(t.clientX - r.left); }
-    else lastTap = { at: Date.now(), x: t.clientX, y: t.clientY };
+    if (!g.dot) { // 点在点上：交给点自己（打开这件事）
+      const t = e.changedTouches[0], r = plane.getBoundingClientRect(); e.preventDefault(); bgTap(t.clientX, t.clientY);
+      if (lastTap && Date.now() - lastTap.at < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) { lastTap = null; dblZoom(t.clientX - r.left); }
+      else lastTap = { at: Date.now(), x: t.clientX, y: t.clientY };
+    }
   }
-  else if (g && g.lock && Math.abs(g.vx) > .25 && performance.now() - g.lt < 80) fling(g.vx);
-  if (e.touches.length < 2) pinch = null;
+  else if (g && g.lock === 'h' && Math.abs(g.vx) > .25 && performance.now() - g.lt < 80) fling(g.vx);
+  else if (g && g.lock === 'v') snap = view.y0 - (performance.now() - g.lt < 80 ? g.vy : 0) * 160 / hcOf(lens()); // 甩一下多滚几行，再吸到最近一行
+  if (e.touches.length < 2 && pinch) { pinch = null; snap = view.y0; }
   if (!e.touches.length) { g = null; plane.classList.remove('live'); mDraw(); }
+  if (snap != null) snapRow(snap);
 }, { passive: false });
 plane.addEventListener('gesturestart', e => e.preventDefault());
+let wsnap = 0;
 plane.addEventListener('wheel', e => {
   const r = plane.getBoundingClientRect(), fx = e.clientX - r.left, fy = e.clientY - r.top;
   if (e.ctrlKey) {
     e.preventDefault();
-    const f = Math.exp(-e.deltaY * .01), ax = invX(fx), ay = invY(fy), k = Math.min(KMAX, Math.max(KMIN, view.k * f)), ky = Math.min(KY, Math.max(1, view.ky * f)), w = BASE / k, h = 1 / ky;
-    view = mClamp({ k, ky, x0: ax - (fx - MM.l) / PW * w, y0: ay - h + (fy - MM.t) / PH * h }); mDraw();
+    const f = Math.exp(-e.deltaY * .01), ax = invX(fx), row = rowAt(fy, lens()), k = Math.min(KMAX, Math.max(KMIN, view.k * f)), ky = Math.min(KY, Math.max(1, view.ky * f));
+    view = mClamp(anchor({ k, ky, x0: ax - (fx - MM.l) / PW * BASE / k, y0: view.y0 }, row, fy)); mDraw();
   } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); view = mClamp({ k: view.k, ky: view.ky, x0: view.x0 + e.deltaX / PW * xs(), y0: view.y0 }); mDraw(); }
+  else if (view.ky > 1.001) { // 放大后，滚轮上下滚队伍；停下来吸到最近一行
+    e.preventDefault(); cancelAnimationFrame(mtw); plane.classList.add('live');
+    view = mClamp(Object.assign({}, view, { y0: view.y0 + e.deltaY / hcOf(lens()) })); mDraw();
+    clearTimeout(wsnap); wsnap = setTimeout(() => { plane.classList.remove('live'); snapRow(view.y0); }, 160);
+  }
 }, { passive: false });
 plane.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'mouse' || !onBg(e)) return;
@@ -2139,9 +2100,9 @@ plane.addEventListener('pointermove', e => {
   if (Math.hypot(dx, dy) > 4) mpan.moved = true;
   if (!mpan.moved) return;
   plane.classList.add('live');
-  view = mClamp({ k: view.k, ky: view.ky, x0: mpan.x0 - dx / PW * xs(), y0: ys() < .999 ? mpan.y0 + dy / PH * ys() : 0 }); mDraw();
+  view = mClamp({ k: view.k, ky: view.ky, x0: mpan.x0 - dx / PW * xs(), y0: view.ky > 1.001 ? mpan.y0 - dy / hcOf(lens()) : view.y0 }); mDraw();
 });
-plane.addEventListener('pointerup', e => { if (!mpan) return; const m = mpan; mpan = null; plane.classList.remove('live'); if (!m.moved) bgTap(e.clientX, e.clientY); else mDraw(); });
+plane.addEventListener('pointerup', e => { if (!mpan) return; const m = mpan; mpan = null; plane.classList.remove('live'); if (!m.moved) bgTap(e.clientX, e.clientY); else { mDraw(); snapRow(view.y0); } });
 plane.addEventListener('dblclick', e => { if (e.pointerType === 'touch' || !onBg(e) || (lastTap && Date.now() - lastTap.at < 1000)) return; dblZoom(e.clientX - plane.getBoundingClientRect().left); });
 park.addEventListener('click', () => { if (!state.odds.length) return openOdd(); oddOpen = !oddOpen; park.classList.toggle('on', oddOpen); placeOdd(); });
 rinfo.addEventListener('click', e => { if (e.target.closest('.rnow')) { follow = true; mAnimate(defView(), NX()); } });
@@ -2155,6 +2116,7 @@ $('#view').addEventListener('click', e => {
   const el = e.target.closest('button,[data-blk],[data-ev],[data-edit]'); if (!el) return;
   const d = el.dataset;
   if (d.tick) return tick(el);
+  if (d.strike) { const t = byId[d.strike]; if (!t) return; popDot('task', t.id); return act(`已划掉「${t.title}」`, () => { const x = state.tasks.find(z => z.id === t.id); x.lastMins = x.mins; x.doneAt = Date.now(); x.mins = 0; x.pinDate = ''; x.pinTime = ''; }); }
   if (d.blk) { const [key, k, id, s, en] = d.blk.split('|'); const D = P.dmap[key]; if (D) openBlock(D, k, id, +s, +en); return; }
   if (d.cal) { calSel = d.cal; return render(); }
   if (d.mon) { const m = S.parseYmd(calMonth); m.setMonth(m.getMonth() + +d.mon); calMonth = S.ymd(m); calSel = ''; const first = S.ymd(m); if (first > P.today) calSel = first; return render(); }
