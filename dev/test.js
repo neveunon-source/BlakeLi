@@ -79,15 +79,9 @@ const OLD = { v: 2, tasks: [
   const goneNow = !(await page.$('.nudge')); await page.reload(); await page.waitForTimeout(400);
   ok(goneNow && !(await page.$('.nudge')), '点 ×：提示不再出现（刷新后也不出现）');
   const first = await txt(page, '.orow.first .ot');
-  ok((await page.$$eval('.orow.first .acts2 button', a => a.map(e => e.textContent).join('/'))) === '划掉/改截止', '过期的第 1 件：按钮是 划掉 / 改截止', first);
-  await page.click('.orow.first .adj'); await page.waitForTimeout(350);
-  ok(/编辑/.test(await txt(page, '.panel h2')), '点「改截止」打开这件事');
-  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  ok((await page.$$eval('.orow.first .acts2 button', a => a.map(e => e.textContent).join('/'))) === '做完了/调整' && /最重要|截止|顺序/.test(await txt(page, '.orow.first p')), '示例的第 1 件：先做这件和理由（示例里没有过期的事）', first);
   await page.click('.orow.first .go'); await page.waitForTimeout(700);
-  ok((await txt(page, '#toast')).includes(`已划掉「${first}」`) && (await txt(page, '.orow.first .ot')) !== first, '点「划掉」后换下一件');
-  const second = await txt(page, '.orow.first .ot');
-  await page.click('.orow.first .go'); await page.waitForTimeout(700);
-  ok(/^已完成/.test(await txt(page, '#toast')) && (await txt(page, '#toast')).includes(`「${second}」`), '没过期的第 1 件：点「做完了」');
+  ok((await txt(page, '#toast')).includes(`已完成「${first}」`) && (await txt(page, '.orow.first .ot')) !== first, '点「做完了」后换下一件');
   { const dots = await mdots(page), list = await page.$$eval('.orow .ot', a => a.map(e => e.textContent));
     ok(list.length >= 3 && list.every((t, k) => dots[k] && dots[k].t === t), '纵轴按做事顺序：图上从上到下 = 下面的列表', dots.slice(0, 4).map(d => d.t).join(' / '));
     const live = await page.evaluate(() => JSON.parse(localStorage.getItem('paihao.v1')).tasks.filter(t => !t.doneAt && !(t.start > Date.now())).length);
@@ -103,6 +97,18 @@ const OLD = { v: 2, tasks: [
   ok(hadBack && !(await page.$('.rnow')), '放大后「回到今天」能复位');
   page = await open('深色', { scheme: 'dark' }); await shot(page, '2-dark', true);
   ok(!!(await page.$('.orow.first')), '深色模式正常显示');
+
+  // 2b. 过期的事：第 1 张卡片只有 划掉 / 改截止
+  { const over = { v: 3, tasks: [{ id: 'o1', title: '寄回车辆合同', mins: 30, total: 30, imp: .7, dueDate: '2026-12-10', dueTime: '', split: true, created: new Date(2026, 11, 8).getTime() },
+      { id: 'o2', title: '整理报价单', mins: 30, total: 30, imp: .5, dueDate: '2026-12-15', dueTime: '', split: true, created: new Date(2026, 11, 11).getTime() }],
+      events: [], habits: [], odds: [], dayPins: {}, projects: [], settings: OLD.settings };
+    page = await open('过期', { data: over });
+    ok((await page.$$eval('.orow.first .acts2 button', a => a.map(e => e.textContent).join('/'))) === '划掉/改截止' && /划掉/.test(await txt(page, '.orow.first p')), '过期的第 1 件：按钮是 划掉 / 改截止');
+    await page.click('.orow.first .adj'); await page.waitForTimeout(350);
+    ok(/编辑/.test(await txt(page, '.panel h2')), '点「改截止」打开这件事');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    await page.click('.orow.first .go'); await page.waitForTimeout(700);
+    ok((await txt(page, '#toast')).includes('已划掉「寄回车辆合同」') && (await txt(page, '.orow.first .ot')) === '整理报价单', '点「划掉」后换下一件'); }
 
   // 3. 旧数据迁移
   page = await open('迁移', { data: OLD, tab: 'list' });
@@ -171,7 +177,7 @@ const OLD = { v: 2, tasks: [
     page = await open('按小时看 ' + scheme, { scheme });
     b = await plane(page);
     await page.mouse.dblclick(await todayX(page), b.y + b.h - 12); await page.waitForTimeout(650);
-    const ax = await axis(page), bars = await page.$$eval('.plane svg rect.mb', a => a.length), names = await page.$$eval('.plane svg text.bl', a => a.length);
+    const ax = await axis(page), bars = await page.$$eval('.plane svg rect.mb', a => a.length), names = await page.$$eval('.plane svg text.bl', a => a.length) + await page.$$eval('.mdot:not(.gone) .mdl', a => a.filter(e => e.textContent).length); // 名字写在粗段旁边，或者这一行的点旁边
     ok(/今天/.test(ax) && /:00/.test(ax) && bars >= 5 && names >= 3, `双击放大到今天（${scheme}）`, `刻度 ${ax.slice(0, 40)} · 粗段 ${bars} · 名字 ${names}`);
     await shot(page, `5-hours-${scheme}`);
     await page.mouse.move(b.x + b.w * .8, b.y + b.h * .5); await page.mouse.down(); await page.mouse.move(b.x + b.w * .1, b.y + b.h * .5, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(400);
@@ -184,7 +190,7 @@ const OLD = { v: 2, tasks: [
   page = await open('固定安排', { scheme: 'dark', time: '2026-12-12T21:40:00+08:00' });
   b = await plane(page);
   await page.mouse.dblclick(await todayX(page) + 17, b.y + b.h - 12); await page.waitForTimeout(650);
-  ok((await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|'))) === '客户看车', '按小时看：固定安排灰底上写名字');
+  ok((await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|'))).includes('客户来访'), '按小时看：固定安排灰底上写名字', await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|')));
 
   // 5b. 事情多的时候：30 件
   { const many = JSON.parse(JSON.stringify(OLD)); many.v = 3; many.projects = []; many.events = []; many.habits = [];

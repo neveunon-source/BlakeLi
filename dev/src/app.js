@@ -36,20 +36,45 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- 数据 ---------- */
 const defaults = () => ({ windows: [{ s: '08:00', e: '23:00' }], days: [1, 1, 1, 1, 1, 1, 1], mode: 'imp', minBlock: 15, overrides: {}, appearance: 'system', palette: 'orange' });
+/* 第一次打开看到的示例：按打开那一刻生成，一眼能看到排好会做的事——
+   大块头（几天前就开始、已做了一部分）、你定了时间 / 日子的、不能拆开的、以后才开始的（图上淡淡写着名字）、
+   快到截止变红的、今天做完的、固定安排、每日计划、零碎事。
+   故意不放已经过期的：第一次来的人，第 1 张卡片应该是「先做这件」和它的理由，而不是「你已经超期了」 */
 function seed() {
-  const now = Date.now(), today = offYmd(0);
-  const T = (title, mins, imp, d, time = '', split = true, ago = 0) => ({ id: uid(), title, mins, total: mins, imp, dueDate: offYmd(d), dueTime: time, split, created: addDays(now, -ago), sample: true });
-  const done = Object.assign(T('联系车主约看车', 30, .6, -1, '', true, 3), { mins: 0, lastMins: 30, doneAt: addDays(now, -1) });
+  const now = Date.now(), today = offYmd(0), H = new Date(now).getHours() + new Date(now).getMinutes() / 60, d0 = sod(now);
+  const T = (title, hrs, imp, d, o = {}) => Object.assign({ id: uid(), title, mins: Math.round(hrs * 60), total: Math.round(hrs * 60), imp, dueDate: offYmd(d), dueTime: '', split: true, created: addDays(now, -2), sample: true }, o);
+  const soon = H < 16 ? { dueDate: today, dueTime: '18:00' } : { dueDate: offYmd(1), dueTime: '12:00' }; // 今天还早就今天截止，晚了就明天中午
+  const ev = (title, d, start, end, repeat = 'none') => ({ id: uid(), title, date: offYmd(d), start, end, repeat, sample: true });
+  const events = [ev('早会', 0, '09:00', '09:30', 'weekdays'), ev('午饭', 0, '12:00', '13:00', 'daily'), ev('客户来访', 1, '14:00', '15:30'), ev('羽毛球', ((3 - new Date(d0).getDay()) + 7) % 7 || 7, '19:30', '21:00', 'weekly')];
+  const meet = Math.ceil((H * 60 + 30) / 30) * 30; // 半小时到一小时后有个会：第 1 件会提醒「到点停下」
+  if (meet >= 510 && meet <= 1290) events.push(ev('线上会议', 0, hmStr(meet), hmStr(meet + 45)));
   return {
     v: 3,
-    tasks: [T('寄回车辆合同', 30, .7, -1, '', true, 4), T('回复客户询价', 30, .85, 1, '12:00', true, 1), T('剪辑新视频', 120, .8, 2, '', true, 2), T('更新朋友圈文案', 20, .2, 2), T('整理报价单', 60, .45, 3, '', true, 1), T('拍车源照片', 90, .6, 5, '', false), T('提交报告', 360, .75, 9, '', true, 3), done],
-    events: [{ id: uid(), title: '客户看车', date: offYmd(1), start: '10:00', end: '11:00', repeat: 'none', sample: true }],
+    tasks: [
+      T('回复客户邮件', .5, .88, 0, soon),
+      T('季度总结报告', 12, .82, 6, { mins: 540, start: addDays(d0, -3), created: addDays(d0, -3) }),
+      T('剪辑新视频', 3, .72, 2, { mins: 60, dueTime: '20:00' }),
+      T('给王总回电话', 1 / 3, .64, 1, { pinDate: offYmd(1), pinTime: '10:30' }),
+      T('拍产品照片', 2, .58, 3, { split: false }),
+      T('核对合同条款', .75, .52, 5),
+      T('整理报价单', 1, .52, 5),
+      T('交水电费', .25, .45, 3),
+      T('准备年会节目', 6, .3, 2, { dueTime: '18:00' }),
+      T('送车去保养', 1, .26, 4, { pinDate: offYmd(2) }),
+      T('更新简历', 1.5, .18, 14),
+      T('年终盘点', 6, .5, 11, { start: addDays(d0, 4) }),
+      T('学完 Excel 课程', 8, .35, 20, { start: addDays(d0, 6) }),
+      T('准备资格考试', 30, .9, 40, { start: addDays(d0, 7) }),
+      T('预约体检', .5, .6, 0, { mins: 0, lastMins: 30, doneAt: now - 2 * 36e5 })
+    ],
+    events,
     projects: [],
     habits: [
-      { id: uid(), title: '背单词', kind: 'fixed', time: '08:00', mins: 30, part: 'any', days: ALLD.slice(), start: today, log: {}, sample: true },
-      { id: uid(), title: '读书', kind: 'flex', time: '', mins: 30, part: 'eve', days: ALLD.slice(), start: today, log: {}, sample: true }
+      { id: uid(), title: '背单词', kind: 'fixed', time: '08:00', mins: 30, part: 'any', days: ALLD.slice(), start: offYmd(-7), log: { [today]: 1 }, sample: true },
+      { id: uid(), title: '健身', kind: 'fixed', time: '18:30', mins: 45, part: 'any', days: [0, 1, 0, 1, 0, 1, 0], start: offYmd(-7), log: {}, sample: true },
+      { id: uid(), title: '读书', kind: 'fixed', time: '22:00', mins: 30, part: 'any', days: ALLD.slice(), start: offYmd(-7), log: {}, sample: true }
     ],
-    odds: ['把资料发给王总', '最近去理个发', '想喝杯咖啡'].map(title => ({ id: uid(), title, created: now, sample: true })),
+    odds: ['把资料发给王总', '最近去理个发', '买生日礼物'].map(title => ({ id: uid(), title, created: now, sample: true })),
     dayPins: {},
     settings: defaults()
   };

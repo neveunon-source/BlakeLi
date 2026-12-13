@@ -13,7 +13,7 @@
   - `app.css`、`dark.css`（深色规则写一遍，构建时展开）、`body.html`。
 - `dev/build.py`：构建，同时出一份 Claude 里的试用版 `dev/artifact/paihao.html`（不进 git）。
 - `dev/RELEASE`：给人看的版本号（3.5 这种），**由用户定**：用户说「这版作为 3.x」才改，没说就不动。手机能不能收到更新不靠它：`sw.js` 的缓存名 = 版本号 + 内容指纹，内容一变就自动换新。
-- `dev/test.js`：全部检查（59 项，模拟 iPhone / 安卓 / 电脑真的点一遍）；`dev/sched_test.js`：排程算法单测。
+- `dev/test.js`：全部检查（60 项，模拟 iPhone / 安卓 / 电脑真的点一遍）；`dev/sched_test.js`：排程算法单测。
 - `dev/ship.sh`：一键上线。`dev/CHANGELOG.md`：版本和提交的对照。
 - `taishi/`：早期原型，只剩一个跳转页。
 
@@ -27,6 +27,7 @@
 ## 数据
 - 存在浏览器 localStorage 的 `paihao.v1`；`paihao.v1.tab` 记住停在哪一页。
 - 任务：`{ id, title, mins（还剩几分钟）, total, imp（0–1）, dueDate, dueTime, start?（毫秒，可在以前或以后）, split, created, doneAt?, pinDate?, pinTime? }`。还有 `events`（固定安排）、`habits`（每日计划）、`odds`（零碎事）、`dayPins`、`settings`。
+- `seed()` 是第一次打开看到的示例（都带 `sample: true`，首页能一键清除）：按打开那一刻生成，故意不放过期的事，让第 1 张卡片是「先做这件」和理由。
 - `normalize()` 做所有旧数据迁移：高/中/低 → 0–1；「松青」→「蓝图」；「项目」→ 任务 + 零碎事（原项目存进 `projectsArchive`）。**改数据结构必须加迁移，并在 test.js 里用旧数据测一遍。**
 
 ## 用户的习惯
