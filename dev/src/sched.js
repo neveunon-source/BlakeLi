@@ -85,8 +85,9 @@ const Sched = (() => {
   function simulate(order, slots, minBlock) {
     const free = slots.map(x => x.slice()), res = new Map();
     for (const t of order) {
-      let r = take(free, t.rem, -Infinity, Infinity, t.split, minBlock), forced = false;
-      if (!t.split && r.left > 0) { r = take(free, t.rem, -Infinity, Infinity, true, minBlock); forced = true; }
+      const lo = t.rel || -Infinity;
+      let r = take(free, t.rem, lo, Infinity, t.split, minBlock), forced = false;
+      if (!t.split && r.left > 0) { r = take(free, t.rem, lo, Infinity, true, minBlock); forced = true; }
       r.pieces.sort((a, b) => a[0] - b[0]);
       res.set(t.id, { pieces: r.pieces, finish: r.left > 0 || !r.pieces.length ? Infinity : r.pieces[r.pieces.length - 1][1], forced });
     }
@@ -133,8 +134,8 @@ const Sched = (() => {
     const todayKey = ymd(d0);
     const T = tasks.filter(t => !t.doneAt && t.mins > 0).map(t => ({
       id: t.id, rem: Math.round(t.mins) * MIN, imp: t.imp != null ? +t.imp : .55, split: t.split !== false, due: dueMs(t.dueDate, t.dueTime),
-      created: t.created || 0, pinDate: t.pinDate || '', pinTime: t.pinTime || '', pieces: [], left: 0, pinned: ''
-    }));
+      created: t.created || 0, rel: t.start > now ? t.start : 0, pinDate: t.pinDate || '', pinTime: t.pinTime || '', pieces: [], left: 0, pinned: ''
+    })); // rel：最早能开始的时刻（开始日期在以后的任务，那天之前不排）
     const maxDue = T.reduce((m, t) => Math.max(m, t.due), now);
     const taskEnd = Math.min(Math.max(maxDue, now + 7 * DAY) + 45 * DAY, now + 240 * DAY);
     let lastStage = now;

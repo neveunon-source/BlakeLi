@@ -80,8 +80,66 @@ const OLD = { v: 2, tasks: [
   log.push('旧数据 拖到未来：' + (await page.textContent('.rinfo')) + ' 图上：' + (await page.$$eval('.mdot:not(.gone)', a => a.map(e => e.dataset.k + ':' + (e.textContent || '·')).join(' | '))));
   await shot(page, '5-old');
   // 其它页面不报错
-  for (const t of ['cal', 'list', 'set', 'today']) { await page.click(`.tabs [data-tab=${t}]`); await page.waitForTimeout(150); }
-  await page.click('.tabs [data-tab=list]'); await shot(page, '7-list');
+  for (const t of ['cal', 'set', 'today']) { await page.click(`.tabs [data-tab=${t}]`); await page.waitForTimeout(150); }
+  log.push('标签页：' + (await page.$$eval('.tabs button', a => a.map(e => e.textContent.trim()).join('、'))));
+  // 3.5 开始 → 截止
+  const T0 = '2026-12-12T10:05:00+08:00';
+  page = await open('start', 'light', Object.assign({}, OLD, { projects: OLD.projects.concat([{ id: 'q', title: '考驾照', created: Date.now(), stages: [{ id: 'q1', title: '科目一', hours: 5, dueDate: '', doneMins: 0, log: {} }] }]) }), T0);
+  await page.evaluate(() => localStorage.setItem('paihao.v1.tab', 'list')); await page.reload(); await page.waitForTimeout(400);
+  log.push('停在清单的人：现在在 ' + await page.textContent('#h1'));
+  await page.click('#fab'); await page.waitForTimeout(300);
+  log.push('添加面板：开始=' + await page.textContent('#f-sv') + ' 截止=' + await page.textContent('#f-ev') + ' 时长标签=' + await page.textContent('#f-durl'));
+  await page.click('[data-end=s]'); await page.waitForTimeout(100);
+  log.push('点开始后的按钮：' + (await page.$$eval('#f-quick button', a => a.map(e => e.textContent).join(' '))) + ' 时间框隐藏=' + await page.$eval('#f-time', e => e.hidden));
+  await page.click('#f-quick [data-d="2026-12-05"]'); await page.waitForTimeout(100);
+  log.push('选一周前：开始=' + await page.textContent('#f-sv') + ' 时长标签=' + await page.textContent('#f-durl') + ' 提示=' + await page.textContent('#f-th'));
+  await shot(page, '6-span', false);
+  await page.fill('#f-title', '剪上周的视频'); await page.click('#f-save'); await page.waitForTimeout(400);
+  const past = await page.evaluate(() => JSON.parse(localStorage.getItem('paihao.v1')).tasks.find(t => t.title === '剪上周的视频'));
+  log.push('以前开始：start=' + new Date(past.start).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) + ' 截止=' + past.dueDate + ' toast=' + await page.textContent('#toast'));
+  // 以后开始
+  await page.click('#fab'); await page.waitForTimeout(300);
+  await page.fill('#f-title', '下周拍新到的车'); await page.$eval('#f-dur', e => { e.value = 11; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('[data-end=s]'); await page.click('#f-quick [data-d="2026-12-14"]');
+  log.push('开始下周一、截止明天：' + await page.textContent('#f-th'));
+  await page.click('#f-save'); await page.waitForTimeout(200);
+  log.push('  保存：' + await page.textContent('#f-err'));
+  await page.click('[data-end=e]'); await page.fill('#f-date', '2026-12-16'); await page.$eval('#f-date', e => e.dispatchEvent(new Event('input', { bubbles: true })));
+  log.push('  截止改到 12-16：' + await page.textContent('#f-ev') + ' / ' + await page.textContent('#f-th'));
+  await page.click('#f-save'); await page.waitForTimeout(400);
+  log.push('  toast=' + await page.textContent('#toast'));
+  const fut = await page.evaluate(() => JSON.parse(localStorage.getItem('paihao.v1')).tasks.find(t => t.title === '下周拍新到的车'));
+  log.push('  图上它的点：' + (await page.$$eval(`.mdot[data-id="${fut.id}"]:not(.gone)`, a => a.length)) + ' 个；今天的顺序里有它=' + (await page.textContent('#view')).includes('下周拍新到的车'));
+  // 装不下的提醒
+  await page.click('#fab'); await page.waitForTimeout(300);
+  await page.$eval('#f-dur', e => { e.value = 25; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('#f-quick [data-d="2026-12-12"]');
+  log.push('20 小时、今天截止：' + await page.textContent('#f-th'));
+  await page.fill('#f-title', '做不完的事'); await page.click('#f-save'); await page.waitForTimeout(400);
+  // 展开全部
+  await page.click('[data-omore]'); await page.waitForTimeout(300);
+  log.push('展开后：' + (await page.$$eval('.oday', a => a.map(e => e.textContent).join(' | '))));
+  log.push('  没排进去的：' + (await page.$$eval('.orow.stray', a => a.map(e => e.textContent.replace(/\s+/g, ' ')).join(' | '))));
+  log.push('  下周拍车在：' + await page.evaluate(() => { const r = [...document.querySelectorAll('.orow')].find(e => e.textContent.includes('下周拍新到的车')); let d = r; while (d && !d.classList.contains('oday')) d = d.previousElementSibling; return d ? d.textContent : '?'; }));
+  await shot(page, '7-all');
+  await page.click('.orow.stray[data-proj]'); await page.waitForTimeout(300);
+  log.push('点项目：' + await page.textContent('.panel h2')); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  // 项目进度：点图上项目的点
+  await page.$eval('.plane', e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(200);
+  await page.click('[data-omore]'); await page.waitForTimeout(200);
+  await page.$eval('.mdot[data-k=stage]', e => e.click()); await page.waitForTimeout(350);
+  log.push('点项目的点：' + (await page.textContent('.panel h2')) + ' / ' + (await page.$eval('.panel .pcard', e => e.textContent.replace(/\s+/g, ' ').slice(0, 80))));
+  await shot(page, '8-stage', false);
+  await page.click('.panel .phd'); await page.waitForTimeout(300);
+  log.push('  点「编辑项目」：' + await page.textContent('.panel h2'));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  // 编辑已有任务：开始显示添加那天，改开始到截止之后会报错
+  await page.evaluate(() => { const t = JSON.parse(localStorage.getItem('paihao.v1')).tasks.find(x => x.id === 'a'); window.__a = t; });
+  await page.$eval('.mdot[data-id=a]', e => e.click()); await page.waitForTimeout(350);
+  log.push('编辑旧任务：开始=' + await page.textContent('#f-sv') + ' 截止=' + await page.textContent('#f-ev'));
+  await page.click('[data-end=s]'); await page.fill('#f-date', '2026-12-20'); await page.$eval('#f-date', e => e.dispatchEvent(new Event('input', { bubbles: true })));
+  await page.click('#f-save'); await page.waitForTimeout(200);
+  log.push('  开始改到截止之后：' + await page.textContent('#f-err'));
   console.log(log.join('\n')); console.log(errors.length ? 'ERRORS:\n' + errors.join('\n') : 'no errors');
   await browser.close(); srv.close();
 })();

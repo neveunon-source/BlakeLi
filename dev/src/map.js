@@ -1,6 +1,6 @@
 /* ---------- 态势图 ----------
    横轴是日历（单位：天，0 = 今天零点），纵轴是重要程度。
-   每件事是一条横线：从开始那天画到截止那天，两头不画点。
+   每件事是一条横线：从开始那天画到截止那天，两头不画点。开始在以后的事，到那天之前只画一条淡虚线，没有圆点。
    会跑的点在「现在」这条竖线和横线相交的地方：时间往前走，点就沿着自己的线往右滑；
    滑过截止还没做完，后面拖一段红线。按住「现在」顶上的把手往右拖，看一直不动手会怎样；往左拖回看过去。
    缩放像看照片：双指捏合整体放大缩小，单指左右划在时间上前后移动（带惯性），放大后才能上下移动。
@@ -38,6 +38,8 @@ const dayOf = ms => dayDiff(ms, P.now);
 const dStart = k => addDays(sod(P.now), k);
 const trunc = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
 // 第 d 天看到的样子：过去 = 那天结束时；今天 = 此刻；未来 = 那天早上（一直没动手）
+/* 一件事从哪天开始：自己选了开始日期就用它（可以在以前，也可以在以后），没选就是添加的那一刻 */
+function tStart(t) { return t.start || t.created || P.now; }
 const Tof = d => d < 0 ? dStart(d + 1) - 1 : d === 0 ? P.now : dStart(d);
 
 /* 过去某天的空闲时间：按可用时段扣掉固定安排和固定时间的每日计划 */
@@ -76,7 +78,7 @@ function frameAt(d) {
   if (fcache[d]) return fcache[d];
   const T = Tof(d), out = {}, live = [];
   for (const t of state.tasks) {
-    const c = t.created || P.now, due = S.dueMs(t.dueDate, t.dueTime), total = t.total || t.lastMins || t.mins || 30;
+    const c = tStart(t), due = S.dueMs(t.dueDate, t.dueTime), total = t.total || t.lastMins || t.mins || 30;
     if (c > T) continue;
     if (t.doneAt && t.doneAt <= T) {
       if (T - t.doneAt < 3 * 864e5) out['task' + t.id] = { k: 'task', id: t.id, title: t.title, imp: t.imp, fin: true, late: t.doneAt > due, doneAt: t.doneAt };
@@ -144,7 +146,7 @@ function uNow(kind, id) {
   const fr = frameAt(0), nx = NX();
   if (kind === 'task') {
     const t = byId[id]; if (!t) return 0;
-    const s = xOf(t.created || P.now), e = xOf(S.dueMs(t.dueDate, t.dueTime)), it = fr['task' + id];
+    const s = xOf(tStart(t)), e = xOf(S.dueMs(t.dueDate, t.dueTime)), it = fr['task' + id];
     return urg(nx, Math.min(s, e), e, it ? it.sl : null, nx > e);
   }
   const x = sById[id]; if (!x) return 0;
@@ -156,7 +158,7 @@ function drawMap() {
   if (!plane.isConnected) return;
   prepMap();
   let lo = -30, hi = 45; // 能划到的范围：最早一件事开始前一周 … 最晚截止后一个半月
-  state.tasks.forEach(t => { if (!t.doneAt || t.doneAt > P.now - PAST * 864e5) { lo = Math.min(lo, xOf(t.created || P.now) - 7); hi = Math.max(hi, xOf(S.dueMs(t.dueDate, t.dueTime)) + 45); } });
+  state.tasks.forEach(t => { if (!t.doneAt || t.doneAt > P.now - PAST * 864e5) { lo = Math.min(lo, xOf(tStart(t)) - 7); hi = Math.max(hi, xOf(S.dueMs(t.dueDate, t.dueTime)) + 45); } });
   state.projects.forEach(p => { lo = Math.min(lo, xOf(p.created || P.now) - 7); p.stages.forEach(s => { if (s.dueDate) hi = Math.max(hi, xOf(keyMs(s.dueDate)) + 45); }); });
   XMIN = Math.max(lo, -PAST); XMAX = Math.min(hi, 400);
   if (follow || C == null) C = NX();
@@ -168,7 +170,7 @@ function mLines() {
   const out = [], back = P.now - PAST * 864e5;
   for (const t of state.tasks) {
     if (t.doneAt && t.doneAt < back) continue;
-    const s = xOf(t.created || P.now), e = xOf(S.dueMs(t.dueDate, t.dueTime));
+    const s = xOf(tStart(t)), e = xOf(S.dueMs(t.dueDate, t.dueTime));
     out.push({ k: 'task', id: t.id, title: t.title, imp: t.imp, s: Math.min(s, e), e, dn: t.doneAt ? xOf(t.doneAt) : null, rem: t.mins });
   }
   for (const p of state.projects) {

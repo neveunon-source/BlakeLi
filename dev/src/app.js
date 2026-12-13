@@ -75,7 +75,7 @@ function normalize(s) {
   }
   s.odds = Array.isArray(s.odds) ? s.odds.filter(o => o && o.id && o.title) : [];
   if (s.v < 3) { s.tasks.forEach(t => { if (IMPV[t.imp]) t.imp = IMPV[t.imp]; }); s.v = 3; } // 第三版：重要程度从 高/中/低 变成 0–1，可以在图上拖
-  s.tasks.forEach(t => { t.imp = Math.min(.99, Math.max(.01, +t.imp || .55)); });
+  s.tasks.forEach(t => { t.imp = Math.min(.99, Math.max(.01, +t.imp || .55)); if (t.start != null && !(+t.start > 0)) delete t.start; });
   s.projects.forEach(p => { p.imp = p.imp == null ? .8 : Math.min(.99, Math.max(.01, +p.imp || .8)); });
   if (s.settings.palette === 'teal') s.settings.palette = 'blue'; // 松青换成了蓝图
   for (const k of Object.keys(s.settings.overrides)) if (k < today) delete s.settings.overrides[k];
@@ -89,8 +89,7 @@ const pget = (k, d) => { try { return localStorage.getItem(KEY + '.' + k) || d; 
 const pset = (k, v) => { try { localStorage.setItem(KEY + '.' + k, v); } catch (e) {} };
 let state = load(); save();
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
-let tab = pget('tab', 'today'); if (tab === 'plan') tab = 'cal'; if (!['today', 'cal', 'list', 'set'].includes(tab)) tab = 'today';
-let seg = 'tasks';
+let tab = pget('tab', 'today'); if (tab === 'plan') tab = 'cal'; if (!['today', 'cal', 'set'].includes(tab)) tab = 'today'; // 3.5 起没有清单页了
 const thisMonth = () => { const d = new Date(); return S.ymd(new Date(d.getFullYear(), d.getMonth(), 1)); };
 let calMonth = thisMonth(), calSel = '';
 const hasSample = () => state.tasks.some(t => t.sample) || state.events.some(e => e.sample) || state.habits.some(h => h.sample) || state.odds.some(o => o.sample);
@@ -201,17 +200,6 @@ function rowsFor(D, live) {
   const cur = D.blocks.filter(b => b.e > P.now).map(b => row(b, D, true)).join('');
   return past || cur ? `${past}<div class="now"><span>现在 ${hhmm(P.now)}</span></div>${cur}` : '';
 }
-function lateCard() {
-  const items = [];
-  state.tasks.filter(t => !t.doneAt && P.info[t.id] && P.info[t.id].late).sort((a, b) => P.info[a.id].finish - P.info[b.id].finish)
-    .forEach(t => items.push(`<button type="button" class="wrow" data-edit="${t.id}"><span>${esc(t.title)}</span><em>${lateText(t)}</em></button>`));
-  state.projects.forEach(p => p.stages.forEach(s => {
-    const i = P.stageInfo[s.id];
-    if (i && i.late && !s.doneAt) items.push(`<button type="button" class="wrow" data-stage="${s.id}"><span>${esc(p.title)} · ${esc(s.title)}</span><em>${stageLateText(i)}</em></button>`);
-  }));
-  if (!items.length) return '';
-  return `<div class="warn"><h3>${items.length} 项赶不上截止</h3>${items.join('')}<p>可以延后截止、增加可用时间，或者减少工时。点一项可以修改。</p></div>`;
-}
 const sampleNote = () => hasSample() ? '<div class="note"><span>现在显示的是示例</span><button type="button" class="link" data-clearsample>清除示例</button></div>' : '';
 
 /* ---------- 今天：态势图 + 做事顺序 ----------
@@ -223,7 +211,7 @@ function whyOf(D, b) {
   let why = '', btn = '';
   if (b.kind === 'task') {
     const t = byId[b.id], inf = P.info[b.id] || {}, due = S.dueMs(t.dueDate, t.dueTime);
-    const top = state.tasks.filter(x => !x.doneAt).sort((x, y) => y.imp - x.imp)[0];
+    const top = state.tasks.filter(x => !x.doneAt && !(x.start > now)).sort((x, y) => y.imp - x.imp)[0];
     if (due < now) why = `已经超期 ${lateLen(now - due)}，先把它做掉。`;
     else if (inf.late) why = `按现在的时间排不下，会晚 ${lateLen(inf.lateBy)}。先做它，再看要不要延后截止。`;
     else if (b.pinned) why = '这是你自己定的时间。';
@@ -241,13 +229,13 @@ function whyOf(D, b) {
   const evT = ev && (state.events.find(e => e.id === ev.id) || {}).title;
   return { why, btn, ev: evT ? `<p class="nxw">${hhmm(ev.s)} 有「${esc(evT)}」，到点停下。</p>` : '' };
 }
-/* 一件事只占一个序号：拆成几段做的任务排在第一段的位置，标「分几段」；项目每天的份额各算一件 */
+/* 一件事只占一个序号：拆成几段做的任务排在第一段的位置，标「分几段」；项目每天的份额各算一件。
+   两周以后只列任务（项目每天一份，列出来太长，进度点图上项目的圆点看） */
 function orderItems() {
-  const out = [], seen = {};
+  const out = [], seen = {}, far = P.now + 14 * 864e5;
   for (const D of P.days) {
-    if (D.d0 > P.now + 14 * 864e5) break;
     for (const b of D.blocks) {
-      if ((b.kind !== 'task' && b.kind !== 'stage') || b.e <= P.now) continue;
+      if ((b.kind !== 'task' && b.kind !== 'stage') || b.e <= P.now || (b.kind === 'stage' && D.d0 > far)) continue;
       const k = b.kind === 'task' ? 'task' + b.id : 'stage' + b.id + D.key;
       if (seen[k]) { seen[k].n++; continue; }
       out.push(seen[k] = { D, b, n: 1 });
@@ -275,24 +263,41 @@ function orderRow({ D, b, n }, i) {
   }
   return `<div class="orow" style="--c:${c}" data-blk="${blk}"><div class="onum">${i + 1}</div><div class="obody"><b class="ot">${esc(title)}</b><small>${meta}</small></div><div class="owhen">${cur ? '现在' : hhmm(b.s)}</div><button type="button" class="chk" data-tick="${tick}" aria-label="完成「${esc(title)}」">${CHECK}</button></div>`;
 }
+/* 排不进日程的：时间不够的任务、还没定日期或已经做完的项目。清单页删掉以后，它们在这里还有个入口 */
+function strayRows() {
+  const out = [];
+  state.tasks.filter(t => !t.doneAt && t.mins > 0 && !P.blocks.some(b => b.kind === 'task' && b.id === t.id)).forEach(t => {
+    const inf = P.info[t.id];
+    out.push(`<button type="button" class="orow stray" data-edit="${t.id}" style="--c:var(--bad)"><span class="onum">·</span><span class="obody"><b class="ot">${esc(t.title)}</b><small>截止 ${esc(dueText(t, P.now))} · 还要 ${durM(t.mins)} · <b class="late-t">${inf && inf.finish === Infinity ? '时间不够，排不进去' : '没排上'}</b></small></span></button>`);
+  });
+  state.projects.forEach(p => {
+    const open = p.stages.filter(s => !s.doneAt && stageRemain(s) > 0);
+    if (open.some(s => s.dueDate)) return; // 有进行中的阶段，图上有它的圆点
+    const why = open.length ? `${open.length} 个阶段还没定截止日期` : '全部阶段都完成了';
+    out.push(`<button type="button" class="orow stray" data-proj="${p.id}" style="--c:${pcol[p.id]}"><span class="onum">·</span><span class="obody"><b class="ot">${esc(p.title)}</b><small>项目 · ${why}</small></span></button>`);
+  });
+  return out;
+}
 function orderList() {
-  const items = orderItems();
+  const items = orderItems(), stray = strayRows();
+  const strayH = stray.length ? `<div class="oday">没排进去的</div>${stray.join('')}` : '';
   if (!items.length) {
     const any = state.tasks.some(t => !t.doneAt) || state.projects.length;
-    return `<div class="empty"><b>${any ? '暂时没有要做的事' : '还没有要做的事'}</b>${any ? '排好的都做完了。' : '点右下角的 + 加一件事。'}${state.odds.length ? `有空可以清一清零碎事（${state.odds.length} 件）。` : ''}</div>`;
+    return `<div class="empty"><b>${any ? '暂时没有要做的事' : '还没有要做的事'}</b>${any ? '排好的都做完了。' : '点右下角的 + 加一件事。'}${state.odds.length ? `有空可以清一清零碎事（${state.odds.length} 件）。` : ''}</div>${strayH}`;
   }
   const tmr = S.addDay(P.today, 1);
   let shown = orderAll ? items : items.filter(x => x.D.key <= tmr);
-  if (!shown.length) shown = items.slice(0, 5); // 今明两天都没事时，先给前几件
-  const rest = items.length - shown.length;
+  if (!shown.length && !orderAll) shown = items.slice(0, 5); // 今明两天都没事时，先给前几件
+  const rest = items.length - shown.length + (orderAll ? 0 : stray.length);
   let h = '', last = '';
   shown.forEach((it, i) => {
     const D = it.D;
-    if (D.key !== last) { last = D.key; h += `<div class="oday">${D.key === P.today ? '今天' : `${relDay(D.d0, P.now)} · ${md(D.d0)} ${WD[new Date(D.d0).getDay()]}`}</div>`; }
+    if (D.key !== last) { last = D.key; const r = relDay(D.d0, P.now), full = `${md(D.d0)} ${WD[new Date(D.d0).getDay()]}`; h += `<div class="oday">${D.key === P.today ? '今天' : r === '明天' || r === '后天' ? `${r} · ${full}` : full}</div>`; }
     h += orderRow(it, i);
   });
+  if (orderAll) h += strayH;
   if (rest > 0) h += `<button type="button" class="omore" data-omore>后面还有 ${rest} 件</button>`;
-  else if (orderAll && items.some(x => x.D.key > tmr)) h += '<button type="button" class="omore" data-omore>收起</button>';
+  else if (orderAll && (items.some(x => x.D.key > tmr) || stray.length)) h += '<button type="button" class="omore" data-omore>收起</button>';
   return h;
 }
 function habitRow() {
@@ -344,13 +349,7 @@ function viewCal() {
   return h;
 }
 
-/* ---------- 清单 ---------- */
-function taskItem(t) {
-  const inf = P.info[t.id]; let st = '', bad = false;
-  if (inf) { if (inf.late) { st = lateText(t); bad = true; } else st = relDay(inf.finish, P.now) + '做完'; }
-  const pin = t.pinDate ? ` · 已定在${relDay(keyMs(t.pinDate), P.now)}${t.pinTime ? ' ' + t.pinTime : ''}` : '';
-  return `<button type="button" class="item" data-edit="${t.id}"><span class="dot ${impC(t.imp)}"></span><span class="it"><b>${esc(t.title)}</b><small>还需 ${durM(t.mins)} · 截止 ${esc(dueText(t, P.now))}${t.split === false ? ' · 一次做完' : ''}${pin}</small></span><em class="${bad ? 'bad' : ''}">${st}</em></button>`;
-}
+/* ---------- 项目进度卡（点图上项目的圆点，在面板里看） ---------- */
 function projCard(p) {
   const col = pcol[p.id];
   const stages = p.stages.slice().sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
@@ -370,38 +369,8 @@ function projCard(p) {
     else if (s === cur) { cls = 'cur'; st = `${durM(Math.min(t, s.doneMins || 0))} / ${durM(t)} · ${st}`; }
     return `<button type="button" class="stg ${cls}" data-stage="${s.id}" style="--c:${col}"><span class="sd${s.doneAt ? ' on' : ''}${ms ? ' ms' : ''}"></span><span>${esc(s.title)}</span><em class="${bad ? 'bad' : ''}">${st}</em></button>`;
   }).join('');
-  return `<div class="pcard"><button type="button" class="phd" data-proj="${p.id}"><b>${esc(p.title)}</b><span>${total ? Math.round(done / total * 100) : 0}% · 编辑</span></button><div class="pbar"><i style="width:${total ? done / total * 100 : 0}%;background:${col}"></i></div><p class="psum">${sum}</p>${rows}</div>`;
+  return `<div class="pcard"><button type="button" class="phd" data-proj="${p.id}"><b>${esc(p.title)}</b><span>${total ? Math.round(done / total * 100) : 0}% · 编辑项目</span></button><div class="pbar"><i style="width:${total ? done / total * 100 : 0}%;background:${col}"></i></div><p class="psum">${sum}</p>${rows}</div>`;
 }
-function habitItem(h) {
-  const n = streak(h), doneT = h.log && h.log[P.today];
-  const rule = `${daysTxt(h.days)} · ${h.kind === 'fixed' ? h.time + ' 开始' : PART[h.part || 'any']} · ${durM(h.mins)}`;
-  return `<button type="button" class="item" data-habit="${h.id}"><span class="dot hb"></span><span class="it"><b>${esc(h.title)}</b><small>${rule}</small></span><em>${doneT ? '今天已打卡' : n ? `连续 ${n} 天` : ''}</em></button>`;
-}
-function viewList() {
-  const segs = [['tasks', '任务'], ['projects', '项目'], ['habits', '每日'], ['events', '固定'], ['done', '已完成']];
-  let h = `<div class="seg" role="group" aria-label="分类">${segs.map(([k, l]) => `<button type="button" data-seg="${k}" aria-pressed="${seg === k}">${l}</button>`).join('')}</div>`;
-  if (seg === 'tasks') {
-    const list = state.tasks.filter(t => !t.doneAt).sort((a, b) => (P.info[a.id] ? P.info[a.id].finish : 9e15) - (P.info[b.id] ? P.info[b.id].finish : 9e15));
-    h += lateCard() + (list.length ? list.map(taskItem).join('') : '<div class="empty"><b>没有待办任务</b>点右下角的 + 添加。</div>');
-    if (state.odds.length) h += `<h3 class="sec">零碎事</h3>${state.odds.map(o => `<button type="button" class="item" data-odd="${o.id}"><span class="dot od"></span><span class="it"><b>${esc(o.title)}</b><small>不排进日程，想起来就做</small></span><em></em></button>`).join('')}`;
-  } else if (seg === 'projects') {
-    h += state.projects.length ? state.projects.map(projCard).join('') : '<div class="empty"><b>还没有项目</b>论文这类要做很久、分好几个阶段的事，可以建成项目。点右下角的 +，选「项目」，里面有论文模板。</div>';
-  } else if (seg === 'habits') {
-    h += state.habits.length ? state.habits.map(habitItem).join('') : '<div class="empty"><b>还没有每日计划</b>背单词、读书这类每天都做的事加在这里，可以打卡、记连续天数。</div>';
-  } else if (seg === 'events') {
-    const evs = state.events.slice().sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-    h += evs.length ? evs.map(ev => {
-      const past = ev.repeat === 'none' && ev.date < P.today, ds = keyMs(ev.date);
-      const when = ev.repeat === 'daily' ? '每天' : ev.repeat === 'weekdays' ? '工作日' : ev.repeat === 'weekly' ? '每' + WD[new Date(ds).getDay()] : dayFull(ds, P.now);
-      return `<button type="button" class="item${past ? ' past' : ''}" data-ev="${ev.id}"><span class="dot fx"></span><span class="it"><b>${esc(ev.title)}</b><small>${when} ${ev.start}–${ev.end}</small></span><em>${past ? '已过' : ''}</em></button>`;
-    }).join('') : '<div class="empty"><b>没有固定安排</b>上班、约客户、开会这类时间定死的事加在这里，排任务时会自动避开。</div>';
-  } else {
-    const done = state.tasks.filter(t => t.doneAt).sort((a, b) => b.doneAt - a.doneAt);
-    h += done.length ? done.slice(0, 100).map(t => `<div class="item"><span class="dot ok"></span><span class="it"><b class="strike">${esc(t.title)}</b><small>${dayFull(t.doneAt, P.now)} ${hhmm(t.doneAt)} 完成</small></span><span class="donebtns"><button type="button" class="sbtn" data-restore="${t.id}">恢复</button><button type="button" class="sbtn del" data-del="${t.id}">删除</button></span></div>`).join('') + '<button type="button" class="sec2 del wide" data-cleardone>清空已完成</button>' : '<div class="empty"><b>还没有完成的任务</b>在「今天」页点圆圈就能打勾。</div>';
-  }
-  return h;
-}
-
 /* ---------- 设置 ---------- */
 const winRows = ws => ws.length ? ws.map((w, i) => `<div class="win" data-i="${i}"><input class="in" type="time" data-k="s" value="${w.s}" aria-label="开始时间"><span>至</span><input class="in" type="time" data-k="e" value="${w.e}" aria-label="结束时间"><button type="button" class="x" data-rmwin="${i}" aria-label="删除这个时间段">×</button></div>`).join('') : '<p class="hint">没有时间段，不会安排任务。</p>';
 const APPEAR = [['system', '跟随系统'], ['light', '浅色'], ['dark', '深色']];
@@ -430,7 +399,7 @@ function viewSet() {
   <div class="grp sm"><h3>数据</h3><div class="acts">${hasSample() ? '<button type="button" class="sec2" data-clearsample>清除示例</button>' : ''}<button type="button" class="sec2 del" data-clearall>清空全部</button></div></div>
   <p class="ver">排好 第 __VER__ 版</p>`;
 }
-const VIEWS = { today: viewToday, cal: viewCal, list: viewList, set: viewSet };
+const VIEWS = { today: viewToday, cal: viewCal, set: viewSet };
 function render() {
   applyTheme();
   compute();
@@ -439,7 +408,6 @@ function render() {
   const heads = {
     today: ['今天', `${md(now)} ${WD[new Date(now).getDay()]} · 还有 ${todo.length} 件事${doneN ? `，今天做完 ${doneN} 件` : ''}`],
     cal: ['日历', '点某一天看当天的安排'],
-    list: ['清单', `${todo.length} 个任务 · ${state.odds.length} 件零碎事 · ${state.projects.length} 个项目 · ${state.habits.length} 个每日计划`],
     set: ['设置', '排程规则、备份和外观']
   };
   $('#h1').textContent = heads[tab][0];
@@ -547,19 +515,25 @@ function openTask(id, pre) {
   const DUR = [5, 10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360, 420, 480, 600, 720, 900, 1200];
   const near = m => DUR.reduce((bi, v, i) => Math.abs(v - m) < Math.abs(DUR[bi] - m) ? i : bi, 0);
   const feel = m => m <= 15 ? '顺手的事' : m <= 45 ? '一小会儿' : m <= 90 ? '一节课' : m <= 180 ? '半个下午' : m <= 300 ? '大半天' : m <= 480 ? '一整天' : '要分好几次';
-  const QUICK = [['今天', offYmd(0)], ['明天', offYmd(1)], ['后天', offYmd(2)], ['下周一', nextMonYmd()], ['一周后', offYmd(7)]].filter((q, i, a) => a.findIndex(z => z[1] === q[1]) === i); // 周日时「下周一」就是明天，只留一个
+  const uniq = (q, i, a) => a.findIndex(z => z[1] === q[1]) === i; // 周日时「下周一」就是明天，只留一个
+  const QE = [['今天', offYmd(0)], ['明天', offYmd(1)], ['后天', offYmd(2)], ['下周一', nextMonYmd()], ['一周后', offYmd(7)]].filter(uniq);
+  const QS = [['一周前', offYmd(-7)], ['昨天', offYmd(-1)], ['今天', offYmd(0)], ['明天', offYmd(1)], ['下周一', nextMonYmd()]].filter(uniq);
+  // 开始 → 截止：一条两头的线，点哪头改哪头，下面共用一组按钮和日期框。开始默认是今天（添加的这一刻）
+  const s0 = t ? tStart(t) : Date.now(), s0Key = S.ymd(new Date(s0)), today = offYmd(0);
+  let sKey = s0Key, eKey = f.dueDate, end = 'e';
   openSheet(`<div class="grab"></div>${t ? `<h2>编辑任务</h2><p class="hint">${planLine(t)}</p>` : addSeg('task')}
   <label class="f" for="f-title">做什么</label><input class="in" id="f-title" maxlength="60" placeholder="比如：剪辑新视频" value="${esc(f.title)}" autocomplete="off">
-  <label class="f" for="f-dur">${t ? '还需要多久' : '需要多久'}</label>
+  <label class="f" for="f-dur" id="f-durl">${t ? '还需要多久' : '需要多久'}</label>
   <div class="dur"><div class="durv"><b id="f-durv"></b><span id="f-durf"></span></div>
     <input id="f-dur" class="durr" type="range" min="0" max="${DUR.length - 1}" step="1" value="${near(f.mins)}" aria-label="需要多久">
     <div class="durt"><span>5分</span><span>1小时</span><span>4小时</span><span>20小时</span></div></div>
   <span class="f">重要程度</span>
   <div class="seg imp" id="f-imp" role="group" aria-label="重要程度">${IMPS.map(([l, v]) => `<button type="button" class="${impC(v)}" data-impv="${v}" aria-pressed="${Math.abs(v - f.imp) < .005}">${l}</button>`).join('')}${std ? '' : `<button type="button" class="${impC(f.imp)}" data-impv="${f.imp}" aria-pressed="true">${Math.round(f.imp * 100)}%</button>`}</div>
   <p class="hint">在首页的图上，竖着拖动圆点可以细调。</p>
-  <span class="f">截止</span>
-  <div class="chips" id="f-quick">${QUICK.map(([l, d]) => `<button type="button" data-d="${d}">${l}</button>`).join('')}</div>
-  <div class="two" style="margin-top:10px"><input class="in" id="f-date" type="date" value="${f.dueDate}" aria-label="截止日期"><input class="in" id="f-time" type="time" value="${f.dueTime || ''}" aria-label="截止时间"></div>
+  <span class="f">什么时候</span>
+  <div class="span" id="f-span"><button type="button" class="end" data-end="s"><small>开始</small><b id="f-sv"></b></button><i aria-hidden="true"></i><button type="button" class="end" data-end="e"><small>截止</small><b id="f-ev"></b></button></div>
+  <div class="chips" id="f-quick"></div>
+  <div class="two" id="f-dt" style="margin-top:10px"><input class="in" id="f-date" type="date" value="${f.dueDate}" aria-label="截止日期"><input class="in" id="f-time" type="time" value="${f.dueTime || ''}" aria-label="截止时间"></div>
   <p class="hint" id="f-th"></p>
   <label class="swr" for="f-split"><span>可以分几次做</span><input class="tog" id="f-split" type="checkbox"${f.split !== false ? ' checked' : ''}></label>
   <p class="hint">关掉后，只会排进一整段连续的空闲时间。</p>
@@ -570,15 +544,34 @@ function openTask(id, pre) {
     const R = $('#f-dur', p), D = $('#f-date', p), TM = $('#f-time', p), err = $('#f-err', p);
     let mins0 = Math.max(5, Math.round(f.mins) || 60), moved = false; // 没拖过就保留原来的精确时长（比如 37 分钟）
     const total = () => moved ? DUR[+R.value] : mins0;
+    const dayTxt = k => { const n = dayDiff(keyMs(k), Date.now()); return n === 0 ? '今天' : n === -7 ? '一周前' : relDay(keyMs(k), Date.now()); };
+    // 开始到截止之间一共有多少空闲（只扣固定安排和每日计划，不算别的任务）：连这都装不下，就直接说
+    const roomIn = (a, b) => (P.slots || []).reduce((acc, [x, y]) => acc + Math.max(0, Math.min(y, b) - Math.max(x, a)), 0);
+    const showEnds = () => {
+      $('#f-quick', p).innerHTML = (end === 's' ? QS : QE).map(([l, d]) => `<button type="button" data-d="${d}">${l}</button>`).join('');
+      D.value = end === 's' ? sKey : eKey;
+      D.setAttribute('aria-label', end === 's' ? '开始日期' : '截止日期');
+      TM.hidden = end === 's'; $('#f-dt', p).classList.toggle('one', end === 's');
+    };
     const sync = () => {
       const m = total();
+      if (end === 's') sKey = D.value || sKey; else eKey = D.value || eKey;
       $('#f-durv', p).textContent = durM(m); $('#f-durf', p).textContent = feel(m);
       R.style.setProperty('--p', (+R.value / (DUR.length - 1) * 100) + '%');
       R.setAttribute('aria-valuetext', durM(m));
+      $('#f-durl', p).textContent = t || sKey < today ? '还需要多久' : '需要多久'; // 以前就开始的事，只填还剩的
       $$('#f-quick button', p).forEach(b => b.setAttribute('aria-pressed', b.dataset.d === D.value));
-      $('#f-th', p).innerHTML = TM.value ? '<button type="button" class="link" id="f-clr" style="min-height:32px">去掉具体时间</button>' : '不选时间，就是当天结束前。';
+      $$('#f-span .end', p).forEach(b => b.setAttribute('aria-pressed', b.dataset.end === end));
+      $('#f-sv', p).textContent = dayTxt(sKey);
+      $('#f-ev', p).textContent = dayTxt(eKey) + (TM.value ? ' ' + TM.value : '');
+      const th = $('#f-th', p);
+      if (sKey && eKey && eKey < sKey) { th.innerHTML = '<b class="late-t">截止早于开始了，改一下其中一头。</b>'; return; }
+      const a = Math.max(Date.now(), sKey > today ? keyMs(sKey) : 0), dueAt = eKey ? S.dueMs(eKey, TM.value) : 0, room = dueAt > a ? roomIn(a, dueAt) : 0;
+      const warn = eKey && dueAt > Date.now() && room < m * 6e4 ? `<b class="late-t">${sKey > today ? '从开始到截止' : '到截止前'}你一共只有 ${dur(room)} 空闲，装不下 ${durM(m)}。</b>` : '';
+      if (end === 's') th.innerHTML = warn || (sKey > today ? '开始那天之前不会排进去。' : sKey < today ? '以前就开始的事：时长填还剩多少没做。' : '默认从今天开始。');
+      else th.innerHTML = warn || (TM.value ? '<button type="button" class="link" id="f-clr" style="min-height:32px">去掉具体时间</button>' : '不选时间，就是当天结束前。');
     };
-    sync();
+    showEnds(); sync();
     R.addEventListener('input', () => { moved = true; });
     p.oninput = sync; p.onchange = sync;
     p.onclick = e => {
@@ -587,24 +580,34 @@ function openTask(id, pre) {
       if (d.kind && d.kind !== 'task') return openKind(d.kind);
       if (d.impv) return $$('#f-imp button', p).forEach(x => x.setAttribute('aria-pressed', x === b));
       if (d.d) { D.value = d.d; return sync(); }
+      if (d.end) { end = d.end; showEnds(); return sync(); }
       if (b.id === 'f-clr') { TM.value = ''; return sync(); }
       if (b.id === 'f-unpin') { closeSheet(); return act('已恢复自动安排', () => { const x = state.tasks.find(z => z.id === t.id); x.pinDate = ''; x.pinTime = ''; }); }
       if (b.id === 'f-save') {
-        const title = $('#f-title', p).value.trim(), mins = total(), dueDate = D.value, dueTime = TM.value || '';
+        const title = $('#f-title', p).value.trim(), mins = total(), dueDate = eKey, dueTime = TM.value || '';
         const imp = +$('#f-imp [aria-pressed=true]', p).dataset.impv, split = $('#f-split', p).checked;
         if (!title) { err.textContent = '写一下要做什么'; return; }
         if (mins <= 0) { err.textContent = '需要的时间要大于 0'; return; }
         if (mins > 6000) { err.textContent = '单个任务最长 100 小时，太大的事建议建成项目'; return; }
         if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) { err.textContent = '选一个截止日期'; return; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(sKey)) { err.textContent = '选一个开始日期'; return; }
+        if (dueDate < sKey) { err.textContent = '截止不能早于开始'; return; }
+        // 开始没动就保持原样；改成今天 = 此刻；改成别的日子 = 那天零点
+        const start = sKey === s0Key ? (t ? t.start : undefined) : sKey === today ? Date.now() : keyMs(sKey);
         closeSheet();
-        if (t) act('已保存', () => { Object.assign(state.tasks.find(z => z.id === t.id), { title, mins, total: mins, imp, dueDate, dueTime, split, sample: false }); });
+        if (t) act('已保存', () => {
+          const x = state.tasks.find(z => z.id === t.id);
+          Object.assign(x, { title, mins, total: mins, imp, dueDate, dueTime, split, start, sample: false });
+          if (x.start == null) delete x.start;
+          if (x.pinDate && x.pinDate < sKey) { x.pinDate = ''; x.pinTime = ''; } // 手动定的日子早于新的开始日期，作废
+        });
         else {
           const nid = uid();
           act(() => {
             const inf = P.info[nid], first = P.blocks.find(x => x.kind === 'task' && x.id === nid);
             if (!inf || !first) return `已添加「${title}」`;
             return inf.late ? `已添加「${title}」，但赶不上截止` : `已添加，${relDay(first.s, P.now)} ${hhmm(first.s)} 开始`;
-          }, () => { state.tasks.push({ id: nid, title, mins, total: mins, imp, dueDate, dueTime, split, created: Date.now() }); if (pre && pre.fromOdd) state.odds = state.odds.filter(o => o.id !== pre.fromOdd); });
+          }, () => { const x = { id: nid, title, mins, total: mins, imp, dueDate, dueTime, split, created: Date.now() }; if (start) x.start = start; state.tasks.push(x); if (pre && pre.fromOdd) state.odds = state.odds.filter(o => o.id !== pre.fromOdd); });
         }
         return;
       }
@@ -685,7 +688,6 @@ function openProject(id) {
           .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
         closeSheet();
         const pid = p ? p.id : uid();
-        seg = 'projects';
         act(() => {
           const pr = pById[pid]; if (!pr) return '已保存';
           const today = pr.stages.reduce((a, s) => { const i = P.stageInfo[s.id]; return a + (i ? Math.max(0, i.quotaToday - i.doneToday) : 0); }, 0);
@@ -718,9 +720,12 @@ function openStage(id) {
   ${t ? `<div class="big2"><b>${durM(done)}</b> / ${durM(t)}</div><div class="bar"><i style="width:${t ? done / t * 100 : 0}%;background:${col}"></i></div>` : ''}
   <p class="psum" style="margin-top:10px">${planTxt}</p>
   ${t && !s.doneAt ? `<span class="f">记录做了多少（没在 App 里打勾的，可以在这补记）</span><div class="chips">${[30, 60, 120].map(m => `<button type="button" data-add="${m}">+${durShort(m)}</button>`).join('')}<button type="button" data-add="-30">−30分</button></div>` : ''}
-  <div class="acts" style="margin-top:18px"><button type="button" class="sec2" id="s-done">${s.doneAt ? '取消完成' : '标记这个阶段完成'}</button><button type="button" class="sec2" id="s-edit">编辑项目</button></div>`, pn => {
+  <div class="acts" style="margin-top:18px"><button type="button" class="sec2" id="s-done">${s.doneAt ? '取消完成' : '标记这个阶段完成'}</button></div>
+  <span class="f">整个项目</span>${projCard(p)}`, pn => {
     pn.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.proj) return openProject(b.dataset.proj);
+      if (b.dataset.stage) return b.dataset.stage === id ? null : openStage(b.dataset.stage);
       if (b.dataset.add) {
         const m = +b.dataset.add; closeSheet();
         return act(() => { const y = sById[id]; return y.s.doneAt ? `「${y.s.title}」完成了` : `已记录，还剩 ${durM(stageRemain(y.s))}`; }, () => {
@@ -731,7 +736,6 @@ function openStage(id) {
         });
       }
       if (b.id === 's-done') { closeSheet(); return act(s.doneAt ? '已取消完成' : `「${s.title}」完成了`, () => { const y = state.projects.find(q => q.id === p.id).stages.find(q => q.id === id); y.doneAt = y.doneAt ? null : Date.now(); }); }
-      if (b.id === 's-edit') return openProject(p.id);
     };
   });
 }
@@ -976,12 +980,9 @@ $('#view').addEventListener('click', e => {
   if (d.mon) { const m = S.parseYmd(calMonth); m.setMonth(m.getMonth() + +d.mon); calMonth = S.ymd(m); calSel = ''; const first = S.ymd(m); if (first > P.today) calSel = first; return render(); }
   if ('today' in d) return openToday();
   if ('clearsample' in d) return act('已清除示例', () => { state.tasks = state.tasks.filter(t => !t.sample); state.events = state.events.filter(x => !x.sample); state.habits = state.habits.filter(x => !x.sample); state.odds = state.odds.filter(x => !x.sample); });
-  if (d.seg) { seg = d.seg; return render(); }
   if (d.restore) return act('已恢复', () => { const x = state.tasks.find(z => z.id === d.restore); x.doneAt = null; x.mins = x.lastMins || x.total || 30; });
   if ('omore' in d) { orderAll = !orderAll; return render(); }
   if (d.unlog) return act('已撤回打卡', () => { const h = state.habits.find(z => z.id === d.unlog); if (h && h.log) delete h.log[P.today]; });
-  if (d.del) return act('已删除', () => { state.tasks = state.tasks.filter(z => z.id !== d.del); });
-  if ('cleardone' in d) return act('已清空已完成', () => { state.tasks = state.tasks.filter(z => !z.doneAt); });
   if (d.day) return act(null, () => { const k = +d.day; state.settings.days[k] = state.settings.days[k] ? 0 : 1; });
   if (d.mode) return act(null, () => { state.settings.mode = d.mode; });
   if (d.appear) return act(null, () => { state.settings.appearance = d.appear; });
@@ -1019,7 +1020,7 @@ $('#view').addEventListener('change', e => {
   state.settings.windows = r.ws; save(); compute();
 });
 $$('.tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; pset('tab', tab); window.scrollTo(0, 0); render(); }));
-$('#fab').addEventListener('click', () => { if (tab === 'list' && seg === 'projects') return openProject(); if (tab === 'list' && seg === 'habits') return openHabit(); if (tab === 'list' && seg === 'events') return openEvent(); openTask(); });
+$('#fab').addEventListener('click', () => openTask());
 setInterval(() => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); });
 render();
