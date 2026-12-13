@@ -1,5 +1,6 @@
-"""把 src/ 拼成两个版本：dist/（GitHub Pages 用的完整 PWA）和 artifact/（试用网页）"""
-import json, pathlib, shutil
+"""把 dev/src/ 拼成两个版本：仓库根目录（GitHub Pages 发布的完整 PWA）和 dev/artifact/（Claude 里的试用网页）
+用法：python3 dev/build.py"""
+import json, pathlib, shutil, hashlib
 from PIL import Image, ImageDraw
 
 R = pathlib.Path(__file__).parent
@@ -15,12 +16,11 @@ PRE = "<script>try{var a=(JSON.parse(localStorage.getItem('paihao.v1'))||{}).set
 body = (R / 'src/body.html').read_text()
 sched = (R / 'src/sched.js').read_text()
 app = (R / 'src/app.js').read_text().replace('/*MAP*/', (R / 'src/map.js').read_text())
-# 给人看的版本号（第几版.第几次小更新）；VERSION 是内部构建号，只用来让手机缓存换新
+# 给人看的版本号（第几版.第几次小更新），只在 RELEASE 里改这一处
 VERSION_ = (R / 'RELEASE').read_text().strip()
 app = app.replace('__VER__', VERSION_)
 # 同一份代码出两个版本：pwa = 能装到桌面的正式版；art = Claude 里的试用版（装不了，只教怎么打开正式版）
 app_pwa, app_art = app.replace('__BUILD__', 'pwa'), app.replace('__BUILD__', 'art')
-VERSION = (R / 'VERSION').read_text().strip() if (R / 'VERSION').exists() else '1'
 
 # 自动更新：打开或从后台切回来时检查新版；新版接管后自动刷新一次（第一次安装不刷新）
 PWA = ("if('serviceWorker' in navigator&&location.protocol==='https:'){const sw=navigator.serviceWorker;let had=!!sw.controller,done=false;"
@@ -28,9 +28,8 @@ PWA = ("if('serviceWorker' in navigator&&location.protocol==='https:'){const sw=
        "addEventListener('load',()=>{sw.register('sw.js').then(r=>r.update()).catch(()=>{})});"
        "document.addEventListener('visibilitychange',()=>{if(!document.hidden)sw.getRegistration().then(r=>r&&r.update()).catch(()=>{})})}")
 
-dist = R / 'dist'
-dist.mkdir(exist_ok=True)
-(dist / 'index.html').write_text(f'''<!doctype html>
+dist = R.parent  # 直接写到仓库根目录，也就是发布出去的 App
+html = f'''<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -59,7 +58,10 @@ dist.mkdir(exist_ok=True)
 {app_pwa.replace('/*PWA*/', PWA)}</script>
 </body>
 </html>
-''')
+'''
+(dist / 'index.html').write_text(html)
+# 缓存名 = 版本号 + 页面内容的指纹：内容一变，手机就会换新，不用再手动改构建号
+VERSION = VERSION_ + '-' + hashlib.sha1(html.encode()).hexdigest()[:8]
 
 (dist / 'manifest.webmanifest').write_text(json.dumps({
     "name": "排好", "short_name": "排好", "description": "按时长、重要程度和截止时间自动排好日程",
@@ -72,7 +74,7 @@ dist.mkdir(exist_ok=True)
 }, ensure_ascii=False, indent=2))
 
 (dist / 'sw.js').write_text(f'''// 有网时页面直接取最新版（更新马上生效），没网才用缓存；图标等静态文件先用缓存
-const C = 'paihao-v{VERSION}';
+const C = 'paihao-{VERSION}';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {{ e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS.map(u => new Request(u, {{ cache: 'reload' }}))))); self.skipWaiting(); }});
 self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('paihao-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});

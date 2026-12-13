@@ -48,24 +48,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .note{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 0;padding:0 4px 0 14px;border:1px dashed var(--line2);border-radius:12px;font-size:14px;color:var(--mut)}
 .link{border:0;background:none;color:var(--acc);font-weight:700;padding:0 2px;min-height:44px;font-size:15px;white-space:nowrap}
-.cap{margin:14px 0 4px;padding:16px 16px 4px;border-radius:18px;background:var(--capbg);color:var(--capink)}
-.cap .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.cap .big b{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cap .big span{color:var(--capmut);font-size:15px}
-.bar{height:8px;border-radius:99px;background:var(--barbg);overflow:hidden;margin:12px 0 2px}
-.bar i{display:block;height:100%;background:var(--barfg);border-radius:99px}
-.bar.full i{background:var(--acc)}
-.cap .bar{background:var(--capbar)}
-.cap .bar i{background:var(--capfill)}
-.cap .bar.full i{background:var(--capfull)}
-.cap .link{color:var(--caplink)}
-.caprow{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--capmut)}
 
 .warn{margin:12px 0 4px;padding:14px 16px 10px;border-radius:18px;background:var(--warnbg)}
 .warn h3{margin:0 0 4px;font-size:16px;color:var(--bad)}
-.wrow{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;align-items:center;padding:6px 0;border:0;border-top:1px solid rgba(217,45,32,.16);background:none;text-align:left;font-size:15px}
-.wrow span{overflow-wrap:anywhere}
-.wrow em{font-style:normal;color:var(--bad);font-weight:700;white-space:nowrap}
 .warn p{margin:4px 0 0;font-size:13px;color:var(--mut)}
 
 .sec{margin:26px 0 2px;font-size:15px;font-weight:700;color:var(--mut)}
@@ -93,13 +78,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:2px}
 
 .day{margin-top:24px}
-.dayh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.dayh h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.01em}
-.dayh h2 small{font-size:14px;color:var(--mut);font-weight:500;margin-left:8px}
-.dayh span{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
-.mini{height:4px;border-radius:9px;background:var(--line);margin:8px 0 0;overflow:hidden}
-.mini i{display:block;height:100%;background:var(--barfg)}
-.more{margin:24px 0;color:var(--mut);font-size:14px}
 
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:3px;border-radius:12px;background:var(--card);margin:14px 0 4px}
 .seg button{min-height:40px;border:0;border-radius:9px;background:none;font-size:15px;font-weight:700;color:var(--mut)}
@@ -116,10 +94,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .item em.bad{color:var(--bad);font-weight:700}
 .item.past{opacity:.5}
 .strike{text-decoration:line-through;color:var(--mut)}
-.donebtns{display:flex;gap:6px}
 .sbtn{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:none;font-size:14px;font-weight:600;white-space:nowrap}
 .del{color:var(--bad)}
-.wide{display:block;width:100%;margin-top:18px}
 
 .grp{margin-top:18px;padding:16px;border-radius:18px;background:var(--card)}
 .grp h3{margin:0 0 6px;font-size:16px}
@@ -149,7 +125,6 @@ input[type=date].in,input[type=time].in{line-height:46px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:none;font-size:15px;white-space:nowrap}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.minus{margin-top:10px}
 .hm{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:var(--mut)}
 .hm .in{width:84px;text-align:center}
 .swr{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;font-size:16px;font-weight:700}
@@ -173,9 +148,6 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 @keyframes up{from{transform:translateY(100%)}}
 @keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-/* ---- v2: 日历、项目、每日计划 ---- */
-.chk.pj{--c:var(--c)}
 .chk.hb{--c:var(--ok)}
 .chip.hb{background:var(--ok)}
 .dot.hb{background:var(--ok)}
@@ -206,39 +178,10 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .dsel h3{margin:0;font-size:21px;font-weight:800}
 .dsel span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .dues{margin:4px 0 0;font-size:14px;color:var(--bad);font-weight:600}
-.pcard{margin-top:14px;padding:16px 16px 6px;border-radius:18px;background:var(--card)}
-.phd{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:36px;border:0;background:none;padding:0;text-align:left}
-.phd b{font-size:19px;font-weight:800;overflow-wrap:anywhere}
-.phd span{font-size:14px;color:var(--acc);font-weight:700;white-space:nowrap}
-.pbar{height:8px;border-radius:9px;background:var(--line2);overflow:hidden;margin:8px 0 10px}
-.pbar i{display:block;height:100%;border-radius:9px}
-.psum{margin:0 0 8px;font-size:14px;color:var(--mut)}
-.stg{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:44px;padding:6px 0;border:0;border-top:1px solid var(--line2);background:none;text-align:left;font-size:15px}
-.stg .sd{width:12px;height:12px;border-radius:50%;border:2px solid var(--c)}
-.stg .sd.on{background:var(--c)}
-.stg .sd.ms{border-radius:2px;transform:rotate(45deg)}
-.stg>span:nth-child(2){overflow-wrap:anywhere}
-.stg em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
-.stg em.bad{color:var(--bad);font-weight:700}
-.stg.cur>span:nth-child(2){font-weight:800}
-.stg.cur em{color:var(--ink)}
-.stg.done>span:nth-child(2){color:var(--mut);text-decoration:line-through}
-.sth{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.sth .f{margin-bottom:6px}
-.srow{padding:10px 0;border-bottom:1px solid var(--line)}
-.srh{display:grid;grid-template-columns:22px minmax(0,1fr) 40px;gap:8px;align-items:center}
-.sn{font-size:14px;font-weight:800;color:var(--mut);text-align:center}
-.srb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin:8px 48px 0 30px}
-.hrsin{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
-.hrsin .in{width:76px;flex:none;text-align:center;padding:0 6px}
-.hrsin span{white-space:nowrap}
-.srow .hint{margin-left:30px}
 .pinrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .pinrow .sec2{padding:0 20px}
-.big2{margin-top:14px;font-size:15px;color:var(--mut)}
-.big2 b{font-size:28px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
 .seg button{padding:0 2px}
-@media(max-width:360px){.srb{margin-right:0;margin-left:0}.seg button{font-size:14px}}
+@media(max-width:360px){.seg button{font-size:14px}}
 
 /* ---- 设置页：次要的卡片更紧凑 ---- */
 .grp .seg{background:var(--line);margin:0}
@@ -271,7 +214,6 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .plane svg text{font-size:13px;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px;font-variant-numeric:tabular-nums}
 .mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s;touch-action:none}
 .mdot::before{content:"";position:absolute;inset:calc(min(0px,(var(--s) - 40px)/2))}
-.mdot.hol{background:var(--card);border-color:var(--mut)}
 .plane.live .mdot,.mdot.drag{transition:background-color .5s,opacity .3s}
 .mdot.nx{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--acc)}
 .mdot.gone{opacity:0;pointer-events:none}
@@ -279,7 +221,6 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .mdl{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 6px var(--card);pointer-events:none}
 .mdot.l .mdl{left:auto;right:calc(100% + 6px)}
 .mdot.u .mdl{left:0;top:auto;bottom:calc(100% + 1px);transform:none}
-.mdot.hol .mdl{font-weight:600;color:var(--mut)}
 .park{position:absolute;right:12px;bottom:40px;display:flex;flex-direction:row-reverse;align-items:center;gap:6px;padding:0;border:0;background:none;font-size:13px;font-weight:700;color:var(--mut)}
 .park i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px dashed var(--mut);background:var(--card);color:var(--ink);font-style:normal;font-size:14px;font-variant-numeric:tabular-nums}
 .park span{text-shadow:0 0 3px var(--card),0 0 3px var(--card)}
@@ -291,14 +232,10 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .mreset{position:absolute;right:10px;top:5px;min-height:26px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
 .ghost{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.5px solid var(--acc);background:rgba(var(--acc-rgb),.2);pointer-events:none;animation:gh 1.2s ease-in-out infinite}
 @keyframes gh{50%{box-shadow:0 0 0 8px rgba(var(--acc-rgb),.14)}}
-.mleg{display:flex;flex-wrap:wrap;gap:2px 12px;margin:8px 2px 0;font-size:13px;color:var(--mut)}
-.mleg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
-.mleg .tip{color:var(--acc);font-weight:700}
 .sech{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 10px;margin:24px 0 0}
 .sech h3{margin:0;font-size:18px;font-weight:800}
 .sech span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .sech .link{min-height:36px;font-size:14px}
-.dot.od{background:transparent;border:2px dashed var(--mut)}
 .plane>svg{transition:opacity .3s}
 .plane.oddon>svg{opacity:.3}
 .plane.oddon .mdot:not(.gone){opacity:.15;pointer-events:none}
@@ -306,26 +243,9 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 
 /* ---- v12: 横轴是紧急程度，下面一条能左右滑的日期尺 ---- */
 .plane svg text.q{font-size:13px;font-weight:700}
-.plane.scrub .mdot{transition:transform .2s ease-out,background-color .2s,opacity .2s}
-.rwrap{position:relative;margin-top:8px}
-.ruler{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:14px;background:var(--card)}
-.ruler::-webkit-scrollbar{display:none}
-.ruler:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.rpad{flex:none}
-.rd{flex:none;width:46px;height:56px;display:grid;justify-items:center;align-content:center;padding:0;border:0;background:none;scroll-snap-align:center;color:var(--ink)}
-.rd small{font-size:13px;line-height:1.2;color:var(--mut)}
-.rd b{font-size:17px;line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums}
-.rd i{width:5px;height:5px;margin-top:1px;border-radius:50%;background:var(--mut)}
-.rd i.no{visibility:hidden}
-.rd.past b{color:var(--mut);font-weight:600}
-.rd.now small,.rd.now b{color:var(--acc)}
-.rmark{position:absolute;top:3px;bottom:3px;left:50%;width:44px;margin-left:-22px;border-radius:11px;box-shadow:inset 0 0 0 2px var(--acc);pointer-events:none}
 .rinfo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 10px;min-height:40px;margin:2px 2px 0;font-size:13px;color:var(--mut)}
 .rinfo b{color:var(--ink)}
 .rinfo em{font-style:normal;color:var(--hi);font-weight:700}
-.rinfo .tip{color:var(--acc);font-weight:700}
-.rinfo .lg{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 6px;vertical-align:1px}
-.rinfo .lg:first-child{margin-left:0}
 .rnow{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;white-space:nowrap}
 
 /* ---- 3.1: 横轴是日历，点在「现在」这条线上跑；缩放像看照片 ---- */
@@ -411,8 +331,6 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .two.one{grid-template-columns:minmax(0,1fr)}
 button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left}
 .orow.stray{grid-template-columns:28px minmax(0,1fr);min-height:56px}
-.sheet .pcard,.panel .pcard{margin-top:0}
-.panel .pcard .psum{display:none}
 /* 3.6：按小时看 */
 .plane svg text.bl{font-size:11px;font-weight:700;fill:var(--ink);fill-opacity:.75;stroke-width:3px}
 .plane svg text.evl{font-size:11px;font-weight:600}
@@ -434,13 +352,11 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 :root[data-mode=dark]{color-scheme:dark;--bg:#131110;--ink:#f3eee8;--mut:#a39b92;--line:#2a2623;--line2:#3b3632;--card:#1e1b18;--field:#2a2622;--inbg:#2a2622;--sheet:#1e1b18;--tabbg:rgba(26,23,20,.94);--segon:#403a35;--barbg:#3a3430;--barfg:#ff6a2b;--acc:#ff6a2b;--acc-rgb:255,106,43;--hi:#ff5f52;--mid:#ffbf3c;--lo:#8d93a1;--ok:#3fcf78;--bad:#ff7468;--warnbg:#2f1a15;--capbg:linear-gradient(155deg,#2e2019 0%,#1e1b18 62%);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--acc);--prifg:#fff;--fabfg:#fff;--toastacc:#d9480f}
 :root[data-mode=dark][data-pal=blue]{--bg:#0b1424;--ink:#e6eefb;--mut:#8fa1bd;--line:#1b2940;--line2:#283a57;--card:#111e33;--field:#172742;--inbg:#172742;--sheet:#111e33;--tabbg:rgba(13,22,38,.94);--segon:#26395a;--barbg:#22344f;--barfg:#5b9dff;--acc:#5b9dff;--acc-rgb:91,157,255;--capbg:linear-gradient(155deg,#132f5c 0%,#111e33 62%);--prifg:#04122a;--fabfg:#04122a;--toastacc:#1d5fd1;--warnbg:#2a1a1f}
 :root[data-mode=dark] body{background:radial-gradient(150% 440px at 50% -80px,rgba(var(--acc-rgb),.22),rgba(var(--acc-rgb),0) 72%) no-repeat,var(--bg)}
-:root[data-mode=dark] .cap{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.16)}
 :root[data-mode=dark] .row,:root[data-mode=dark] .item{background:var(--card);border-bottom:0;border-radius:16px;margin-top:8px}
 :root[data-mode=dark] .row{padding:12px}
 :root[data-mode=dark] .item{padding:12px 14px}
 :root[data-mode=dark] .row.ev{background:transparent;border:1px dashed var(--line2);padding:11px}
 :root[data-mode=dark] .row.isdone{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
-:root[data-mode=dark] .pcard{box-shadow:inset 0 0 0 1px var(--line)}
 :root[data-mode=dark] .grp{box-shadow:inset 0 0 0 1px var(--line)}
 :root[data-mode=dark] .cc{background:var(--card)}
 :root[data-mode=dark] .cc.past{opacity:.3}
@@ -462,13 +378,11 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 :root:not([data-mode])[data-theme=dark]{color-scheme:dark;--bg:#131110;--ink:#f3eee8;--mut:#a39b92;--line:#2a2623;--line2:#3b3632;--card:#1e1b18;--field:#2a2622;--inbg:#2a2622;--sheet:#1e1b18;--tabbg:rgba(26,23,20,.94);--segon:#403a35;--barbg:#3a3430;--barfg:#ff6a2b;--acc:#ff6a2b;--acc-rgb:255,106,43;--hi:#ff5f52;--mid:#ffbf3c;--lo:#8d93a1;--ok:#3fcf78;--bad:#ff7468;--warnbg:#2f1a15;--capbg:linear-gradient(155deg,#2e2019 0%,#1e1b18 62%);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--acc);--prifg:#fff;--fabfg:#fff;--toastacc:#d9480f}
 :root:not([data-mode])[data-theme=dark][data-pal=blue]{--bg:#0b1424;--ink:#e6eefb;--mut:#8fa1bd;--line:#1b2940;--line2:#283a57;--card:#111e33;--field:#172742;--inbg:#172742;--sheet:#111e33;--tabbg:rgba(13,22,38,.94);--segon:#26395a;--barbg:#22344f;--barfg:#5b9dff;--acc:#5b9dff;--acc-rgb:91,157,255;--capbg:linear-gradient(155deg,#132f5c 0%,#111e33 62%);--prifg:#04122a;--fabfg:#04122a;--toastacc:#1d5fd1;--warnbg:#2a1a1f}
 :root:not([data-mode])[data-theme=dark] body{background:radial-gradient(150% 440px at 50% -80px,rgba(var(--acc-rgb),.22),rgba(var(--acc-rgb),0) 72%) no-repeat,var(--bg)}
-:root:not([data-mode])[data-theme=dark] .cap{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.16)}
 :root:not([data-mode])[data-theme=dark] .row,:root:not([data-mode])[data-theme=dark] .item{background:var(--card);border-bottom:0;border-radius:16px;margin-top:8px}
 :root:not([data-mode])[data-theme=dark] .row{padding:12px}
 :root:not([data-mode])[data-theme=dark] .item{padding:12px 14px}
 :root:not([data-mode])[data-theme=dark] .row.ev{background:transparent;border:1px dashed var(--line2);padding:11px}
 :root:not([data-mode])[data-theme=dark] .row.isdone{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
-:root:not([data-mode])[data-theme=dark] .pcard{box-shadow:inset 0 0 0 1px var(--line)}
 :root:not([data-mode])[data-theme=dark] .grp{box-shadow:inset 0 0 0 1px var(--line)}
 :root:not([data-mode])[data-theme=dark] .cc{background:var(--card)}
 :root:not([data-mode])[data-theme=dark] .cc.past{opacity:.3}
@@ -491,13 +405,11 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 :root:not([data-mode]):not([data-theme=light]){color-scheme:dark;--bg:#131110;--ink:#f3eee8;--mut:#a39b92;--line:#2a2623;--line2:#3b3632;--card:#1e1b18;--field:#2a2622;--inbg:#2a2622;--sheet:#1e1b18;--tabbg:rgba(26,23,20,.94);--segon:#403a35;--barbg:#3a3430;--barfg:#ff6a2b;--acc:#ff6a2b;--acc-rgb:255,106,43;--hi:#ff5f52;--mid:#ffbf3c;--lo:#8d93a1;--ok:#3fcf78;--bad:#ff7468;--warnbg:#2f1a15;--capbg:linear-gradient(155deg,#2e2019 0%,#1e1b18 62%);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--acc);--prifg:#fff;--fabfg:#fff;--toastacc:#d9480f}
 :root:not([data-mode]):not([data-theme=light])[data-pal=blue]{--bg:#0b1424;--ink:#e6eefb;--mut:#8fa1bd;--line:#1b2940;--line2:#283a57;--card:#111e33;--field:#172742;--inbg:#172742;--sheet:#111e33;--tabbg:rgba(13,22,38,.94);--segon:#26395a;--barbg:#22344f;--barfg:#5b9dff;--acc:#5b9dff;--acc-rgb:91,157,255;--capbg:linear-gradient(155deg,#132f5c 0%,#111e33 62%);--prifg:#04122a;--fabfg:#04122a;--toastacc:#1d5fd1;--warnbg:#2a1a1f}
 :root:not([data-mode]):not([data-theme=light]) body{background:radial-gradient(150% 440px at 50% -80px,rgba(var(--acc-rgb),.22),rgba(var(--acc-rgb),0) 72%) no-repeat,var(--bg)}
-:root:not([data-mode]):not([data-theme=light]) .cap{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.16)}
 :root:not([data-mode]):not([data-theme=light]) .row,:root:not([data-mode]):not([data-theme=light]) .item{background:var(--card);border-bottom:0;border-radius:16px;margin-top:8px}
 :root:not([data-mode]):not([data-theme=light]) .row{padding:12px}
 :root:not([data-mode]):not([data-theme=light]) .item{padding:12px 14px}
 :root:not([data-mode]):not([data-theme=light]) .row.ev{background:transparent;border:1px dashed var(--line2);padding:11px}
 :root:not([data-mode]):not([data-theme=light]) .row.isdone{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
-:root:not([data-mode]):not([data-theme=light]) .pcard{box-shadow:inset 0 0 0 1px var(--line)}
 :root:not([data-mode]):not([data-theme=light]) .grp{box-shadow:inset 0 0 0 1px var(--line)}
 :root:not([data-mode]):not([data-theme=light]) .cc{background:var(--card)}
 :root:not([data-mode]):not([data-theme=light]) .cc.past{opacity:.3}
@@ -655,14 +567,11 @@ const Sched = (() => {
 
   /* 完整排程
      每天先放：固定安排、固定时间的每日计划、手动定了时间的事
-     再放「只能在这一天做」的：灵活的每日计划、手动挪到这天的任务、项目阶段当天的份额
-     最后把普通任务按上面的规则排进剩下的空闲
-
-     项目阶段的份额：每天做多少 = 剩余工时 ÷ 到截止还剩几个可用天（取整到 15 分钟）。
-     每次打开都重算，所以没做完的会自动摊到后面；今天已经做的部分单独记账，做完今天的份额不会再多排 */
+     再放「只能在这一天做」的：灵活的每日计划、手动挪到这天的任务
+     最后把普通任务按上面的规则排进剩下的空闲（开始日期在以后的，那天之前不排） */
   function plan(inp) {
     const st = inp.settings, now = inp.now;
-    const tasks = inp.tasks || [], events = inp.events || [], projects = inp.projects || [], habits = inp.habits || [], dayPins = inp.dayPins || {};
+    const tasks = inp.tasks || [], events = inp.events || [], habits = inp.habits || [], dayPins = inp.dayPins || {};
     const minBlock = (st.minBlock || 15) * MIN;
     const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
     const todayKey = ymd(d0);
@@ -672,9 +581,7 @@ const Sched = (() => {
     })); // rel：最早能开始的时刻（开始日期在以后的任务，那天之前不排）
     const maxDue = T.reduce((m, t) => Math.max(m, t.due), now);
     const taskEnd = Math.min(Math.max(maxDue, now + 7 * DAY) + 45 * DAY, now + 240 * DAY);
-    let lastStage = now;
-    projects.forEach(p => (p.stages || []).forEach(s => { if (s.dueDate && !s.doneAt) lastStage = Math.max(lastStage, dueMs(s.dueDate)); }));
-    const end = Math.min(Math.max(now + 92 * DAY, lastStage, taskEnd), now + 400 * DAY);
+    const end = Math.min(Math.max(now + 92 * DAY, taskEnd), now + 400 * DAY);
 
     // 1. 每天的可用时间，扣掉固定的事
     const days = [], dmap = {};
@@ -709,44 +616,7 @@ const Sched = (() => {
       }
     }
 
-    // 3. 项目阶段：按天平均分配
-    const stageInfo = {};
-    projects.forEach((p, pi) => {
-      const stages = (p.stages || []).filter(s => s.dueDate).slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-      let prevOpen = null;
-      for (const s of stages) {
-        const total = Math.round((+s.hours || 0) * 60), doneM = Math.round(s.doneMins || 0), remM = Math.max(0, total - doneM);
-        const info = stageInfo[s.id] = { pid: p.id, total, doneM: Math.min(doneM, total), remM, quotaToday: 0, doneToday: (s.log && s.log[todayKey]) || 0, perDay: 0, N: 0, startKey: '', late: false, leftM: 0 };
-        if (s.doneAt || total === 0 || remM === 0) { info.done = !!s.doneAt || total > 0; continue; } // 时间节点（0 小时）不挡后面的阶段
-        let startKey = todayKey;
-        if (prevOpen && prevOpen.dueDate >= todayKey) startKey = addDay(prevOpen.dueDate, 1);
-        if (startKey > s.dueDate) startKey = s.dueDate < todayKey ? todayKey : s.dueDate;
-        info.startKey = startKey;
-        prevOpen = s;
-        let wd;
-        if (s.dueDate < todayKey) { wd = dmap[todayKey] ? [dmap[todayKey]] : []; info.late = info.overdue = true; }
-        else wd = days.filter(D => D.key >= startKey && D.key <= s.dueDate && D.wins.length);
-        if (!wd.length) { info.late = info.noDays = true; continue; }
-        const N = wd.length, alloc = [];
-        if (wd[0].key === todayKey) {
-          const remSod = remM + info.doneToday;
-          const qT = N === 1 ? remSod : Math.min(remSod, ceilQ(remSod / N));
-          alloc.push(Math.max(0, qT - info.doneToday));
-          let rest = remM - alloc[0];
-          if (N > 1) { const q = ceilQ(rest / (N - 1)); for (let i = 1; i < N; i++) { const a = Math.min(q, rest); alloc.push(a); rest -= a; } }
-          info.quotaToday = qT;
-          info.perDay = N > 1 ? alloc[1] : 0;
-        } else {
-          let rest = remM; const q = ceilQ(rest / N);
-          for (let i = 0; i < N; i++) { const a = Math.min(q, rest); alloc.push(a); rest -= a; }
-          info.perDay = alloc[0];
-        }
-        info.N = N;
-        wd.forEach((D, i) => D.jobs.push({ kind: 'stage', id: s.id, pid: p.id, need: alloc[i] * MIN, split: true, order: 3 + pi / 100, last: i === N - 1 }));
-      }
-    });
-
-    // 4. 灵活的每日计划
+    // 3. 灵活的每日计划
     for (const D of days) {
       const day = new Date(D.d0);
       for (const h of habits) {
@@ -756,14 +626,12 @@ const Sched = (() => {
       }
     }
 
-    // 5. 逐天放「只能在这天做」的事；阶段份额放不下就顺延到它的下一个工作日
-    const carry = {}, stageLeft = {};
+    // 4. 逐天放「只能在这天做」的事
     for (const D of days) {
       const day = new Date(D.d0), pins = dayPins[D.key] || {};
       D.jobs.sort((x, y) => x.order - y.order || (y.imp || 0) - (x.imp || 0));
       const rest = [];
       for (const j of D.jobs) {
-        if (j.kind === 'stage') { j.need += carry[j.id] || 0; carry[j.id] = 0; }
         if (j.need <= 0) continue;
         const pt = j.kind !== 'task' && pins[j.kind + ':' + j.id];
         if (pt) {
@@ -778,13 +646,11 @@ const Sched = (() => {
         r.pieces.sort((a, b) => a[0] - b[0]);
         r.pieces.forEach(([s, e], k) => D.blocks.push({ kind: j.kind, id: j.id, s, e, pinned: j.kind === 'task' ? 'day' : '', part: k + 1, parts: r.pieces.length }));
         if (j.kind === 'task') { j.t.pieces = r.pieces; j.t.left = r.left; }
-        if (j.kind === 'stage' && r.left > 0) { if (j.last) stageLeft[j.id] = (stageLeft[j.id] || 0) + r.left; else carry[j.id] = (carry[j.id] || 0) + r.left; }
         if (j.kind === 'habit' && r.left > 0) (D.missed = D.missed || []).push(j.id);
       }
     }
-    for (const id in stageLeft) { stageInfo[id].late = true; stageInfo[id].leftM = Math.round(stageLeft[id] / MIN); }
 
-    // 6. 普通任务
+    // 5. 普通任务
     const auto = T.filter(t => !t.pinned);
     const slots = [];
     for (const D of days) { if (D.d0 > taskEnd) break; for (const iv of D.free) if (iv[1] - iv[0] >= MIN) slots.push(iv.slice()); }
@@ -800,12 +666,12 @@ const Sched = (() => {
     const blocks = [];
     for (const D of days) {
       D.blocks.sort((a, b) => a.s - b.s);
-      D.used = D.blocks.reduce((a, b) => a + (b.kind === 'task' || b.kind === 'stage' || b.kind === 'habit' ? b.e - b.s : 0), 0);
+      D.used = D.blocks.reduce((a, b) => a + (b.kind === 'task' || b.kind === 'habit' ? b.e - b.s : 0), 0);
       D.blocks.forEach(b => { if (b.kind !== 'event' && b.kind !== 'fhabit') blocks.push(b); });
       delete D.jobs;
     }
     blocks.sort((a, b) => a.s - b.s);
-    return { days, dmap, info, stageInfo, blocks, end, todayKey, now, slots };
+    return { days, dmap, info, blocks, end, todayKey, now, slots };
   }
 
   return { plan, eventsOn, windowsFor, habitActive, simulate, merge, subtract, take, dueMs, ymd, parseYmd, hm, at, addDay, ceilQ, PARTS, MIN, DAY };
@@ -828,7 +694,6 @@ const impTxt = v => v >= .7 ? '高' : v >= .4 ? '中' : '低';
 const impC = v => v >= .7 ? 'i3' : v >= .4 ? 'i2' : 'i1';
 const REP = { none: '', daily: '每天', weekdays: '工作日', weekly: '每周' };
 const PART = { any: '不限时段', am: '早上', pm: '下午', eve: '晚上' };
-const PCOL = ['#3b6cff', '#0f9d8a', '#8b5cf6', '#d6409f', '#0891b2'];
 const ALLD = [1, 1, 1, 1, 1, 1, 1];
 const pad = n => String(n).padStart(2, '0');
 const hhmm = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
@@ -848,8 +713,6 @@ const offYmd = n => S.ymd(new Date(addDays(Date.now(), n)));
 const nextMonYmd = () => { const now = Date.now(), k = (8 - new Date(now).getDay()) % 7 || 7; return S.ymd(new Date(addDays(now, k))); };
 const dueText = (t, now) => relDay(S.dueMs(t.dueDate, t.dueTime), now) + (t.dueTime ? ' ' + t.dueTime : '');
 const lateLen = ms => ms >= 864e5 ? `${Math.max(1, Math.round(ms / 864e5))} 天` : dur(ms);
-const daysTxt = d => { const a = (d || ALLD).map(x => x ? 1 : 0), s = a.join(''); if (s === '1111111') return '每天'; if (s === '0111110') return '工作日'; if (s === '1000001') return '周末'; return '每周' + [1, 2, 3, 4, 5, 6, 0].filter(i => a[i]).map(i => WDS[i]).join(''); };
-const short = s => s.length > 4 ? s.slice(0, 4) : s;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- 数据 ---------- */
@@ -958,22 +821,20 @@ function act(msg, fn, undoable = true) {
 }
 
 /* ---------- 排程 ---------- */
-let P, byId = {}, hById = {}, sById = {}, pById = {}, pcol = {}, dueOn = {};
+let P, byId = {}, hById = {}, dueOn = {};
 function compute() {
   const now = Math.ceil(Date.now() / 6e4) * 6e4;
-  P = S.plan({ tasks: state.tasks, events: state.events, projects: state.projects, habits: state.habits, dayPins: state.dayPins, settings: state.settings, now });
+  P = S.plan({ tasks: state.tasks, events: state.events, habits: state.habits, dayPins: state.dayPins, settings: state.settings, now });
   P.now = now; P.today = P.todayKey;
-  byId = {}; hById = {}; sById = {}; pById = {}; pcol = {}; dueOn = {};
+  byId = {}; hById = {}; dueOn = {};
   state.tasks.forEach(t => { byId[t.id] = t; });
   state.habits.forEach(h => { hById[h.id] = h; });
-  state.projects.forEach((p, i) => { pById[p.id] = p; pcol[p.id] = PCOL[i % PCOL.length]; p.stages.forEach(s => { sById[s.id] = { s, p }; }); });
   const add = (k, m) => { (dueOn[k] = dueOn[k] || []).push(m); };
   state.tasks.forEach(t => { if (!t.doneAt) add(t.dueDate, { c: `var(--${{ i3: 'hi', i2: 'mid', i1: 'lo' }[impC(t.imp)]})`, label: t.title, sq: false }); });
-  state.projects.forEach(p => p.stages.forEach(s => { if (s.dueDate && !s.doneAt) add(s.dueDate, { c: pcol[p.id], label: `${p.title} · ${s.title}`, sq: true }); }));
   P.next = findNext();
   prepMap();
 }
-/* 下一件：从现在起第一段要做的事（任务、项目份额、每日计划），一周内找不到就算没有 */
+/* 下一件：从现在起第一段要做的事（任务、每日计划），一周内找不到就算没有 */
 function findNext() {
   for (const D of P.days) {
     if (D.d0 > P.now + 7 * 864e5) break;
@@ -993,15 +854,6 @@ function streak(h) {
   }
   return n;
 }
-const stageRemain = s => Math.max(0, Math.round((+s.hours || 0) * 60) - Math.round(s.doneMins || 0));
-function lateText(t) {
-  const inf = P.info[t.id];
-  if (inf.finish === Infinity) return '排不下';
-  if (inf.due < P.now) return '已过截止';
-  return '晚 ' + lateLen(inf.lateBy);
-}
-function stageLateText(i) { return i.overdue ? '已过截止' : i.noDays ? '截止前没有可用时间' : '差 ' + durM(i.leftM); }
-
 /* ---------- 行 ---------- */
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const CAL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
@@ -1014,18 +866,13 @@ function row(b, D, live) {
   if (b.kind === 'event') return evRow(b);
   const len = b.e - b.s;
   const start = live && b.s <= P.now + 6e4 && b.e > P.now ? '现在' : hhmm(b.s);
-  let title, meta, cls, style = '';
+  let title, meta, cls;
   if (b.kind === 'task') {
     const t = byId[b.id]; if (!t) return '';
     const inf = P.info[b.id];
     title = t.title; cls = impC(t.imp);
     meta = [`<span class="chip ${cls}">${impTxt(t.imp)}</span>`, `截止 ${esc(dueText(t, P.now))}`, dur(len) + (b.parts > 1 ? ` · 第${b.part}/${b.parts}段` : '')];
     if (inf && inf.late) meta.push('<b class="late-t">会超期</b>');
-  } else if (b.kind === 'stage') {
-    const x = sById[b.id]; if (!x) return '';
-    title = x.s.title; cls = 'pj'; style = ` style="--c:${pcol[x.p.id]}"`;
-    meta = [`<span class="chip" style="background:${pcol[x.p.id]}">${esc(short(x.p.title))}</span>`, `阶段截止 ${relDay(keyMs(x.s.dueDate), P.now)}`, dur(len)];
-    if (P.stageInfo[b.id] && P.stageInfo[b.id].late) meta.push('<b class="late-t">进度紧</b>');
   } else {
     const h = hById[b.id]; if (!h) return '';
     const n = streak(h);
@@ -1038,7 +885,7 @@ function row(b, D, live) {
   const canTick = !isHabit || D.key <= P.today;
   const done = b.kind === 'fhabit' && b.done;
   const tick = `${D.key}|${b.kind}|${b.id}|${len}|${done ? 1 : 0}`;
-  return `<div class="row${done ? ' isdone' : ''}" data-blk="${D.key}|${b.kind}|${b.id}|${b.s}|${b.e}"><div class="tm"><b>${start}</b><span>${hhmm(b.e)}</span></div><div><div class="ttl">${esc(title)}</div><div class="meta">${meta.map(m => `<span>${m}</span>`).join('')}</div></div>${canTick ? `<button type="button" class="chk ${cls}"${style} data-tick="${tick}" aria-label="${done ? '撤回' : '完成'}「${esc(title)}」">${CHECK}</button>` : '<span></span>'}</div>`;
+  return `<div class="row${done ? ' isdone' : ''}" data-blk="${D.key}|${b.kind}|${b.id}|${b.s}|${b.e}"><div class="tm"><b>${start}</b><span>${hhmm(b.e)}</span></div><div><div class="ttl">${esc(title)}</div><div class="meta">${meta.map(m => `<span>${m}</span>`).join('')}</div></div>${canTick ? `<button type="button" class="chk ${cls}" data-tick="${tick}" aria-label="${done ? '撤回' : '完成'}「${esc(title)}」">${CHECK}</button>` : '<span></span>'}</div>`;
 }
 function rowsFor(D, live) {
   if (!D) return '';
@@ -1055,53 +902,37 @@ const sampleNote = () => hasSample() ? '<div class="note"><span>现在显示的�
 let orderAll = false;
 function whyOf(D, b) {
   const now = P.now, len = b.e - b.s;
-  let why = '', btn = '';
-  if (b.kind === 'task') {
-    const t = byId[b.id], inf = P.info[b.id] || {}, due = S.dueMs(t.dueDate, t.dueTime);
-    const top = state.tasks.filter(x => !x.doneAt && !(x.start > now)).sort((x, y) => y.imp - x.imp)[0];
-    if (due < now) why = `已经超期 ${lateLen(now - due)}，先把它做掉。`;
-    else if (inf.late) why = `按现在的时间排不下，会晚 ${lateLen(inf.lateBy)}。先做它，再看要不要延后截止。`;
-    else if (b.pinned) why = '这是你自己定的时间。';
-    else if (top && top.id === t.id) why = '它是现在最重要的事，先做它也不会让别的事赶不上截止。';
-    else if (top && due < S.dueMs(top.dueDate, top.dueTime)) why = `它${relDay(due, now)}截止，得先做掉；更重要的「${esc(top.title)}」晚一点做也来得及。`;
-    else why = '按这个顺序做，所有事都赶得上截止。';
-    btn = t.mins - Math.round(len / 6e4) <= 0 ? '做完了' : '做完这一段';
-  } else {
-    const i = P.stageInfo[b.id] || {};
-    why = i.quotaToday ? `长期项目按天平均分：今天要做 ${durM(i.quotaToday)}${i.doneToday ? `，已经做了 ${durM(i.doneToday)}` : ''}。` : '长期项目按天平均分到的份额。';
-    if (i.late) why += '按现在的进度会赶不上，能多做就多做一点。';
-    btn = '做完这一段';
-  }
+  let why = '';
+  const t = byId[b.id], inf = P.info[b.id] || {}, due = S.dueMs(t.dueDate, t.dueTime);
+  const top = state.tasks.filter(x => !x.doneAt && !(x.start > now)).sort((x, y) => y.imp - x.imp)[0];
+  if (due < now) why = `已经超期 ${lateLen(now - due)}，先把它做掉。`;
+  else if (inf.late) why = `按现在的时间排不下，会晚 ${lateLen(inf.lateBy)}。先做它，再看要不要延后截止。`;
+  else if (b.pinned) why = '这是你自己定的时间。';
+  else if (top && top.id === t.id) why = '它是现在最重要的事，先做它也不会让别的事赶不上截止。';
+  else if (top && due < S.dueMs(top.dueDate, top.dueTime)) why = `它${relDay(due, now)}截止，得先做掉；更重要的「${esc(top.title)}」晚一点做也来得及。`;
+  else why = '按这个顺序做，所有事都赶得上截止。';
+  const btn = t.mins - Math.round(len / 6e4) <= 0 ? '做完了' : '做完这一段';
   const ev = D.blocks.find(x => x.kind === 'event' && x.s >= Math.max(now, b.s) && x.s < b.e + 18e5);
   const evT = ev && (state.events.find(e => e.id === ev.id) || {}).title;
   return { why, btn, ev: evT ? `<p class="nxw">${hhmm(ev.s)} 有「${esc(evT)}」，到点停下。</p>` : '' };
 }
-/* 一件事只占一个序号：拆成几段做的任务排在第一段的位置，标「分几段」；项目每天的份额各算一件。
-   两周以后只列任务（项目每天一份，列出来太长，进度点图上项目的圆点看） */
+/* 一件事只占一个序号：拆成几段做的任务排在第一段的位置，标「分几段」 */
 function orderItems() {
-  const out = [], seen = {}, far = P.now + 14 * 864e5;
+  const out = [], seen = {};
   for (const D of P.days) {
     for (const b of D.blocks) {
-      if ((b.kind !== 'task' && b.kind !== 'stage') || b.e <= P.now || (b.kind === 'stage' && D.d0 > far)) continue;
-      const k = b.kind === 'task' ? 'task' + b.id : 'stage' + b.id + D.key;
-      if (seen[k]) { seen[k].n++; continue; }
-      out.push(seen[k] = { D, b, n: 1 });
+      if (b.kind !== 'task' || b.e <= P.now) continue;
+      if (seen[b.id]) { seen[b.id].n++; continue; }
+      out.push(seen[b.id] = { D, b, n: 1 });
     }
   }
   return out;
 }
 function orderRow({ D, b, n }, i) {
   const len = b.e - b.s, now = P.now, cur = b.s <= now + 6e4;
-  let title, meta, u;
-  if (b.kind === 'task') {
-    const t = byId[b.id]; if (!t) return '';
-    title = t.title; u = uNow('task', b.id);
-    meta = `截止 ${esc(dueText(t, now))} · ${n > 1 ? `还要 ${durM(t.mins)}，分 ${n} 段做` : dur(len)}${P.info[b.id] && P.info[b.id].late ? ' · <b class="late-t">会超期</b>' : ''}`;
-  } else {
-    const x = sById[b.id]; if (!x) return '';
-    title = x.s.title; u = uNow('stage', b.id);
-    meta = `${esc(short(x.p.title))} · 阶段截止 ${relDay(keyMs(x.s.dueDate), now)} · ${dur(len)}`;
-  }
+  const t = byId[b.id]; if (!t) return '';
+  const title = t.title, u = uNow(b.id);
+  const meta = `截止 ${esc(dueText(t, now))} · ${n > 1 ? `还要 ${durM(t.mins)}，分 ${n} 段做` : dur(len)}${P.info[b.id] && P.info[b.id].late ? ' · <b class="late-t">会超期</b>' : ''}`;
   const c = ucol(u), tick = `${D.key}|${b.kind}|${b.id}|${len}|0`, blk = `${D.key}|${b.kind}|${b.id}|${b.s}|${b.e}`;
   if (i === 0) {
     const w = whyOf(D, b);
@@ -1123,7 +954,7 @@ function orderList() {
   const items = orderItems(), stray = strayRows();
   const strayH = stray.length ? `<div class="oday">没排进去的</div>${stray.join('')}` : '';
   if (!items.length) {
-    const any = state.tasks.some(t => !t.doneAt) || state.projects.length;
+    const any = state.tasks.some(t => !t.doneAt);
     return `<div class="empty"><b>${any ? '暂时没有要做的事' : '还没有要做的事'}</b>${any ? '排好的都做完了。' : '点右下角的 + 加一件事。'}${state.odds.length ? `有空可以清一清零碎事（${state.odds.length} 件）。` : ''}</div>${strayH}`;
   }
   const tmr = S.addDay(P.today, 1);
@@ -1156,7 +987,6 @@ function viewToday() {
 function doneToday() {
   const d0 = sod(P.now), items = [];
   state.tasks.filter(t => t.doneAt && t.doneAt >= d0).sort((a, b) => b.doneAt - a.doneAt).forEach(t => items.push(`<div class="item"><span class="dot ok"></span><span class="it"><b class="strike">${esc(t.title)}</b><small>${hhmm(t.doneAt)} 完成</small></span><button type="button" class="sbtn" data-restore="${t.id}">恢复</button></div>`));
-  state.projects.forEach(p => p.stages.forEach(s => { const m = s.log && s.log[P.today]; if (m) items.push(`<div class="item"><span class="dot" style="background:${pcol[p.id]}"></span><span class="it"><b>${esc(s.title)}</b><small>${esc(p.title)} · 今天做了 ${durM(m)}</small></span><span></span></div>`); }));
   return items.length ? `<h3 class="sec">今天完成</h3>${items.join('')}` : '';
 }
 
@@ -1270,7 +1100,7 @@ function viewSet() {
     <div class="setrow"><span>配色</span><div class="palrow">${PALS.map(([k, l, , c]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div></div>
   <div class="grp sm"><h3>备份</h3><p>数据只保存在这台设备上。换手机或清理浏览器数据之前，先导出一份。</p><div class="acts"><button type="button" class="sec2" data-export>导出备份</button><button type="button" class="sec2" data-import>导入备份</button></div></div>
   <div class="grp sm"><h3>数据</h3><div class="acts">${hasSample() ? '<button type="button" class="sec2" data-clearsample>清除示例</button>' : ''}<button type="button" class="sec2 del" data-clearall>清空全部</button></div></div>
-  <p class="ver">排好 第 3.8 版</p>`;
+  <p class="ver">排好 第 3.9 版</p>`;
 }
 const VIEWS = { today: viewToday, cal: viewCal, set: viewSet };
 function render() {
@@ -1625,13 +1455,13 @@ function pinMsg(k, id, key, tm) {
   if (!b) return `已定在 ${tm}`;
   const clash = D.blocks.find(x => x !== b && x.s < b.e && x.e > b.s && (x.kind === 'event' || x.kind === 'fhabit' || x.pinned === 'time'));
   if (!clash) return `已定在 ${tm}`;
-  const name = clash.kind === 'event' ? (state.events.find(e => e.id === clash.id) || {}).title : clash.kind === 'task' ? (byId[clash.id] || {}).title : clash.kind === 'stage' ? (sById[clash.id] || { s: {} }).s.title : (hById[clash.id] || {}).title;
+  const name = clash.kind === 'event' ? (state.events.find(e => e.id === clash.id) || {}).title : clash.kind === 'task' ? (byId[clash.id] || {}).title : (hById[clash.id] || {}).title;
   return `已定在 ${tm}，但和「${name || '另一件事'}」时间重叠`;
 }
 function openBlock(D, k, id, s, e) {
-  const isT = k === 'task', isS = k === 'stage', isH = k === 'habit' || k === 'fhabit';
+  const isT = k === 'task', isH = k === 'habit' || k === 'fhabit';
   const b = D.blocks.find(x => x.kind === k && x.id === id && x.s === s) || { kind: k, id, s, e };
-  const name = isT ? (byId[id] || {}).title : isS ? (sById[id] || { s: {} }).s.title : (hById[id] || {}).title;
+  const name = isT ? (byId[id] || {}).title : (hById[id] || {}).title;
   if (!name) return;
   const len = b.e - b.s, futureHabit = isH && D.key > P.today, done = k === 'fhabit' && b.done;
   const pinTxt = b.pinned === 'time' ? ' · 已定时' : b.pinned === 'day' ? ' · 已定在这天' : '';
@@ -1640,7 +1470,7 @@ function openBlock(D, k, id, s, e) {
   ${k !== 'fhabit' ? `<span class="f">定在某个时间${isT ? '' : '（只改这一天）'}</span><div class="pinrow"><input class="in" id="b-time" type="time" value="${hhmm(b.s)}" aria-label="开始时间"><button type="button" class="sec2" id="b-pin">定下</button></div>` : '<p class="hint" style="margin-top:14px">这是固定时间的每日计划，改时间请点「编辑」。</p>'}
   ${isT ? `<span class="f">挪到另一天</span><div class="pinrow"><input class="in" id="b-date" type="date" min="${P.today}" value="${D.key}" aria-label="日期"><button type="button" class="sec2" id="b-move">挪过去</button></div><p class="hint">挪过去之后，会在那天的空闲时间里自动排。</p>` : ''}
   <p class="err" id="b-err"></p>
-  <div class="acts">${b.pinned ? '<button type="button" class="sec2" id="b-unpin">取消固定</button>' : ''}<button type="button" class="sec2" id="b-edit">${isT ? '编辑任务' : isS ? '查看阶段' : '编辑每日计划'}</button></div>`, pn => {
+  <div class="acts">${b.pinned ? '<button type="button" class="sec2" id="b-unpin">取消固定</button>' : ''}<button type="button" class="sec2" id="b-edit">${isT ? '编辑任务' : '编辑每日计划'}</button></div>`, pn => {
     const err = $('#b-err', pn);
     pn.onclick = ev => {
       const btn = ev.target.closest('button'); if (!btn) return;
@@ -1661,7 +1491,7 @@ function openBlock(D, k, id, s, e) {
         return act(() => { const inf = P.info[id]; return `已挪到${dayFull(keyMs(d), P.now)}${inf && inf.late ? '，但会晚于截止' : ''}`; }, () => { const t = state.tasks.find(x => x.id === id); t.pinDate = d; t.pinTime = ''; });
       }
       if (btn.id === 'b-unpin') { closeSheet(); return act('已取消固定，恢复自动安排', () => clearPin(k, id, D.key)); }
-      if (btn.id === 'b-edit') return isT ? openTask(id) : isS ? closeSheet() : openHabit(id);
+      if (btn.id === 'b-edit') return isT ? openTask(id) : openHabit(id);
     };
   });
 }
@@ -1725,13 +1555,6 @@ function tickData(day, kind, id, len, undo) {
       if (x.mins - m <= 0) { x.lastMins = x.mins; x.doneAt = Date.now(); x.mins = 0; x.pinDate = ''; x.pinTime = ''; } else x.mins -= m;
     });
   }
-  if (kind === 'stage') {
-    return act(() => { const y = sById[id]; return !y ? '已记录' : y.s.doneAt ? `「${y.s.title}」这个阶段完成了` : `已记录 ${durM(m)}，这个阶段还剩 ${durM(stageRemain(y.s))}`; }, () => {
-      const y = sById[id].s; y.doneMins = (y.doneMins || 0) + m; y.log = y.log || {};
-      y.log[P.today] = (y.log[P.today] || 0) + m;
-      if (y.doneMins >= Math.round(y.hours * 60)) y.doneAt = Date.now();
-    });
-  }
   if (undo) return act('已撤回打卡', () => { const h = state.habits.find(x => x.id === id); if (h.log) delete h.log[day]; });
   return act(() => `打卡成功，连续 ${streak(hById[id])} 天`, () => { const h = state.habits.find(x => x.id === id); h.log = h.log || {}; h.log[day] = 1; });
 }
@@ -1755,7 +1578,6 @@ function tick(btn) {
    线的粗细按屏幕像素画，不会跟着放大变粗。
    颜色看「还能拖几天」：从截止往前倒着数真正空着的时间，攒够要做的量的那天就是最晚开工日。 */
 const MM = { l: 24, r: 12, t: 34, b: 30 };
-const RC = { ok: 'var(--ok)', warn: 'var(--mid)', bad: 'var(--hi)' };
 const riskOf = (over, sl) => over || sl < 0 ? 'bad' : sl < 1 ? 'warn' : 'ok';
 const BASE = 21, KMIN = .25, KMAX = 84, KY = 4, PAST = 60; // KMAX：一屏最少 6 小时；KY：上下最多放大 4 倍
 let PAL = [[22, 163, 74], [233, 161, 0], [229, 55, 44]];
@@ -1844,15 +1666,6 @@ function frameAt(d) {
     const sl = over ? -9 : slackDays(T, o.due, need);
     out['task' + o.t.id] = { k: 'task', id: o.t.id, title: o.t.title, imp: o.t.imp, rem: o.rem, due: o.due, over, sl, risk: riskOf(over, sl) };
   }
-  for (const p of state.projects) {
-    if ((p.created || 0) > T) continue;
-    const st = p.stages.filter(s => s.dueDate && +s.hours > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-    const remAt = s => { let r = stageRemain(s); if (T < P.now) for (const k in s.log || {}) if (keyMs(k) > T) r += s.log[k]; return Math.min(Math.round(+s.hours * 60), r); };
-    const cur = st.find(s => !(s.doneAt && s.doneAt <= T) && remAt(s) > 0);
-    if (!cur) continue;
-    const due = S.dueMs(cur.dueDate), rem = remAt(cur), over = due < T, sl = over ? -9 : slackDays(T, due, rem * 6e4);
-    out['stage' + cur.id] = { k: 'stage', id: cur.id, pid: p.id, title: `${short(p.title)}·${cur.title}`, imp: p.imp == null ? .8 : p.imp, rem, due, over, sl, risk: riskOf(over, sl) };
-  }
   return fcache[d] = out;
 }
 
@@ -1887,29 +1700,21 @@ function mAnimate(v1, c1) {
 /* 每次重新排程后调用：清掉旧的计算结果，按新的空闲时间重建 */
 function prepMap() {
   fcache = {}; freeCache = {}; slotDay = {}; blk = {};
-  for (const b of P.blocks || []) if (b.kind === 'task' || b.kind === 'stage') (blk[b.kind + b.id] = blk[b.kind + b.id] || []).push([b.s, b.e]); // 排好去做的时段
+  for (const b of P.blocks || []) if (b.kind === 'task') (blk[b.id] = blk[b.id] || []).push([b.s, b.e]); // 排好去做的时段
   for (const [s0, e0] of P.slots || []) for (let s = s0; s < e0;) { const k = dayOf(s), e = Math.min(e0, dStart(k + 1)); (slotDay[k] = slotDay[k] || []).push([s, e]); s = e; }
   readPal();
 }
 /* 现在这一刻某件事有多急（0 绿 … 1 红），首页的顺序列表和图上用同一套算法 */
-function uNow(kind, id) {
-  const fr = frameAt(0), nx = NX();
-  if (kind === 'task') {
-    const t = byId[id]; if (!t) return 0;
-    const s = xOf(tStart(t)), e = xOf(S.dueMs(t.dueDate, t.dueTime)), it = fr['task' + id];
-    return urg(nx, Math.min(s, e), e, it ? it.sl : null, nx > e);
-  }
-  const x = sById[id]; if (!x) return 0;
-  const st = x.p.stages.filter(q => q.dueDate && +q.hours > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate)), i = st.findIndex(q => q.id === id);
-  const s = i > 0 ? xOf(S.dueMs(st[i - 1].dueDate)) : xOf(x.p.created || P.now), e = xOf(S.dueMs(x.s.dueDate)), it = fr['stage' + id];
-  return urg(nx, s, e, it ? it.sl : null, nx > e);
+function uNow(id) {
+  const t = byId[id]; if (!t) return 0;
+  const nx = NX(), s = xOf(tStart(t)), e = xOf(S.dueMs(t.dueDate, t.dueTime)), it = frameAt(0)['task' + id];
+  return urg(nx, Math.min(s, e), e, it ? it.sl : null, nx > e);
 }
 function drawMap() {
   if (!plane.isConnected) return;
   prepMap();
   let lo = -30, hi = 45; // 能划到的范围：最早一件事开始前一周 … 最晚截止后一个半月
   state.tasks.forEach(t => { if (!t.doneAt || t.doneAt > P.now - PAST * 864e5) { lo = Math.min(lo, xOf(tStart(t)) - 7); hi = Math.max(hi, xOf(S.dueMs(t.dueDate, t.dueTime)) + 45); } });
-  state.projects.forEach(p => { lo = Math.min(lo, xOf(p.created || P.now) - 7); p.stages.forEach(s => { if (s.dueDate) hi = Math.max(hi, xOf(keyMs(s.dueDate)) + 45); }); });
   XMIN = Math.max(lo, -PAST); XMAX = Math.min(hi, 400);
   if (follow || C == null) C = NX();
   view = view ? mClamp(view) : defView();
@@ -1922,13 +1727,6 @@ function mLines() {
     if (t.doneAt && t.doneAt < back) continue;
     const s = xOf(tStart(t)), e = xOf(S.dueMs(t.dueDate, t.dueTime));
     out.push({ k: 'task', id: t.id, title: t.title, imp: t.imp, s: Math.min(s, e), e, dn: t.doneAt ? xOf(t.doneAt) : null, rem: t.mins });
-  }
-  for (const p of state.projects) {
-    const st = p.stages.filter(s => s.dueDate && +s.hours > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-    if (!st.length) continue;
-    const last = st[st.length - 1], allDone = st.every(s => s.doneAt || stageRemain(s) === 0);
-    const dn = allDone ? Math.max(...st.map(s => s.doneAt || 0)) : 0;
-    out.push({ k: 'proj', id: p.id, pid: p.id, title: p.title, imp: p.imp == null ? .8 : p.imp, s: xOf(p.created || P.now), e: xOf(S.dueMs(last.dueDate)), dn: dn ? xOf(dn) : null, stages: st });
   }
   return out;
 }
@@ -2024,27 +1822,22 @@ function mDraw() {
   for (const L of lines) {
     const y = mY(L.imp);
     if (y < y0 - 2 || y > y1 + 2) continue;
-    const key = L.k === 'proj' ? (() => { const it = Object.values(fr).find(q => q.k === 'stage' && q.pid === L.pid); return it ? 'stage' + it.id : ''; })() : 'task' + L.id;
-    const it = key && fr[key];
-    let ss = L.s, ee = L.e; // 项目按当前阶段那一段算
-    if (L.k === 'proj' && it) { const i = L.stages.findIndex(q => q.id === it.id); ss = i > 0 ? xOf(S.dueMs(L.stages[i - 1].dueDate)) : L.s; ee = xOf(S.dueMs(L.stages[i].dueDate)); }
-    const u = urg(C, ss, ee, it ? it.sl : null, C > (L.k === 'proj' && it ? ee : L.e)), c = ucol(u);
+    const key = 'task' + L.id, it = fr[key];
+    const u = urg(C, L.s, L.e, it ? it.sl : null, C > L.e), c = ucol(u);
     if (L.dn != null && L.dn <= C) { const lc = L.dn > L.e ? 'var(--hi)' : 'var(--ok)'; s += seg(L.s, L.dn, y, lc, .3, 3) + tick(mX(L.dn), y, lc); continue; }
     let bs = ''; // 粗的一段 = 排好去做的时间；不是现在时（拖着看过去未来）淡一点
-    if (bf > 0) for (const [a, b] of blk[L.k === 'proj' ? (it ? 'stage' + it.id : '') : 'task' + L.id] || []) {
+    if (bf > 0) for (const [a, b] of blk[L.id] || []) {
       const p = cx(mX(xOf(a))), q = cx(mX(xOf(b)));
       if (q - p < 1) continue;
       bs += `<rect class="mb" x="${p.toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${(q - p).toFixed(1)}" height="8" rx="${Math.min(2.5, (q - p) / 2).toFixed(1)}" fill="${L.s > C ? 'var(--mut)' : c}" fill-opacity="${(.85 * bf * (atNow ? 1 : .4)).toFixed(2)}"/>`;
-      bars.push({ p, q, y, t: L.title, k: L.k + L.id });
+      bars.push({ p, q, y, t: L.title, k: L.id });
     }
     if (L.s > C) { s += seg(L.s, L.e, y, 'var(--mut)', .4, 2, true) + bs; continue; }
     s += seg(L.s, Math.min(C, L.e), y, c, .45, 3);
     if (C < L.e) s += seg(C, L.e, y, c, .75, 2, true);
     else s += seg(L.e, C, y, 'var(--hi)', .9, 4);
     s += bs;
-    if (L.k === 'proj') for (const st of L.stages) { const sx = mX(xOf(S.dueMs(st.dueDate))); if (sx > x0 && sx < x1 && xOf(S.dueMs(st.dueDate)) < L.e) s += `<line x1="${sx}" y1="${y - 4}" x2="${sx}" y2="${y + 4}" stroke="var(--mut)" stroke-opacity=".6"/>`; }
-    if (L.k === 'proj' && !it) continue; // 项目这会儿没有进行中的阶段
-    pts.push({ key: key || 'proj' + L.id, k: L.k === 'proj' ? 'stage' : 'task', id: it ? it.id : L.id, title: it ? it.title : L.title, imp: L.imp, rem: it ? it.rem : (L.rem || 60), risk: u >= .999 ? 'bad' : u >= .5 ? 'warn' : 'ok', over: C > L.e, u, color: c });
+    pts.push({ key, k: 'task', id: L.id, title: L.title, imp: L.imp, rem: it ? it.rem : (L.rem || 60), risk: u >= .999 ? 'bad' : u >= .5 ? 'warn' : 'ok', over: C > L.e, u, color: c });
   }
   const xn = mX(nx);
   if (Math.abs(C - nx) > .02 && xn > x0 && xn < x1) s += `<line x1="${xn}" y1="${y0}" x2="${xn}" y2="${y1}" stroke="var(--acc)" stroke-opacity=".45" stroke-dasharray="2 4"/>`;
@@ -2090,7 +1883,7 @@ function placeLabels(items, pos, nxKey) {
 let openCl = '';
 const cluEls = {};
 function placeDots(items) {
-  const nx = Math.abs(C - NX()) < .02 && P.next, nxKey = nx && (nx.b.kind === 'task' || nx.b.kind === 'stage') ? nx.b.kind + nx.b.id : '';
+  const nx = Math.abs(C - NX()) < .02 && P.next, nxKey = nx && nx.b.kind === 'task' ? 'task' + nx.b.id : '';
   const pos = {}, x = mX(C), inX = x >= MM.l - 1 && x <= MM.l + PW + 1;
   const maxW = Math.max(60, ...items.map(it => it.rem || 0));
   for (const it of items) pos[it.key] = { x, y: mY(it.imp), s: Math.round(12 + 12 * Math.sqrt(Math.max(0, it.rem || 0) / maxW)), vis: inX && it.imp >= view.y0 - .01 && it.imp <= view.y0 + ys() + .01 };
@@ -2209,10 +2002,9 @@ function bindDot(el) {
   const end = e => {
     if (!on) return; on = false; el.classList.remove('drag');
     if (!moved) { if (e.type === 'pointerup') open(); return; }
-    const v = Math.round(imp * 100) / 100, k = el.dataset.k, id = el.dataset.id;
+    const v = Math.round(imp * 100) / 100, id = el.dataset.id;
     act(`重要程度改成 ${Math.round(v * 100)}%`, () => {
-      if (k === 'task') { const t = state.tasks.find(z => z.id === id); if (t) t.imp = v; }
-      else { const p = state.projects.find(z => z.stages.some(s => s.id === id)); if (p) p.imp = v; }
+      const t = state.tasks.find(z => z.id === id); if (t) t.imp = v;
     });
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);

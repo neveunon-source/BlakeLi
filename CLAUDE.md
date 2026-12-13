@@ -1,0 +1,38 @@
+# 排好 · 工作说明（给接手的 Claude）
+
+排好是一个装在手机桌面上的任务排程网页 App（PWA），放在 GitHub Pages：https://neveunon-source.github.io/BlakeLi/ 。用户用中文交流，要简单直接的说法。
+
+## 文件
+- 根目录的 `index.html`、`sw.js`、`manifest.webmanifest`、`icon-*.png`：发布出去的 App，由 `dev/build.py` 生成，**不要手改**。
+- `dev/src/`：源代码
+  - `sched.js`：排程算法（纯函数，不碰界面）。`Sched.plan()` 返回每天的时间块、每件事的完成时间、空闲时段。
+  - `app.js`：数据、迁移（`normalize()`）、各个页面、面板、交互。构建时把 `map.js` 插进 `/*MAP*/` 处。
+  - `map.js`：首页的态势图（缩放、把手、会跑的点、按小时看）。
+  - `app.css`、`dark.css`（深色规则写一遍，构建时展开）、`body.html`。
+- `dev/build.py`：构建，同时出一份 Claude 里的试用版 `dev/artifact/paihao.html`（不进 git）。
+- `dev/RELEASE`：给人看的版本号（3.9 这种）。`sw.js` 的缓存名 = 版本号 + 内容指纹，会自动换新。
+- `dev/test.js`：全部检查（46 项，模拟 iPhone / 安卓 / 电脑真的点一遍）；`dev/sched_test.js`：排程算法单测。
+- `dev/ship.sh`：一键上线。`dev/CHANGELOG.md`：版本和提交的对照。
+- `taishi/`：早期原型，只剩一个跳转页。
+
+## 改一版的流程
+1. 改 `dev/src/`；`dev/RELEASE` 改成新版本号（每次更新 +0.1）。
+2. `python3 dev/build.py && node dev/test.js`：必须全部通过。加了功能就在 `test.js` 里加对应的检查；只看汇总，`-v` 看细节，`--shots` 存截图。
+3. `dev/ship.sh "排好 3.x：一句话"`（提交说明末尾带上会话要求的署名行）：构建 → 检查 → 提交推送 → 等部署完。
+4. 更新 Claude 里的试用版：Artifact publish，`file_path` = `dev/artifact/paihao.html`，`url` = https://claude.ai/artifact/EM2iwko6mYmPUt7FiMe7po 。
+5. 在 Claude 文档「排好 更新报告」（https://claude.ai/artifact/Y5TaUPKh1vvRMJtDVLDBh5 ）最上面加一节：改了什么、我的判断、等用户回答的问题。`dev/CHANGELOG.md` 加一行。
+
+## 数据
+- 存在浏览器 localStorage 的 `paihao.v1`；`paihao.v1.tab` 记住停在哪一页。
+- 任务：`{ id, title, mins（还剩几分钟）, total, imp（0–1）, dueDate, dueTime, start?（毫秒，可在以前或以后）, split, created, doneAt?, pinDate?, pinTime? }`。还有 `events`（固定安排）、`habits`（每日计划）、`odds`（零碎事）、`dayPins`、`settings`。
+- `normalize()` 做所有旧数据迁移：高/中/低 → 0–1；「松青」→「蓝图」；「项目」→ 任务 + 零碎事（原项目存进 `projectsArchive`）。**改数据结构必须加迁移，并在 test.js 里用旧数据测一遍。**
+
+## 用户的习惯
+- 界面只减不增；会影响使用习惯的 UI 改动，先说清楚再做。
+- 大改动先讨论；用户说「直接干」时就直接做，做完用报告交代。
+- 每一版都能找回：`git show <提交>:index.html` 就是那一版完整的 App。
+
+## 已知限制
+- 没有「每天最多排几小时」，跨好几天的大任务会被尽早塞满（等用户给每天能专心的小时数）。
+- github.io 在国内有时要开梯子才能打开；装到桌面以后离线可用。
+- 网络：这个环境的命令行只能连 git / gh，不能直接访问 github.io；确认线上版本用 WebFetch 看 `sw.js` 的缓存名。

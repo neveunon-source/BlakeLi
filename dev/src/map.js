@@ -9,7 +9,6 @@
    线的粗细按屏幕像素画，不会跟着放大变粗。
    颜色看「还能拖几天」：从截止往前倒着数真正空着的时间，攒够要做的量的那天就是最晚开工日。 */
 const MM = { l: 24, r: 12, t: 34, b: 30 };
-const RC = { ok: 'var(--ok)', warn: 'var(--mid)', bad: 'var(--hi)' };
 const riskOf = (over, sl) => over || sl < 0 ? 'bad' : sl < 1 ? 'warn' : 'ok';
 const BASE = 21, KMIN = .25, KMAX = 84, KY = 4, PAST = 60; // KMAX：一屏最少 6 小时；KY：上下最多放大 4 倍
 let PAL = [[22, 163, 74], [233, 161, 0], [229, 55, 44]];
@@ -98,15 +97,6 @@ function frameAt(d) {
     const sl = over ? -9 : slackDays(T, o.due, need);
     out['task' + o.t.id] = { k: 'task', id: o.t.id, title: o.t.title, imp: o.t.imp, rem: o.rem, due: o.due, over, sl, risk: riskOf(over, sl) };
   }
-  for (const p of state.projects) {
-    if ((p.created || 0) > T) continue;
-    const st = p.stages.filter(s => s.dueDate && +s.hours > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-    const remAt = s => { let r = stageRemain(s); if (T < P.now) for (const k in s.log || {}) if (keyMs(k) > T) r += s.log[k]; return Math.min(Math.round(+s.hours * 60), r); };
-    const cur = st.find(s => !(s.doneAt && s.doneAt <= T) && remAt(s) > 0);
-    if (!cur) continue;
-    const due = S.dueMs(cur.dueDate), rem = remAt(cur), over = due < T, sl = over ? -9 : slackDays(T, due, rem * 6e4);
-    out['stage' + cur.id] = { k: 'stage', id: cur.id, pid: p.id, title: `${short(p.title)}·${cur.title}`, imp: p.imp == null ? .8 : p.imp, rem, due, over, sl, risk: riskOf(over, sl) };
-  }
   return fcache[d] = out;
 }
 
@@ -141,29 +131,21 @@ function mAnimate(v1, c1) {
 /* 每次重新排程后调用：清掉旧的计算结果，按新的空闲时间重建 */
 function prepMap() {
   fcache = {}; freeCache = {}; slotDay = {}; blk = {};
-  for (const b of P.blocks || []) if (b.kind === 'task' || b.kind === 'stage') (blk[b.kind + b.id] = blk[b.kind + b.id] || []).push([b.s, b.e]); // 排好去做的时段
+  for (const b of P.blocks || []) if (b.kind === 'task') (blk[b.id] = blk[b.id] || []).push([b.s, b.e]); // 排好去做的时段
   for (const [s0, e0] of P.slots || []) for (let s = s0; s < e0;) { const k = dayOf(s), e = Math.min(e0, dStart(k + 1)); (slotDay[k] = slotDay[k] || []).push([s, e]); s = e; }
   readPal();
 }
 /* 现在这一刻某件事有多急（0 绿 … 1 红），首页的顺序列表和图上用同一套算法 */
-function uNow(kind, id) {
-  const fr = frameAt(0), nx = NX();
-  if (kind === 'task') {
-    const t = byId[id]; if (!t) return 0;
-    const s = xOf(tStart(t)), e = xOf(S.dueMs(t.dueDate, t.dueTime)), it = fr['task' + id];
-    return urg(nx, Math.min(s, e), e, it ? it.sl : null, nx > e);
-  }
-  const x = sById[id]; if (!x) return 0;
-  const st = x.p.stages.filter(q => q.dueDate && +q.hours > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate)), i = st.findIndex(q => q.id === id);
-  const s = i > 0 ? xOf(S.dueMs(st[i - 1].dueDate)) : xOf(x.p.created || P.now), e = xOf(S.dueMs(x.s.dueDate)), it = fr['stage' + id];
-  return urg(nx, s, e, it ? it.sl : null, nx > e);
+function uNow(id) {
+  const t = byId[id]; if (!t) return 0;
+  const nx = NX(), s = xOf(tStart(t)), e = xOf(S.dueMs(t.dueDate, t.dueTime)), it = frameAt(0)['task' + id];
+  return urg(nx, Math.min(s, e), e, it ? it.sl : null, nx > e);
 }
 function drawMap() {
   if (!plane.isConnected) return;
   prepMap();
   let lo = -30, hi = 45; // 能划到的范围：最早一件事开始前一周 … 最晚截止后一个半月
   state.tasks.forEach(t => { if (!t.doneAt || t.doneAt > P.now - PAST * 864e5) { lo = Math.min(lo, xOf(tStart(t)) - 7); hi = Math.max(hi, xOf(S.dueMs(t.dueDate, t.dueTime)) + 45); } });
-  state.projects.forEach(p => { lo = Math.min(lo, xOf(p.created || P.now) - 7); p.stages.forEach(s => { if (s.dueDate) hi = Math.max(hi, xOf(keyMs(s.dueDate)) + 45); }); });
   XMIN = Math.max(lo, -PAST); XMAX = Math.min(hi, 400);
   if (follow || C == null) C = NX();
   view = view ? mClamp(view) : defView();
@@ -176,13 +158,6 @@ function mLines() {
     if (t.doneAt && t.doneAt < back) continue;
     const s = xOf(tStart(t)), e = xOf(S.dueMs(t.dueDate, t.dueTime));
     out.push({ k: 'task', id: t.id, title: t.title, imp: t.imp, s: Math.min(s, e), e, dn: t.doneAt ? xOf(t.doneAt) : null, rem: t.mins });
-  }
-  for (const p of state.projects) {
-    const st = p.stages.filter(s => s.dueDate && +s.hours > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-    if (!st.length) continue;
-    const last = st[st.length - 1], allDone = st.every(s => s.doneAt || stageRemain(s) === 0);
-    const dn = allDone ? Math.max(...st.map(s => s.doneAt || 0)) : 0;
-    out.push({ k: 'proj', id: p.id, pid: p.id, title: p.title, imp: p.imp == null ? .8 : p.imp, s: xOf(p.created || P.now), e: xOf(S.dueMs(last.dueDate)), dn: dn ? xOf(dn) : null, stages: st });
   }
   return out;
 }
@@ -278,27 +253,22 @@ function mDraw() {
   for (const L of lines) {
     const y = mY(L.imp);
     if (y < y0 - 2 || y > y1 + 2) continue;
-    const key = L.k === 'proj' ? (() => { const it = Object.values(fr).find(q => q.k === 'stage' && q.pid === L.pid); return it ? 'stage' + it.id : ''; })() : 'task' + L.id;
-    const it = key && fr[key];
-    let ss = L.s, ee = L.e; // 项目按当前阶段那一段算
-    if (L.k === 'proj' && it) { const i = L.stages.findIndex(q => q.id === it.id); ss = i > 0 ? xOf(S.dueMs(L.stages[i - 1].dueDate)) : L.s; ee = xOf(S.dueMs(L.stages[i].dueDate)); }
-    const u = urg(C, ss, ee, it ? it.sl : null, C > (L.k === 'proj' && it ? ee : L.e)), c = ucol(u);
+    const key = 'task' + L.id, it = fr[key];
+    const u = urg(C, L.s, L.e, it ? it.sl : null, C > L.e), c = ucol(u);
     if (L.dn != null && L.dn <= C) { const lc = L.dn > L.e ? 'var(--hi)' : 'var(--ok)'; s += seg(L.s, L.dn, y, lc, .3, 3) + tick(mX(L.dn), y, lc); continue; }
     let bs = ''; // 粗的一段 = 排好去做的时间；不是现在时（拖着看过去未来）淡一点
-    if (bf > 0) for (const [a, b] of blk[L.k === 'proj' ? (it ? 'stage' + it.id : '') : 'task' + L.id] || []) {
+    if (bf > 0) for (const [a, b] of blk[L.id] || []) {
       const p = cx(mX(xOf(a))), q = cx(mX(xOf(b)));
       if (q - p < 1) continue;
       bs += `<rect class="mb" x="${p.toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${(q - p).toFixed(1)}" height="8" rx="${Math.min(2.5, (q - p) / 2).toFixed(1)}" fill="${L.s > C ? 'var(--mut)' : c}" fill-opacity="${(.85 * bf * (atNow ? 1 : .4)).toFixed(2)}"/>`;
-      bars.push({ p, q, y, t: L.title, k: L.k + L.id });
+      bars.push({ p, q, y, t: L.title, k: L.id });
     }
     if (L.s > C) { s += seg(L.s, L.e, y, 'var(--mut)', .4, 2, true) + bs; continue; }
     s += seg(L.s, Math.min(C, L.e), y, c, .45, 3);
     if (C < L.e) s += seg(C, L.e, y, c, .75, 2, true);
     else s += seg(L.e, C, y, 'var(--hi)', .9, 4);
     s += bs;
-    if (L.k === 'proj') for (const st of L.stages) { const sx = mX(xOf(S.dueMs(st.dueDate))); if (sx > x0 && sx < x1 && xOf(S.dueMs(st.dueDate)) < L.e) s += `<line x1="${sx}" y1="${y - 4}" x2="${sx}" y2="${y + 4}" stroke="var(--mut)" stroke-opacity=".6"/>`; }
-    if (L.k === 'proj' && !it) continue; // 项目这会儿没有进行中的阶段
-    pts.push({ key: key || 'proj' + L.id, k: L.k === 'proj' ? 'stage' : 'task', id: it ? it.id : L.id, title: it ? it.title : L.title, imp: L.imp, rem: it ? it.rem : (L.rem || 60), risk: u >= .999 ? 'bad' : u >= .5 ? 'warn' : 'ok', over: C > L.e, u, color: c });
+    pts.push({ key, k: 'task', id: L.id, title: L.title, imp: L.imp, rem: it ? it.rem : (L.rem || 60), risk: u >= .999 ? 'bad' : u >= .5 ? 'warn' : 'ok', over: C > L.e, u, color: c });
   }
   const xn = mX(nx);
   if (Math.abs(C - nx) > .02 && xn > x0 && xn < x1) s += `<line x1="${xn}" y1="${y0}" x2="${xn}" y2="${y1}" stroke="var(--acc)" stroke-opacity=".45" stroke-dasharray="2 4"/>`;
@@ -344,7 +314,7 @@ function placeLabels(items, pos, nxKey) {
 let openCl = '';
 const cluEls = {};
 function placeDots(items) {
-  const nx = Math.abs(C - NX()) < .02 && P.next, nxKey = nx && (nx.b.kind === 'task' || nx.b.kind === 'stage') ? nx.b.kind + nx.b.id : '';
+  const nx = Math.abs(C - NX()) < .02 && P.next, nxKey = nx && nx.b.kind === 'task' ? 'task' + nx.b.id : '';
   const pos = {}, x = mX(C), inX = x >= MM.l - 1 && x <= MM.l + PW + 1;
   const maxW = Math.max(60, ...items.map(it => it.rem || 0));
   for (const it of items) pos[it.key] = { x, y: mY(it.imp), s: Math.round(12 + 12 * Math.sqrt(Math.max(0, it.rem || 0) / maxW)), vis: inX && it.imp >= view.y0 - .01 && it.imp <= view.y0 + ys() + .01 };
@@ -463,10 +433,9 @@ function bindDot(el) {
   const end = e => {
     if (!on) return; on = false; el.classList.remove('drag');
     if (!moved) { if (e.type === 'pointerup') open(); return; }
-    const v = Math.round(imp * 100) / 100, k = el.dataset.k, id = el.dataset.id;
+    const v = Math.round(imp * 100) / 100, id = el.dataset.id;
     act(`重要程度改成 ${Math.round(v * 100)}%`, () => {
-      if (k === 'task') { const t = state.tasks.find(z => z.id === id); if (t) t.imp = v; }
-      else { const p = state.projects.find(z => z.stages.some(s => s.id === id)); if (p) p.imp = v; }
+      const t = state.tasks.find(z => z.id === id); if (t) t.imp = v;
     });
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);

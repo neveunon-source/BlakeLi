@@ -121,14 +121,11 @@ const Sched = (() => {
 
   /* 完整排程
      每天先放：固定安排、固定时间的每日计划、手动定了时间的事
-     再放「只能在这一天做」的：灵活的每日计划、手动挪到这天的任务、项目阶段当天的份额
-     最后把普通任务按上面的规则排进剩下的空闲
-
-     项目阶段的份额：每天做多少 = 剩余工时 ÷ 到截止还剩几个可用天（取整到 15 分钟）。
-     每次打开都重算，所以没做完的会自动摊到后面；今天已经做的部分单独记账，做完今天的份额不会再多排 */
+     再放「只能在这一天做」的：灵活的每日计划、手动挪到这天的任务
+     最后把普通任务按上面的规则排进剩下的空闲（开始日期在以后的，那天之前不排） */
   function plan(inp) {
     const st = inp.settings, now = inp.now;
-    const tasks = inp.tasks || [], events = inp.events || [], projects = inp.projects || [], habits = inp.habits || [], dayPins = inp.dayPins || {};
+    const tasks = inp.tasks || [], events = inp.events || [], habits = inp.habits || [], dayPins = inp.dayPins || {};
     const minBlock = (st.minBlock || 15) * MIN;
     const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
     const todayKey = ymd(d0);
@@ -138,9 +135,7 @@ const Sched = (() => {
     })); // rel：最早能开始的时刻（开始日期在以后的任务，那天之前不排）
     const maxDue = T.reduce((m, t) => Math.max(m, t.due), now);
     const taskEnd = Math.min(Math.max(maxDue, now + 7 * DAY) + 45 * DAY, now + 240 * DAY);
-    let lastStage = now;
-    projects.forEach(p => (p.stages || []).forEach(s => { if (s.dueDate && !s.doneAt) lastStage = Math.max(lastStage, dueMs(s.dueDate)); }));
-    const end = Math.min(Math.max(now + 92 * DAY, lastStage, taskEnd), now + 400 * DAY);
+    const end = Math.min(Math.max(now + 92 * DAY, taskEnd), now + 400 * DAY);
 
     // 1. 每天的可用时间，扣掉固定的事
     const days = [], dmap = {};
@@ -175,44 +170,7 @@ const Sched = (() => {
       }
     }
 
-    // 3. 项目阶段：按天平均分配
-    const stageInfo = {};
-    projects.forEach((p, pi) => {
-      const stages = (p.stages || []).filter(s => s.dueDate).slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-      let prevOpen = null;
-      for (const s of stages) {
-        const total = Math.round((+s.hours || 0) * 60), doneM = Math.round(s.doneMins || 0), remM = Math.max(0, total - doneM);
-        const info = stageInfo[s.id] = { pid: p.id, total, doneM: Math.min(doneM, total), remM, quotaToday: 0, doneToday: (s.log && s.log[todayKey]) || 0, perDay: 0, N: 0, startKey: '', late: false, leftM: 0 };
-        if (s.doneAt || total === 0 || remM === 0) { info.done = !!s.doneAt || total > 0; continue; } // 时间节点（0 小时）不挡后面的阶段
-        let startKey = todayKey;
-        if (prevOpen && prevOpen.dueDate >= todayKey) startKey = addDay(prevOpen.dueDate, 1);
-        if (startKey > s.dueDate) startKey = s.dueDate < todayKey ? todayKey : s.dueDate;
-        info.startKey = startKey;
-        prevOpen = s;
-        let wd;
-        if (s.dueDate < todayKey) { wd = dmap[todayKey] ? [dmap[todayKey]] : []; info.late = info.overdue = true; }
-        else wd = days.filter(D => D.key >= startKey && D.key <= s.dueDate && D.wins.length);
-        if (!wd.length) { info.late = info.noDays = true; continue; }
-        const N = wd.length, alloc = [];
-        if (wd[0].key === todayKey) {
-          const remSod = remM + info.doneToday;
-          const qT = N === 1 ? remSod : Math.min(remSod, ceilQ(remSod / N));
-          alloc.push(Math.max(0, qT - info.doneToday));
-          let rest = remM - alloc[0];
-          if (N > 1) { const q = ceilQ(rest / (N - 1)); for (let i = 1; i < N; i++) { const a = Math.min(q, rest); alloc.push(a); rest -= a; } }
-          info.quotaToday = qT;
-          info.perDay = N > 1 ? alloc[1] : 0;
-        } else {
-          let rest = remM; const q = ceilQ(rest / N);
-          for (let i = 0; i < N; i++) { const a = Math.min(q, rest); alloc.push(a); rest -= a; }
-          info.perDay = alloc[0];
-        }
-        info.N = N;
-        wd.forEach((D, i) => D.jobs.push({ kind: 'stage', id: s.id, pid: p.id, need: alloc[i] * MIN, split: true, order: 3 + pi / 100, last: i === N - 1 }));
-      }
-    });
-
-    // 4. 灵活的每日计划
+    // 3. 灵活的每日计划
     for (const D of days) {
       const day = new Date(D.d0);
       for (const h of habits) {
@@ -222,14 +180,12 @@ const Sched = (() => {
       }
     }
 
-    // 5. 逐天放「只能在这天做」的事；阶段份额放不下就顺延到它的下一个工作日
-    const carry = {}, stageLeft = {};
+    // 4. 逐天放「只能在这天做」的事
     for (const D of days) {
       const day = new Date(D.d0), pins = dayPins[D.key] || {};
       D.jobs.sort((x, y) => x.order - y.order || (y.imp || 0) - (x.imp || 0));
       const rest = [];
       for (const j of D.jobs) {
-        if (j.kind === 'stage') { j.need += carry[j.id] || 0; carry[j.id] = 0; }
         if (j.need <= 0) continue;
         const pt = j.kind !== 'task' && pins[j.kind + ':' + j.id];
         if (pt) {
@@ -244,13 +200,11 @@ const Sched = (() => {
         r.pieces.sort((a, b) => a[0] - b[0]);
         r.pieces.forEach(([s, e], k) => D.blocks.push({ kind: j.kind, id: j.id, s, e, pinned: j.kind === 'task' ? 'day' : '', part: k + 1, parts: r.pieces.length }));
         if (j.kind === 'task') { j.t.pieces = r.pieces; j.t.left = r.left; }
-        if (j.kind === 'stage' && r.left > 0) { if (j.last) stageLeft[j.id] = (stageLeft[j.id] || 0) + r.left; else carry[j.id] = (carry[j.id] || 0) + r.left; }
         if (j.kind === 'habit' && r.left > 0) (D.missed = D.missed || []).push(j.id);
       }
     }
-    for (const id in stageLeft) { stageInfo[id].late = true; stageInfo[id].leftM = Math.round(stageLeft[id] / MIN); }
 
-    // 6. 普通任务
+    // 5. 普通任务
     const auto = T.filter(t => !t.pinned);
     const slots = [];
     for (const D of days) { if (D.d0 > taskEnd) break; for (const iv of D.free) if (iv[1] - iv[0] >= MIN) slots.push(iv.slice()); }
@@ -266,12 +220,12 @@ const Sched = (() => {
     const blocks = [];
     for (const D of days) {
       D.blocks.sort((a, b) => a.s - b.s);
-      D.used = D.blocks.reduce((a, b) => a + (b.kind === 'task' || b.kind === 'stage' || b.kind === 'habit' ? b.e - b.s : 0), 0);
+      D.used = D.blocks.reduce((a, b) => a + (b.kind === 'task' || b.kind === 'habit' ? b.e - b.s : 0), 0);
       D.blocks.forEach(b => { if (b.kind !== 'event' && b.kind !== 'fhabit') blocks.push(b); });
       delete D.jobs;
     }
     blocks.sort((a, b) => a.s - b.s);
-    return { days, dmap, info, stageInfo, blocks, end, todayKey, now, slots };
+    return { days, dmap, info, blocks, end, todayKey, now, slots };
   }
 
   return { plan, eventsOn, windowsFor, habitActive, simulate, merge, subtract, take, dueMs, ymd, parseYmd, hm, at, addDay, ceilQ, PARTS, MIN, DAY };

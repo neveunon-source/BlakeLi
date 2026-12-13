@@ -1,139 +1,198 @@
-const S = require('./src/sched.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } else console.log('ok  ', m); };
-const st = { windows: [{ s: '09:00', e: '12:00' }], days: [1, 1, 1, 1, 1, 1, 1], mode: 'imp', minBlock: 15, overrides: {} };
-const now = new Date(2026, 11, 7, 9, 0).getTime(); // 周一 9:00
-const fmt = ms => { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-const T = (id, mins, imp, dueDate, dueTime, split = true) => ({ id, title: id, mins, imp, dueDate, dueTime, split, created: 0 });
-const show = (r, tasks) => r.blocks.forEach(b => console.log('   ', fmt(b.s), '-', fmt(b.e), b.id, `${b.part}/${b.parts}`, r.info[b.id].late ? 'LATE' : ''));
+/* 排好的全部自动检查：node dev/test.js
+   在模拟的 iPhone / 安卓 / 电脑上真的点一遍，每一项不对就算失败（退出码 1）。
+   只打印汇总；想看每一步的细节加 -v，想存截图加 --shots（存到 $SHOTS 或 /tmp/paihao-shots）。
+   1. 排程算法（sched_test.js）
+   2. 首页：添加、完成、拖点、零碎事、缩放、深色
+   3. 旧数据迁移（v2 数据、旧的「项目」拆成任务）
+   4. 开始时间：以前开始、以后开始、截止早于开始、装不下的提醒、展开全部
+   5. 按小时看：双击放大、粗段和名字、固定安排、缩回
+   6. 添加到桌面：各种手机和浏览器 */
+const { chromium, devices } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const ROOT = path.join(__dirname, '..'), V = process.argv.includes('-v'), SHOTS = process.argv.includes('--shots') ? (process.env.SHOTS || '/tmp/paihao-shots') : '';
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+const res = [], errors = [];
+const ok = (c, name, info = '') => { res.push([!!c, name, info]); if (V || !c) console.log(`${c ? '✓' : '✗'} ${name}${info ? '  ' + info : ''}`); };
 
-// 1. 重要的先做；不重要但快到期的刚好赶上
-let tasks = [T('A高周五', 120, 3, '2026-12-11'), T('B低明天', 60, 1, '2026-12-08'), T('C中下周', 180, 2, '2026-12-14'), T('D高今天', 60, 3, '2026-12-07', '18:00')];
-let r = S.plan({ tasks, events: [], settings: st, now });
-show(r);
-assert(r.blocks[0].id === 'D高今天', '最紧急且重要的排第一');
-assert(Object.values(r.info).every(i => !i.late), '全部赶得上');
-assert(r.info['B低明天'].finish <= S.dueMs('2026-12-08'), '低重要度任务赶上截止');
+// 1. 排程算法
+try { const out = execFileSync('node', [path.join(__dirname, 'sched_test.js')], { encoding: 'utf8' }); ok(!/FAIL/.test(out), '排程算法', `${(out.match(/^ok/mg) || []).length} 项`); }
+catch (e) { ok(false, '排程算法', (e.stdout || '').split('\n').filter(l => /FAIL/.test(l)).join(' / ')); }
 
-// 2. 固定安排被避开
-const events = [{ id: 'e1', title: '看车', date: '2026-12-07', start: '10:00', end: '11:00', repeat: 'none' }];
-r = S.plan({ tasks: [T('X', 120, 2, '2026-12-09')], events, settings: st, now });
-show(r);
-assert(r.blocks.every(b => b.e <= new Date(2026, 11, 7, 10).getTime() || b.s >= new Date(2026, 11, 7, 11).getTime()), '避开 10-11 点的固定安排');
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }); r.end(b); });
+}).listen(0);
+const URL_ = () => `http://127.0.0.1:${srv.address().port}/index.html`;
+const T0 = '2026-12-12T10:05:00+08:00'; // 周六上午
+const OLD = { v: 2, tasks: [
+  { id: 'a', title: '旧：交周报', mins: 90, total: 90, imp: 3, dueDate: '2026-12-15', dueTime: '', split: true, created: new Date(2026, 11, 8).getTime() },
+  { id: 'b', title: '旧：洗车', mins: 60, total: 60, imp: 1, dueDate: '2026-12-14', dueTime: '', split: true, created: new Date(2026, 11, 10).getTime() },
+  { id: 'c', title: '旧：做完的', mins: 0, total: 30, imp: 2, dueDate: '2026-12-11', dueTime: '', split: true, created: new Date(2026, 11, 9).getTime(), doneAt: new Date(2026, 11, 11, 15).getTime() }],
+  events: [{ id: 'e', title: '上课', date: '2026-12-07', start: '14:00', end: '16:00', repeat: 'weekdays' }],
+  projects: [{ id: 'p', title: '毕业论文', created: new Date(2026, 11, 5).getTime(), stages: [
+    { id: 's1', title: '开题报告', hours: 20, dueDate: '2026-12-25', doneMins: 300, log: {} }, { id: 's2', title: '文献综述', hours: 20, dueDate: '2027-01-10', doneMins: 0, log: {} },
+    { id: 's3', title: '建模', hours: 15, dueDate: '2027-01-25', doneMins: 0, log: {} }, { id: 's4', title: '答辩', hours: 0, dueDate: '2027-05-20', doneMins: 0, log: {} },
+    { id: 's5', title: '致谢', hours: 2, dueDate: '', doneMins: 0, log: {} }] }],
+  habits: [{ id: 'h', title: '背单词', kind: 'fixed', time: '08:00', mins: 30, part: 'any', days: [1, 1, 1, 1, 1, 1, 1], start: '2026-12-01', log: {} }],
+  dayPins: {}, settings: { windows: [{ s: '08:00', e: '23:00' }], days: [1, 1, 1, 1, 1, 1, 1], mode: 'imp', minBlock: 15, overrides: {}, appearance: 'system', palette: 'orange' } };
 
-// 3. 不可拆任务找连续时间
-r = S.plan({ tasks: [T('整块2h', 120, 2, '2026-12-09', '', false)], events, settings: st, now });
-show(r);
-assert(r.blocks.length === 1 && r.blocks[0].e - r.blocks[0].s === 120 * 6e4, '不可拆任务排成一整段');
-assert(new Date(r.blocks[0].s).getDate() === 8, '今天没有连续 2 小时，排到明天');
+(async () => {
+  const browser = await chromium.launch();
+  async function open(label, o = {}) {
+    const ctx = await browser.newContext({ ...(o.device || devices['iPhone 13']), timezoneId: 'Asia/Shanghai', locale: 'zh-CN', colorScheme: o.scheme || 'light', ...(o.ua ? { userAgent: o.ua } : {}) });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push(`${label}: ${e.message}`));
+    page.on('console', m => { if (m.type() === 'error') errors.push(`${label}: ${m.text()}`); });
+    await page.clock.install({ time: new Date(o.time || T0) });
+    if (o.data) await page.addInitScript(s => { if (!localStorage.getItem('paihao.v1')) localStorage.setItem('paihao.v1', s); }, JSON.stringify(o.data));
+    if (o.tab) await page.addInitScript(t => localStorage.setItem('paihao.v1.tab', t), o.tab);
+    if (o.standalone) await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
+    await page.goto(URL_()); await page.waitForTimeout(400);
+    return page;
+  }
+  const shot = (page, n, full = false) => SHOTS ? page.screenshot({ path: path.join(SHOTS, n + '.png'), fullPage: full }) : null;
+  const txt = (page, s) => page.textContent(s).catch(() => '');
+  const axis = page => page.$$eval('.plane svg > text', a => a.map(e => e.textContent).join(' '));
+  const plane = page => page.$eval('.plane', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+  const todayX = page => page.evaluate(() => { const t = [...document.querySelectorAll('.plane svg > text')].find(e => e.textContent === '今天'); const r = t.getBoundingClientRect(); return r.left + r.width / 2; });
+  const stored = page => page.evaluate(() => JSON.parse(localStorage.getItem('paihao.v1')));
 
-// 4. 超期提示
-r = S.plan({ tasks: [T('太大', 600, 3, '2026-12-08')], events: [], settings: st, now });
-show(r);
-assert(r.info['太大'].late, '10 小时的任务两天做不完，标为超期');
+  // 2. 首页（示例数据）
+  let page = await open('首页');
+  await shot(page, '1-home', true);
+  ok(/先做这件/.test(await txt(page, '.orow.first')), '首页第 1 件展开成卡片');
+  let b = await plane(page);
+  await page.mouse.click(b.x + b.w * .72, b.y + b.h * .25); await page.waitForTimeout(300);
+  ok(await page.$eval('#sheet', s => s.hidden), '点图上空白处不弹面板');
+  await page.click('#fab'); await page.waitForTimeout(300);
+  await page.fill('#f-title', '给车做漆面检测'); await page.click('#f-save'); await page.waitForTimeout(400);
+  ok(/^已添加/.test(await txt(page, '#toast')), '用 + 添加任务', await txt(page, '#toast'));
+  const first = await txt(page, '.orow.first .ot');
+  await page.click('.orow.first .go'); await page.waitForTimeout(700);
+  ok((await txt(page, '#toast')).includes(`已完成「${first}」`) && (await txt(page, '.orow.first .ot')) !== first, '点「做完了」后换下一件');
+  await page.$eval('.plane', e => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(200);
+  const dot = await page.$('.mdot[data-k=task]:not(.gone)'), db = await dot.boundingBox();
+  await page.mouse.move(db.x + db.width / 2, db.y + db.height / 2); await page.mouse.down(); await page.mouse.move(db.x + db.width / 2, db.y + db.height / 2 - 60, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(400);
+  ok(/重要程度改成/.test(await txt(page, '#toast')), '竖着拖点改重要程度');
+  await page.click('.park'); await page.waitForTimeout(450);
+  const odds = await page.$$eval('.oit:not(.off)', a => a.length);
+  await page.click('.oit:not(.off)'); await page.waitForTimeout(300); await page.click('#o-done'); await page.waitForTimeout(300);
+  ok(odds === 3 && (await txt(page, '.park i')) === '2', '零碎事展开、做掉一件');
+  b = await plane(page);
+  await page.mouse.move(b.x + b.w / 2, b.y + b.h / 2); await page.keyboard.down('Control'); for (let i = 0; i < 6; i++) await page.mouse.wheel(0, -60); await page.keyboard.up('Control'); await page.waitForTimeout(200);
+  const hadBack = !!(await page.$('.rnow'));
+  await page.click('.rnow'); await page.waitForTimeout(500);
+  ok(hadBack && !(await page.$('.rnow')), '放大后「回到今天」能复位');
+  page = await open('深色', { scheme: 'dark' }); await shot(page, '2-dark', true);
+  ok(!!(await page.$('.orow.first')), '深色模式正常显示');
 
-// 5. 截止优先模式
-r = S.plan({ tasks: [T('高远', 60, 3, '2026-12-20'), T('低近', 60, 1, '2026-12-08')], events: [], settings: { ...st, mode: 'due' }, now });
-assert(r.blocks[0].id === '低近', '截止优先：先做截止早的');
-r = S.plan({ tasks: [T('高远', 60, 3, '2026-12-20'), T('低近', 60, 1, '2026-12-08')], events: [], settings: st, now });
-assert(r.blocks[0].id === '高远', '重要优先：先做重要的');
+  // 3. 旧数据迁移
+  page = await open('迁移', { data: OLD, tab: 'list' });
+  let st = await stored(page);
+  const tk = n => st.tasks.find(t => t.title === n) || {};
+  ok(st.v === 3 && tk('旧：交周报').imp === .85 && tk('旧：洗车').imp === .25, '旧的 高/中/低 换成 0–1');
+  ok(st.projects.length === 0 && st.projectsArchive.length === 1, '项目拆掉，原样存进备份');
+  ok(tk('毕业论文·开题报告').mins === 900 && !tk('毕业论文·开题报告').start && new Date(tk('毕业论文·文献综述').start).getDate() === 26, '定了日期的阶段变成任务，开始接上一阶段');
+  ok(st.odds.some(o => o.title === '毕业论文·答辩（5/20）') && st.odds.some(o => o.title === '毕业论文·致谢（还没定日期）'), '时间节点和没定日期的阶段进零碎事');
+  ok(/项目已经拆成/.test(await txt(page, '#toast')) || (await page.waitForTimeout(500), /项目已经拆成/.test(await txt(page, '#toast'))), '第一次打开提示项目拆开了');
+  ok((await txt(page, '#h1')) === '今天', '停在旧清单页的人回到今天');
+  ok((await page.$$eval('.tabs button', a => a.map(e => e.textContent.trim()).join(''))) === '今天日历设置', '底部只有 今天 / 日历 / 设置');
+  await page.click('.tabs [data-tab=cal]'); await page.waitForTimeout(200);
+  await page.click('[data-cal="2026-12-14"]'); await page.waitForTimeout(200);
+  const rows = await page.$$eval('#view .row[data-blk]', a => a.length);
+  await page.click('#view .row[data-blk]'); await page.waitForTimeout(300);
+  const bh = await txt(page, '.panel h2'); await page.click('#b-edit'); await page.waitForTimeout(300);
+  ok(rows > 0 && bh && /编辑/.test(await txt(page, '.panel h2')), '日历：点某天的一项 → 调整 → 编辑', `${rows} 项 · ${bh}`);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  await page.click('.tabs [data-tab=today]'); await page.waitForTimeout(200);
+  { const pb = await page.$eval('.tpill', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    const ppd = await page.evaluate(() => (document.querySelector('.plane').clientWidth - 36) / 21);
+    await page.mouse.move(pb.x, pb.y); await page.mouse.down(); await page.mouse.move(pb.x + ppd * 12, pb.y, { steps: 10 }); await page.mouse.up(); await page.waitForTimeout(400); }
+  ok(/12 天后/.test(await txt(page, '.rinfo')), '拖把手看未来', await txt(page, '.rinfo'));
+  await page.click('.rnow'); await page.waitForTimeout(500);
 
-// 6. 每周重复 + 单日改时间
-const wk = [{ id: 'w', title: '例会', date: '2026-12-07', start: '09:00', end: '09:30', repeat: 'weekly' }];
-const d14 = new Date(2026, 11, 14);
-assert(S.eventsOn(d14, wk).length === 1 && S.eventsOn(new Date(2026, 11, 15), wk).length === 0, '每周重复只在周一');
-r = S.plan({ tasks: [T('Y', 60, 2, '2026-12-09')], events: [], settings: { ...st, overrides: { '2026-12-07': [{ s: '14:00', e: '16:00' }] } }, now });
-assert(new Date(r.blocks[0].s).getHours() === 14, '今天改成 14-16 点后按新时间排');
+  // 4. 开始时间
+  await page.click('#fab'); await page.waitForTimeout(300);
+  ok((await txt(page, '#f-sv')) === '今天' && (await txt(page, '#f-ev')) === '明天' && (await txt(page, '#f-durl')) === '需要多久', '添加面板：开始默认今天');
+  ok((await page.$$eval('.panel [data-kind]', a => a.map(e => e.textContent).join(' '))) === '任务 固定 零碎 每日', '添加的类型顺序');
+  await page.click('[data-end=s]'); await page.waitForTimeout(100);
+  ok((await page.$$eval('#f-quick button', a => a.map(e => e.textContent).join(' '))) === '一周前 昨天 今天 明天 下周一' && await page.$eval('#f-time', e => e.hidden), '点开始：换成开始的快捷按钮，不选几点');
+  await page.click('#f-quick [data-d="2026-12-05"]'); await page.waitForTimeout(100);
+  ok((await txt(page, '#f-durl')) === '还需要多久', '开始在以前：改叫「还需要多久」');
+  await shot(page, '3-span');
+  await page.fill('#f-title', '剪上周的视频'); await page.click('#f-save'); await page.waitForTimeout(400);
+  st = await stored(page);
+  ok(new Date(tk('剪上周的视频').start).getDate() === 5, '以前开始：开始日期存下来');
+  await page.click('#fab'); await page.waitForTimeout(300);
+  await page.fill('#f-title', '下周拍新到的车'); await page.$eval('#f-dur', e => { e.value = 11; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('[data-end=s]'); await page.click('#f-quick [data-d="2026-12-14"]');
+  ok(/截止早于开始/.test(await txt(page, '#f-th')), '开始晚于截止：马上提醒');
+  await page.click('#f-save'); await page.waitForTimeout(200);
+  ok(/截止不能早于开始/.test(await txt(page, '#f-err')), '开始晚于截止：保存不了');
+  await page.click('[data-end=e]'); await page.fill('#f-date', '2026-12-16'); await page.$eval('#f-date', e => e.dispatchEvent(new Event('input', { bubbles: true })));
+  await page.click('#f-save'); await page.waitForTimeout(400);
+  st = await stored(page);
+  const fut = tk('下周拍新到的车');
+  ok(fut.id && (await page.$$eval(`.mdot[data-id="${fut.id}"]:not(.gone)`, a => a.length)) === 0 && !(await txt(page, '#view')).includes('下周拍新到的车'), '以后开始：之前图上没点、今天不排');
+  await page.click('#fab'); await page.waitForTimeout(300);
+  await page.$eval('#f-dur', e => { e.value = 25; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('#f-quick [data-d="2026-12-12"]');
+  ok(/装不下/.test(await txt(page, '#f-th')), '时间不够：添加时就提醒', await txt(page, '#f-th'));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  await page.$eval('.plane', e => e.scrollIntoView({ block: 'center' })); await page.click('[data-omore]'); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => { let d = [...document.querySelectorAll('.orow')].find(e => e.textContent.includes('下周拍新到的车')); while (d && !d.classList.contains('oday')) d = d.previousElementSibling; return d && /12月14日/.test(d.textContent); }), '展开全部：以后开始的事排在开始那天');
+  await shot(page, '4-all', true);
+  await page.$eval('.mdot[data-id=a]', e => e.click()); await page.waitForTimeout(350);
+  ok((await txt(page, '#f-sv')) === '12月8日', '编辑旧任务：开始显示添加那天');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
 
-// 7. 已过期任务尽快做
-r = S.plan({ tasks: [T('过期', 30, 2, '2026-12-05'), T('正常', 60, 2, '2026-12-10')], events: [], settings: st, now });
-assert(r.blocks[0].id === '过期' && r.info['过期'].late, '过期任务排在最前并标红');
+  // 5. 按小时看
+  for (const scheme of ['light', 'dark']) {
+    page = await open('按小时看 ' + scheme, { scheme });
+    b = await plane(page);
+    await page.mouse.dblclick(await todayX(page), b.y + b.h * .92); await page.waitForTimeout(650);
+    const ax = await axis(page), bars = await page.$$eval('.plane svg rect.mb', a => a.length), names = await page.$$eval('.plane svg text.bl', a => a.length);
+    ok(/今天/.test(ax) && /:00/.test(ax) && bars >= 5 && names >= 3, `双击放大到今天（${scheme}）`, `刻度 ${ax.slice(0, 40)} · 粗段 ${bars} · 名字 ${names}`);
+    await shot(page, `5-hours-${scheme}`);
+    await page.mouse.move(b.x + b.w * .8, b.y + b.h * .5); await page.mouse.down(); await page.mouse.move(b.x + b.w * .1, b.y + b.h * .5, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(400);
+    ok(/明天/.test(await axis(page)), `往左划到明天（${scheme}）`);
+    await page.mouse.move(b.x + b.w / 2, b.y + b.h / 2); await page.keyboard.down('Control'); for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -80); await page.keyboard.up('Control'); await page.waitForTimeout(200);
+    ok(/重要程度 \d+–\d+%/.test(await axis(page)), `再放大：上下最多 4 倍（${scheme}）`);
+    await page.mouse.dblclick(b.x + b.w * .5, b.y + b.h * .95); await page.waitForTimeout(650);
+    ok(!/:00/.test(await axis(page)), `再双击缩回三周（${scheme}）`);
+  }
+  page = await open('固定安排', { scheme: 'dark', time: '2026-12-12T21:40:00+08:00' });
+  b = await plane(page);
+  await page.mouse.dblclick(await todayX(page) + 17, b.y + b.h * .92); await page.waitForTimeout(650);
+  ok((await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|'))) === '客户看车', '按小时看：固定安排灰底上写名字');
 
-// 8. 性能：60 个任务
-const many = Array.from({ length: 60 }, (_, i) => T('t' + i, 30 + (i % 5) * 30, 1 + (i % 3), `2026-12-${String(8 + (i % 20)).padStart(2, '0')}`));
-const t0 = Date.now(); r = S.plan({ tasks: many, events: wk, settings: st, now }); const dt = Date.now() - t0;
-assert(dt < 1500, `60 个任务排程用时 ${dt}ms`);
+  // 6. 添加到桌面
+  const UA = {
+    wx: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.50(0x1800322d) NetType/WIFI Language/zh_CN',
+    crios: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1',
+    huawei: 'Mozilla/5.0 (Linux; Android 12; NOH-AN00; HMSCore 6.13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.5735.196 HuaweiBrowser/15.0.4.312 Mobile Safari/537.36',
+    mac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15'
+  };
+  const cases = [['iPhone Safari', {}, '三步加到桌面'], ['iPhone 微信', { ua: UA.wx }, '先换到浏览器'], ['iPhone Chrome', { ua: UA.crios }, '加到桌面'],
+    ['华为浏览器', { device: devices['Pixel 7'], ua: UA.huawei }, '加到桌面'], ['Mac Safari', { device: { viewport: { width: 1200, height: 800 } }, ua: UA.mac }, '加到程序坞']];
+  for (const [name, o, want] of cases) {
+    page = await open(name, { ...o, tab: 'set' });
+    await page.click('[data-install]'); await page.waitForTimeout(450);
+    const h = await txt(page, '.panel h2'), n = await page.$$eval('.isteps li', a => a.length);
+    ok(h.includes(want) && n >= 2, `添加到桌面：${name}`, `${h} · ${n} 步`);
+    if (name === 'iPhone Safari') await shot(page, '6-install-ios');
+  }
+  page = await open('安卓 Chrome', { device: devices['Pixel 7'], tab: 'set' });
+  await page.evaluate(() => { const e = new Event('beforeinstallprompt'); e.prompt = async () => { window.__prompted = true; }; e.userChoice = Promise.resolve({ outcome: 'accepted' }); dispatchEvent(e); }); await page.waitForTimeout(200);
+  const label = await txt(page, '[data-install]');
+  await page.click('[data-install]'); await page.waitForTimeout(400);
+  ok(label === '一键添加到桌面' && await page.evaluate(() => !!window.__prompted) && (await txt(page, '.grp.inst h3')) === '已经加到桌面了', '添加到桌面：安卓 Chrome 直接弹安装框');
+  page = await open('已在桌面', { tab: 'set', standalone: true });
+  ok(!(await page.$('.grp.inst')), '已经从桌面打开：不显示添加按钮');
 
-// ===== v2 =====
-const st2 = { windows: [{ s: '08:00', e: '23:00' }], days: [1, 1, 1, 1, 1, 1, 1], mode: 'imp', minBlock: 15, overrides: {} };
-const now2 = new Date(2026, 11, 11, 8, 0).getTime(); // 周五 8:00
-const ofKind = (r, k, key) => (key ? r.dmap[key].blocks : r.days.flatMap(D => D.blocks)).filter(b => b.kind === k);
-const mins = bs => bs.reduce((a, b) => a + (b.e - b.s) / 6e4, 0);
-
-// 9. 阶段平均分配：10 小时，截止 5 天后（含今天共 6 天）→ 每天 100 分钟取整到 105
-let proj = [{ id: 'p', title: '论文', stages: [{ id: 's1', title: '综述', hours: 10, dueDate: '2026-12-16', doneMins: 0, log: {} }] }];
-r = S.plan({ tasks: [], events: [], projects: proj, habits: [], settings: st2, now: now2 });
-let i9 = r.stageInfo.s1;
-console.log('    每天', i9.quotaToday, '分钟, N =', i9.N, ', 之后每天', i9.perDay);
-assert(i9.N === 6 && i9.quotaToday === 105, '10 小时分到 6 天，今天 105 分钟');
-assert(mins(ofKind(r, 'stage')) === 600, '所有天加起来正好 10 小时');
-assert(mins(ofKind(r, 'stage', '2026-12-11')) === 105, '今天排了 105 分钟');
-
-// 10. 今天做完份额后不再加量
-proj[0].stages[0].doneMins = 105; proj[0].stages[0].log = { '2026-12-11': 105 };
-r = S.plan({ tasks: [], events: [], projects: proj, habits: [], settings: st2, now: now2 + 2 * 36e5 });
-assert(mins(ofKind(r, 'stage', '2026-12-11')) === 0, '今天份额做完后，今天不再排');
-assert(mins(ofKind(r, 'stage')) === 495, '剩下 495 分钟摊到后面');
-
-// 11. 一天没做：第二天重新平均
-proj[0].stages[0].doneMins = 0; proj[0].stages[0].log = {};
-r = S.plan({ tasks: [], events: [], projects: proj, habits: [], settings: st2, now: new Date(2026, 11, 12, 8, 0).getTime() });
-assert(r.stageInfo.s1.N === 5 && r.stageInfo.s1.quotaToday === 120, '漏了一天，剩下 5 天每天 120 分钟');
-
-// 12. 阶段按顺序：后一个阶段等前一个截止后才开始
-proj = [{ id: 'p', title: '论文', stages: [{ id: 'a', title: 'A', hours: 5, dueDate: '2026-12-15' }, { id: 'b', title: 'B', hours: 5, dueDate: '2026-12-20' }] }];
-r = S.plan({ tasks: [], events: [], projects: proj, habits: [], settings: st2, now: now2 });
-assert(r.stageInfo.b.startKey === '2026-12-16', '阶段 B 从 A 截止后第二天开始');
-assert(ofKind(r, 'stage').filter(b => b.id === 'b').every(b => b.s >= new Date(2026, 11, 16).getTime()), 'B 的时间块都在 16 号以后');
-
-// 13. 0 小时的时间节点不挡后面
-proj = [{ id: 'p', title: '论文', stages: [{ id: 'm', title: '开题答辩', hours: 0, dueDate: '2026-12-15' }, { id: 'c', title: 'C', hours: 4, dueDate: '2026-12-20' }] }];
-r = S.plan({ tasks: [], events: [], projects: proj, habits: [], settings: st2, now: now2 });
-assert(r.stageInfo.c.startKey === '2026-12-11', '时间节点不挡后面的阶段');
-
-// 14. 每日计划：晚上的灵活计划排在 18 点后；固定的占住 7:30；打过卡的当天不再排
-const habits = [
-  { id: 'h1', title: '读书', kind: 'flex', part: 'eve', mins: 30, days: [1, 1, 1, 1, 1, 1, 1], start: '2026-12-01', log: {} },
-  { id: 'h2', title: '背单词', kind: 'fixed', time: '08:00', mins: 30, days: [1, 1, 1, 1, 1, 1, 1], start: '2026-12-01', log: { '2026-12-12': 1 } }
-];
-r = S.plan({ tasks: [T('X', 60, 3, '2026-12-11')], events: [], projects: [], habits, settings: st2, now: now2 });
-const hb = ofKind(r, 'habit', '2026-12-11')[0];
-assert(hb && new Date(hb.s).getHours() >= 18, '灵活计划在晚上');
-assert(ofKind(r, 'fhabit', '2026-12-11')[0].s === new Date(2026, 11, 11, 8).getTime(), '固定计划在 8:00');
-assert(new Date(ofKind(r, 'task', '2026-12-11')[0].s).getHours() === 8 && new Date(ofKind(r, 'task', '2026-12-11')[0].s).getMinutes() === 30, '任务避开 8:00-8:30 的固定计划');
-assert(ofKind(r, 'fhabit', '2026-12-12')[0].done === true, '打过卡的显示已完成');
-habits[0].log['2026-12-11'] = 1;
-r = S.plan({ tasks: [], events: [], projects: [], habits, settings: st2, now: now2 });
-assert(ofKind(r, 'habit', '2026-12-11').length === 0 && ofKind(r, 'habit', '2026-12-12').length === 1, '今天打过卡不再排，明天照常');
-
-// 15. 手动定时间 / 挪到某天
-const pt = [Object.assign(T('定时', 60, 1, '2026-12-20'), { pinDate: '2026-12-13', pinTime: '15:00' }), Object.assign(T('挪天', 30, 1, '2026-12-20'), { pinDate: '2026-12-14' })];
-r = S.plan({ tasks: pt, events: [], projects: [], habits: [], settings: st2, now: now2 });
-assert(ofKind(r, 'task', '2026-12-13')[0].s === new Date(2026, 11, 13, 15).getTime(), '定在 13 号 15:00');
-assert(ofKind(r, 'task', '2026-12-14').length === 1 && ofKind(r, 'task', '2026-12-14')[0].pinned === 'day', '挪到 14 号');
-
-// 16. 每天的块手动定时间
-proj = [{ id: 'p', title: '论文', stages: [{ id: 's1', title: '综述', hours: 2, dueDate: '2026-12-11' }] }];
-r = S.plan({ tasks: [], events: [], projects: proj, habits: [], dayPins: { '2026-12-11': { 'stage:s1': '20:00' } }, settings: st2, now: now2 });
-assert(ofKind(r, 'stage', '2026-12-11')[0].s === new Date(2026, 11, 11, 20).getTime(), '阶段块定在 20:00');
-
-// 17. 某天被固定安排占满 → 份额顺延
-const busy = [{ id: 'w', title: '上班', date: '2026-12-11', start: '08:00', end: '23:00', repeat: 'none' }];
-proj = [{ id: 'p', title: '论文', stages: [{ id: 's1', title: '综述', hours: 4, dueDate: '2026-12-12' }] }];
-r = S.plan({ tasks: [], events: busy, projects: proj, habits: [], settings: st2, now: now2 });
-assert(mins(ofKind(r, 'stage', '2026-12-12')) === 240 && !r.stageInfo.s1.late, '今天被占满，份额顺延到明天，仍赶得上');
-
-// 18. 超期阶段
-proj = [{ id: 'p', title: '论文', stages: [{ id: 's1', title: '综述', hours: 2, dueDate: '2026-12-01' }] }];
-r = S.plan({ tasks: [], events: [], projects: proj, habits: [], settings: st2, now: now2 });
-assert(r.stageInfo.s1.overdue && mins(ofKind(r, 'stage', '2026-12-11')) === 120, '过了截止的阶段剩余都排在今天并标红');
-
-// 19. 工作日重复
-const wdEv = [{ id: 'job', title: '上班', date: '2026-12-07', start: '09:00', end: '18:00', repeat: 'weekdays' }];
-assert(S.eventsOn(new Date(2026, 11, 11), wdEv).length === 1 && S.eventsOn(new Date(2026, 11, 12), wdEv).length === 0, '工作日重复：周五有，周六没有');
-
-// 20. 长周期性能：论文 11 个阶段到 5 月 + 每日计划 + 30 个任务
-const thesis = [{ id: 'th', title: '论文', stages: Array.from({ length: 11 }, (_, i) => ({ id: 'th' + i, title: 's' + i, hours: [20, 20, 15, 30, 25, 5, 40, 20, 5, 15, 0][i], dueDate: S.ymd(new Date(2026, 11, 20 + i * 15)) })) }];
-const many2 = Array.from({ length: 30 }, (_, i) => T('t' + i, 30 + (i % 5) * 30, 1 + (i % 3), S.ymd(new Date(2026, 11, 12 + (i % 20)))));
-const t1 = Date.now(); r = S.plan({ tasks: many2, events: wdEv, projects: thesis, habits, settings: st2, now: now2 }); const dt2 = Date.now() - t1;
-assert(dt2 < 800, `完整排程用时 ${dt2}ms，排到 ${S.ymd(new Date(r.end))}`);
-assert(Math.abs(mins(ofKind(r, 'stage')) - 195 * 60) < 1 && Object.values(r.stageInfo).every(i => !i.late), '论文 195 小时全部排进去，没有超期');
+  ok(!errors.length, '整个过程没有报错', errors.slice(0, 3).join(' / '));
+  await browser.close(); srv.close();
+  const bad = res.filter(r => !r[0]);
+  console.log(bad.length ? `\n✗ ${bad.length} 项没通过（共 ${res.length} 项）` : `✓ ${res.length} 项全部通过`);
+  process.exitCode = bad.length ? 1 : 0;
+})().catch(e => { console.error('✗ 检查脚本自己出错了：', e.message); srv.close(); process.exit(1); });
