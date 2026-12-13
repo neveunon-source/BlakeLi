@@ -2,6 +2,8 @@
 
 排好是一个装在手机桌面上的任务排程网页 App（PWA），放在 GitHub Pages：https://neveunon-source.github.io/BlakeLi/ 。用户用中文交流，要简单直接的说法。
 
+**接手时先做的事**：读 Claude 文档「排好 更新报告」（https://claude.ai/artifact/Y5TaUPKh1vvRMJtDVLDBh5 ）里的「交接总览」和最上面几节，里面有当前功能、定下来的事、已知问题和等用户回答的问题；再看下面的流程。
+
 ## 文件
 - 根目录的 `index.html`、`sw.js`、`manifest.webmanifest`、`icon-*.png`：发布出去的 App，由 `dev/build.py` 生成，**不要手改**。
 - `dev/src/`：源代码
