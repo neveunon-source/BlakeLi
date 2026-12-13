@@ -71,7 +71,8 @@ const OLD = { v: 2, tasks: [
   // 3. 旧数据迁移
   page = await open('old', 'light', OLD);
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem('paihao.v1')));
-  log.push('迁移：v=' + st.v + ' 重要程度 ' + st.tasks.map(t => t.title + '=' + t.imp).join(', ') + ' 项目 imp=' + st.projects[0].imp + ' odds=' + JSON.stringify(st.odds));
+  log.push('迁移：v=' + st.v + ' 重要程度 ' + st.tasks.map(t => t.title + '=' + t.imp).join(', ') + ' 项目=' + st.projects.length + ' 存档=' + (st.projectsArchive || []).length);
+  log.push('  项目拆成：' + st.tasks.filter(t => t.title.includes('·')).map(t => `${t.title} 还要${t.mins}分 ${t.start ? new Date(t.start).toLocaleDateString('zh-CN') : '添加时'}→${t.dueDate}`).join('；') + ' 零碎：' + st.odds.map(o => o.title).join('、') + ' 提示：' + await page.textContent('#toast'));
   log.push('旧数据下一件：' + (await page.textContent('.orow.first')).replace(/\s+/g, ' ').slice(0, 100));
   log.push('旧数据图上：' + (await page.$$eval('.mdot:not(.gone)', a => a.map(e => e.dataset.k + ':' + (e.textContent || '·')).join(' | '))));
   { const pb = await page.$eval('.tpill', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
@@ -130,16 +131,10 @@ const OLD = { v: 2, tasks: [
   log.push('  没排进去的：' + (await page.$$eval('.orow.stray', a => a.map(e => e.textContent.replace(/\s+/g, ' ')).join(' | '))));
   log.push('  下周拍车在：' + await page.evaluate(() => { const r = [...document.querySelectorAll('.orow')].find(e => e.textContent.includes('下周拍新到的车')); let d = r; while (d && !d.classList.contains('oday')) d = d.previousElementSibling; return d ? d.textContent : '?'; }));
   await shot(page, '7-all');
-  await page.click('.orow.stray[data-proj]'); await page.waitForTimeout(300);
-  log.push('点项目：' + await page.textContent('.panel h2')); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
-  // 项目进度：点图上项目的点
-  await page.$eval('.plane', e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(200);
-  await page.click('[data-omore]'); await page.waitForTimeout(200);
-  await page.$eval('.mdot[data-k=stage]', e => e.click()); await page.waitForTimeout(350);
-  log.push('点项目的点：' + (await page.textContent('.panel h2')) + ' / ' + (await page.$eval('.panel .pcard', e => e.textContent.replace(/\s+/g, ' ').slice(0, 80))));
-  await shot(page, '8-stage', false);
-  await page.click('.panel .phd'); await page.waitForTimeout(300);
-  log.push('  点「编辑项目」：' + await page.textContent('.panel h2'));
+  // 3.7 添加面板的类型顺序；项目没有了
+  await page.$eval('.plane', e => e.scrollIntoView({ block: 'center' })); await page.click('[data-omore]'); await page.waitForTimeout(200);
+  await page.click('#fab'); await page.waitForTimeout(300);
+  log.push('添加的类型：' + (await page.$$eval('.panel [data-kind]', a => a.map(e => e.textContent).join(' '))));
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   // 编辑已有任务：开始显示添加那天，改开始到截止之后会报错
   await page.evaluate(() => { const t = JSON.parse(localStorage.getItem('paihao.v1')).tasks.find(x => x.id === 'a'); window.__a = t; });

@@ -450,7 +450,7 @@ function hideGhost() { ghost.hidden = true; }
 /* 竖着拖点改重要程度；轻点打开 */
 function bindDot(el) {
   let sy = 0, moved = false, on = false, imp = .5;
-  const open = () => (el.dataset.k === 'task' ? openTask : openStage)(el.dataset.id);
+  const open = () => { if (el.dataset.k === 'task') openTask(el.dataset.id); };
   el.addEventListener('pointerdown', e => { if (pinch) return; on = true; moved = false; sy = e.clientY; imp = invY(sy - plane.getBoundingClientRect().top); try { el.setPointerCapture(e.pointerId); } catch (x) {} e.stopPropagation(); });
   el.addEventListener('pointermove', e => {
     if (!on || pinch) return;
