@@ -97,6 +97,8 @@ const OLD = { v: 2, tasks: [
   ok(/项目已经拆成/.test(await txt(page, '#toast')) || (await page.waitForTimeout(500), /项目已经拆成/.test(await txt(page, '#toast'))), '第一次打开提示项目拆开了');
   ok((await txt(page, '#h1')) === '今天', '停在旧清单页的人回到今天');
   ok((await page.$$eval('.tabs button', a => a.map(e => e.textContent.trim()).join(''))) === '今天日历设置', '底部只有 今天 / 日历 / 设置');
+  await page.click('.tabs [data-tab=set]'); await page.waitForTimeout(200);
+  ok((await page.$$eval('#view .grp h3', a => a.map(e => e.textContent).join(' / '))) === '什么时候排任务 / 怎么排普通任务 / 外观 / 添加到桌面 / 备份 / 数据', '设置的顺序：添加到桌面在备份上面');
   await page.click('.tabs [data-tab=cal]'); await page.waitForTimeout(200);
   await page.click('[data-cal="2026-12-14"]'); await page.waitForTimeout(200);
   const rows = await page.$$eval('#view .row[data-blk]', a => a.length);

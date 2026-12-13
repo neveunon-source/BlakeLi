@@ -316,8 +316,6 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 .plane svg text.bl{font-size:11px;font-weight:700;fill:var(--ink);fill-opacity:.75;stroke-width:3px}
 .plane svg text.evl{font-size:11px;font-weight:600}
 /* 3.8：添加到桌面 */
-.grp.inst{margin-top:6px}
-.grp.inst .pri{margin-top:0;background:var(--acc);color:var(--fabfg)}
 .isteps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:16px;counter-reset:st}
 .isteps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;font-size:16px;font-weight:600;line-height:1.5;counter-increment:st}
 .isteps .n{width:30px;height:30px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:15px;font-weight:800;color:var(--acc)}

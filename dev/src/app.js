@@ -353,8 +353,8 @@ function applyTheme() {
 }
 function installGroup() {
   if (standalone()) return '';
-  if (installedNow) return '<div class="grp inst"><h3>已经加到桌面了</h3><p>以后从桌面上的「排好」图标打开：全屏显示，不联网也能用。</p></div>';
-  return `<div class="grp inst"><h3>添加到桌面</h3><p>像 App 一样从桌面打开：全屏显示，不联网也能用。</p><button type="button" class="pri" data-install>${bip ? '一键添加到桌面' : '添加到桌面'}</button></div>`;
+  if (installedNow) return '<div class="grp sm inst"><h3>已经加到桌面了</h3><p>以后从桌面上的「排好」图标打开：全屏显示，不联网也能用。</p></div>';
+  return `<div class="grp sm inst"><h3>添加到桌面</h3><p>像 App 一样从桌面打开：全屏显示，不联网也能用。</p><div class="acts"><button type="button" class="sec2" data-install>${bip ? '一键添加到桌面' : '添加到桌面'}</button></div></div>`;
 }
 const SHARE_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>';
 const MENU_I = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
@@ -407,7 +407,7 @@ function installSheet(kind) {
 }
 function viewSet() {
   const st = state.settings;
-  return `${installGroup()}<div class="grp"><h3>什么时候排任务</h3><p>任务只排进这些时间段。上班这类时间用「固定安排」挡掉；某一天不一样，到「今天」页点「改今天」。</p><div data-wins="def">${winRows(st.windows)}</div><button type="button" class="link" data-addwin="def">+ 添加时间段</button><p class="err" id="win-err"></p>
+  return `<div class="grp"><h3>什么时候排任务</h3><p>任务只排进这些时间段。上班这类时间用「固定安排」挡掉；某一天不一样，到「今天」页点「改今天」。</p><div data-wins="def">${winRows(st.windows)}</div><button type="button" class="link" data-addwin="def">+ 添加时间段</button><p class="err" id="win-err"></p>
     <span class="f">哪几天排</span><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" data-day="${d}" aria-pressed="${!!st.days[d]}">${WDS[d]}</button>`).join('')}</div></div>
   <div class="grp"><h3>怎么排普通任务</h3><div class="opt">
     <button type="button" data-mode="imp" aria-pressed="${st.mode !== 'due'}"><b>重要优先</b><span>先做重要的事；不太重要的任务，排在刚好赶得上截止的位置</span></button>
@@ -417,6 +417,7 @@ function viewSet() {
   <div class="grp sm"><h3>外观</h3>
     <div class="setrow"><span>明暗</span><div class="seg segsm" role="group" aria-label="浅色或深色">${APPEAR.map(([k, l]) => `<button type="button" data-appear="${k}" aria-pressed="${(st.appearance || 'system') === k}">${l}</button>`).join('')}</div></div>
     <div class="setrow"><span>配色</span><div class="palrow">${PALS.map(([k, l, , c]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div></div>
+  ${installGroup()}
   <div class="grp sm"><h3>备份</h3><p>数据只保存在这台设备上。换手机或清理浏览器数据之前，先导出一份。</p><div class="acts"><button type="button" class="sec2" data-export>导出备份</button><button type="button" class="sec2" data-import>导入备份</button></div></div>
   <div class="grp sm"><h3>数据</h3><div class="acts">${hasSample() ? '<button type="button" class="sec2" data-clearsample>清除示例</button>' : ''}<button type="button" class="sec2 del" data-clearall>清空全部</button></div></div>
   <p class="ver">排好 第 __VER__ 版</p>`;

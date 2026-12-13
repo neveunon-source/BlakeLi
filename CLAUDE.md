@@ -10,17 +10,17 @@
   - `map.js`：首页的态势图（缩放、把手、会跑的点、按小时看）。
   - `app.css`、`dark.css`（深色规则写一遍，构建时展开）、`body.html`。
 - `dev/build.py`：构建，同时出一份 Claude 里的试用版 `dev/artifact/paihao.html`（不进 git）。
-- `dev/RELEASE`：给人看的版本号（3.9 这种）。`sw.js` 的缓存名 = 版本号 + 内容指纹，会自动换新。
-- `dev/test.js`：全部检查（46 项，模拟 iPhone / 安卓 / 电脑真的点一遍）；`dev/sched_test.js`：排程算法单测。
+- `dev/RELEASE`：给人看的版本号（3.5 这种），**由用户定**：用户说「这版作为 3.x」才改，没说就不动。手机能不能收到更新不靠它：`sw.js` 的缓存名 = 版本号 + 内容指纹，内容一变就自动换新。
+- `dev/test.js`：全部检查（47 项，模拟 iPhone / 安卓 / 电脑真的点一遍）；`dev/sched_test.js`：排程算法单测。
 - `dev/ship.sh`：一键上线。`dev/CHANGELOG.md`：版本和提交的对照。
 - `taishi/`：早期原型，只剩一个跳转页。
 
 ## 改一版的流程
-1. 改 `dev/src/`；`dev/RELEASE` 改成新版本号（每次更新 +0.1）。
+1. 改 `dev/src/`（版本号不用动，见上面 `dev/RELEASE`）。
 2. `python3 dev/build.py && node dev/test.js`：必须全部通过。加了功能就在 `test.js` 里加对应的检查；只看汇总，`-v` 看细节，`--shots` 存截图。
 3. `dev/ship.sh "排好 3.x：一句话"`（提交说明末尾带上会话要求的署名行）：构建 → 检查 → 提交推送 → 等部署完。
 4. 更新 Claude 里的试用版：Artifact publish，`file_path` = `dev/artifact/paihao.html`，`url` = https://claude.ai/artifact/EM2iwko6mYmPUt7FiMe7po 。
-5. 在 Claude 文档「排好 更新报告」（https://claude.ai/artifact/Y5TaUPKh1vvRMJtDVLDBh5 ）最上面加一节：改了什么、我的判断、等用户回答的问题。`dev/CHANGELOG.md` 加一行。
+5. 在 Claude 文档「排好 更新报告」（https://claude.ai/artifact/Y5TaUPKh1vvRMJtDVLDBh5 ）最上面加一节（标题写版本号 + 这次改了什么）：改了什么、我的判断、等用户回答的问题。`dev/CHANGELOG.md` 更新当前版本那一行。
 
 ## 数据
 - 存在浏览器 localStorage 的 `paihao.v1`；`paihao.v1.tab` 记住停在哪一页。
