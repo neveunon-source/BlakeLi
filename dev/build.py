@@ -18,6 +18,8 @@ app = (R / 'src/app.js').read_text().replace('/*MAP*/', (R / 'src/map.js').read_
 # 给人看的版本号（第几版.第几次小更新）；VERSION 是内部构建号，只用来让手机缓存换新
 VERSION_ = (R / 'RELEASE').read_text().strip()
 app = app.replace('__VER__', VERSION_)
+# 同一份代码出两个版本：pwa = 能装到桌面的正式版；art = Claude 里的试用版（装不了，只教怎么打开正式版）
+app_pwa, app_art = app.replace('__BUILD__', 'pwa'), app.replace('__BUILD__', 'art')
 VERSION = (R / 'VERSION').read_text().strip() if (R / 'VERSION').exists() else '1'
 
 # 自动更新：打开或从后台切回来时检查新版；新版接管后自动刷新一次（第一次安装不刷新）
@@ -54,7 +56,7 @@ dist.mkdir(exist_ok=True)
 <script>
 {sched}</script>
 <script>
-{app.replace('/*PWA*/', PWA)}</script>
+{app_pwa.replace('/*PWA*/', PWA)}</script>
 </body>
 </html>
 ''')
@@ -63,8 +65,10 @@ dist.mkdir(exist_ok=True)
     "name": "排好", "short_name": "排好", "description": "按时长、重要程度和截止时间自动排好日程",
     "lang": "zh-CN", "start_url": "./", "scope": "./", "display": "standalone",
     "background_color": "#ffffff", "theme_color": "#ffffff",
-    "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
+    "id": "./", "categories": ["productivity"],
+    "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]
 }, ensure_ascii=False, indent=2))
 
 (dist / 'sw.js').write_text(f'''// 有网时页面直接取最新版（更新马上生效），没网才用缓存；图标等静态文件先用缓存
@@ -118,6 +122,6 @@ art.mkdir(exist_ok=True)
 <script>
 {sched}</script>
 <script>
-{app.replace('/*PWA*/', '').replace('<button type="button" class="sec2" id="ex-dl">存成文件</button>', '')}</script>
+{app_art.replace('/*PWA*/', '').replace('<button type="button" class="sec2" id="ex-dl">存成文件</button>', '')}</script>
 ''')
 print('built', VERSION)

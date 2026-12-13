@@ -108,6 +108,20 @@ const pset = (k, v) => { try { localStorage.setItem(KEY + '.' + k, v); } catch (
 let state = load(); save();
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
 let tab = pget('tab', 'today'); if (tab === 'plan') tab = 'cal'; if (!['today', 'cal', 'set'].includes(tab)) tab = 'today'; // 3.5 起没有清单页了
+
+/* ---------- 添加到桌面 ----------
+   安卓、电脑上的 Chrome / Edge：能直接弹出系统的安装框（beforeinstallprompt）。
+   苹果没有这个接口，只能一步步教；微信、QQ、抖音这类 App 里的浏览器装不了，要先换到系统浏览器。
+   已经从桌面打开（全屏模式）时，设置里不再显示这一块。 */
+const BUILD = '__BUILD__', APP_URL = 'https://neveunon-source.github.io/BlakeLi/';
+const UA = navigator.userAgent;
+const isIOS = /iPad|iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // 新 iPad 自称 Mac
+const isAndroid = /Android/i.test(UA);
+const inApp = /MicroMessenger|\bQQ\/|Weibo|DingTalk|Lark|Feishu|aweme|BytedanceWebview|NewsArticle|xhsdiscover|AlipayClient/i.test(UA);
+const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+let bip = null, installedNow = false;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; if (tab === 'set' && sheet.hidden) render(); });
+addEventListener('appinstalled', () => { bip = null; installedNow = true; toast('已经加到桌面了'); if (tab === 'set') render(); });
 const thisMonth = () => { const d = new Date(); return S.ymd(new Date(d.getFullYear(), d.getMonth(), 1)); };
 let calMonth = thisMonth(), calSel = '';
 const hasSample = () => state.tasks.some(t => t.sample) || state.events.some(e => e.sample) || state.habits.some(h => h.sample) || state.odds.some(o => o.sample);
@@ -373,9 +387,63 @@ function applyTheme() {
   const dark = st.palette === 'blue' ? '#0b1424' : '#1a1411';
   $$('meta[name=theme-color]').forEach(m => { const isDark = /dark/.test(m.getAttribute('media') || ''); m.setAttribute('content', st.appearance === 'light' ? '#ffffff' : st.appearance === 'dark' ? dark : isDark ? dark : '#ffffff'); });
 }
+function installGroup() {
+  if (standalone()) return '';
+  if (installedNow) return '<div class="grp inst"><h3>已经加到桌面了</h3><p>以后从桌面上的「排好」图标打开：全屏显示，不联网也能用。</p></div>';
+  return `<div class="grp inst"><h3>添加到桌面</h3><p>像 App 一样从桌面打开：全屏显示，不联网也能用。</p><button type="button" class="pri" data-install>${bip ? '一键添加到桌面' : '添加到桌面'}</button></div>`;
+}
+const SHARE_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>';
+const MENU_I = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const ADD_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+async function doInstall() {
+  if (BUILD !== 'pwa') return installSheet('art');
+  if (bip) { // 安卓 / 电脑 Chrome、Edge：直接弹系统的安装框
+    const e = bip; bip = null;
+    try { await e.prompt(); const r = await e.userChoice; if (r && r.outcome === 'accepted') installedNow = true; } catch (x) {}
+    return render();
+  }
+  installSheet(inApp ? 'inapp' : isIOS ? (/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(UA) ? 'iosother' : 'ios') : isAndroid ? 'android' : /Macintosh/.test(UA) && /Version\/[\d.]+.*Safari/.test(UA) ? 'mac' : 'desk');
+}
+function installSheet(kind) {
+  const step = (t, sub) => `<li><span class="n"></span><div>${t}${sub ? `<small>${sub}</small>` : ''}</div></li>`;
+  const urlRow = `<div class="urlrow"><input class="in" id="i-url" readonly value="${APP_URL}" aria-label="排好的网址"><button type="button" class="sec2" id="i-copy">复制网址</button></div>`;
+  const S = {
+    ios: ['在 Safari 里，三步加到桌面', [
+      step(`点分享按钮 ${SHARE_I}`, '在屏幕底部，iPad 在右上角。新版 iOS 先点右下角的「···」，再点「分享」'),
+      step(`点「添加到主屏幕」 ${ADD_I}`, '没看到就往下多滑一点'),
+      step('点右上角的「添加」', '如果有「作为网页 App 打开」的开关，保持打开')], ''],
+    iosother: ['加到桌面', [
+      step(`点地址栏旁边的分享按钮 ${SHARE_I}`),
+      step(`点「添加到主屏幕」 ${ADD_I}`, '这个浏览器里没有这一项的话，复制下面的网址，用 Safari 打开再加')], urlRow],
+    inapp: ['先换到浏览器里打开', [
+      step('点右上角的「···」'),
+      step(`选「${isIOS ? '在 Safari 中打开' : '在浏览器打开'}」`, '微信、QQ、抖音里的网页装不到桌面'),
+      step('打开以后，到「设置」里再点一次「添加到桌面」')], urlRow],
+    android: ['加到桌面', [
+      step(`点浏览器的菜单 ${MENU_I}`, '一般在右上角，有的浏览器在底部（≡）'),
+      step('选「添加到主屏幕」「添加到桌面」或「安装应用」'),
+      step('点「添加」，桌面上就有排好了', '点了没反应：到手机「设置 → 应用 → 这个浏览器 → 权限」，打开「桌面快捷方式」')], ''],
+    mac: ['加到程序坞', [step('点屏幕顶部菜单栏的「文件」'), step('选「添加到程序坞」')], ''],
+    desk: ['装到电脑上', [step('点地址栏右边的安装图标，或者浏览器的菜单'), step('选「安装排好」或「将此网站作为应用安装」')], ''],
+    art: ['先在手机浏览器里打开', [], '<p class="hint" style="font-size:15px">这里是 Claude 里的试用版，装不到桌面。用手机浏览器打开下面的网址，再到「设置」里点「添加到桌面」。</p>' + urlRow]
+  }[kind];
+  openSheet(`<div class="grab"></div><h2>${S[0]}</h2>${S[1].length ? `<ol class="isteps">${S[1].join('')}</ol>` : ''}${S[2]}
+  ${kind === 'art' ? '' : '<p class="hint" style="margin-top:18px">第一次打开要连得上 github.io（国内有时要开梯子）；装好以后，不联网也能打开和使用。</p>'}
+  <button type="button" class="pri" id="i-ok" style="margin-top:18px">知道了</button>`, pn => {
+    pn.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'i-ok') return closeSheet();
+      if (b.id === 'i-copy') {
+        const inp = $('#i-url', pn);
+        const fallback = () => { try { inp.focus(); inp.select(); inp.setSelectionRange(0, 999); toast('网址已选中，长按复制'); } catch (x) {} };
+        try { navigator.clipboard.writeText(APP_URL).then(() => toast('网址已复制'), fallback); } catch (x) { fallback(); }
+      }
+    };
+  });
+}
 function viewSet() {
   const st = state.settings;
-  return `<div class="grp"><h3>什么时候排任务</h3><p>任务只排进这些时间段。上班这类时间用「固定安排」挡掉；某一天不一样，到「今天」页点「改今天」。</p><div data-wins="def">${winRows(st.windows)}</div><button type="button" class="link" data-addwin="def">+ 添加时间段</button><p class="err" id="win-err"></p>
+  return `${installGroup()}<div class="grp"><h3>什么时候排任务</h3><p>任务只排进这些时间段。上班这类时间用「固定安排」挡掉；某一天不一样，到「今天」页点「改今天」。</p><div data-wins="def">${winRows(st.windows)}</div><button type="button" class="link" data-addwin="def">+ 添加时间段</button><p class="err" id="win-err"></p>
     <span class="f">哪几天排</span><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" data-day="${d}" aria-pressed="${!!st.days[d]}">${WDS[d]}</button>`).join('')}</div></div>
   <div class="grp"><h3>怎么排普通任务</h3><div class="opt">
     <button type="button" data-mode="imp" aria-pressed="${st.mode !== 'due'}"><b>重要优先</b><span>先做重要的事；不太重要的任务，排在刚好赶得上截止的位置</span></button>
@@ -884,6 +952,7 @@ $('#view').addEventListener('click', e => {
   if (d.minb) return act(null, () => { state.settings.minBlock = +d.minb; });
   if (d.addwin) { const ws = addWin(rawWins($('[data-wins=def]'))); return applyDefWins(ws); }
   if ('rmwin' in d) { const ws = rawWins($('[data-wins=def]')); ws.splice(+d.rmwin, 1); return applyDefWins(ws); }
+  if ('install' in d) return doInstall();
   if ('export' in d) return openExport();
   if ('import' in d) return openImport();
   if ('clearall' in d) {
