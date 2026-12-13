@@ -133,10 +133,28 @@ function mAnimate(v1, c1) {
   mtw = requestAnimationFrame(step);
 }
 
-function drawMap() {
-  if (!plane.isConnected) return;
+/* 每次重新排程后调用：清掉旧的计算结果，按新的空闲时间重建 */
+function prepMap() {
   fcache = {}; freeCache = {}; slotDay = {};
   for (const [s0, e0] of P.slots || []) for (let s = s0; s < e0;) { const k = dayOf(s), e = Math.min(e0, dStart(k + 1)); (slotDay[k] = slotDay[k] || []).push([s, e]); s = e; }
+  readPal();
+}
+/* 现在这一刻某件事有多急（0 绿 … 1 红），首页的顺序列表和图上用同一套算法 */
+function uNow(kind, id) {
+  const fr = frameAt(0), nx = NX();
+  if (kind === 'task') {
+    const t = byId[id]; if (!t) return 0;
+    const s = xOf(t.created || P.now), e = xOf(S.dueMs(t.dueDate, t.dueTime)), it = fr['task' + id];
+    return urg(nx, Math.min(s, e), e, it ? it.sl : null, nx > e);
+  }
+  const x = sById[id]; if (!x) return 0;
+  const st = x.p.stages.filter(q => q.dueDate && +q.hours > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate)), i = st.findIndex(q => q.id === id);
+  const s = i > 0 ? xOf(S.dueMs(st[i - 1].dueDate)) : xOf(x.p.created || P.now), e = xOf(S.dueMs(x.s.dueDate)), it = fr['stage' + id];
+  return urg(nx, s, e, it ? it.sl : null, nx > e);
+}
+function drawMap() {
+  if (!plane.isConnected) return;
+  prepMap();
   let lo = -30, hi = 45; // 能划到的范围：最早一件事开始前一周 … 最晚截止后一个半月
   state.tasks.forEach(t => { if (!t.doneAt || t.doneAt > P.now - PAST * 864e5) { lo = Math.min(lo, xOf(t.created || P.now) - 7); hi = Math.max(hi, xOf(S.dueMs(t.dueDate, t.dueTime)) + 45); } });
   state.projects.forEach(p => { lo = Math.min(lo, xOf(p.created || P.now) - 7); p.stages.forEach(s => { if (s.dueDate) hi = Math.max(hi, xOf(keyMs(s.dueDate)) + 45); }); });

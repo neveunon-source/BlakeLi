@@ -1,7 +1,7 @@
 /* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
-   DARK = 深色暖橙；DARKT = 深色松青（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
+   DARK = 深色暖橙；DARKT = 深色蓝图（晒图纸）（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
 DARK{color-scheme:dark;--bg:#131110;--ink:#f3eee8;--mut:#a39b92;--line:#2a2623;--line2:#3b3632;--card:#1e1b18;--field:#2a2622;--inbg:#2a2622;--sheet:#1e1b18;--tabbg:rgba(26,23,20,.94);--segon:#403a35;--barbg:#3a3430;--barfg:#ff6a2b;--acc:#ff6a2b;--acc-rgb:255,106,43;--hi:#ff5f52;--mid:#ffbf3c;--lo:#8d93a1;--ok:#3fcf78;--bad:#ff7468;--warnbg:#2f1a15;--capbg:linear-gradient(155deg,#2e2019 0%,#1e1b18 62%);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--acc);--prifg:#fff;--fabfg:#fff;--toastacc:#d9480f}
-DARKT{--bg:#0d1413;--ink:#e6f2ee;--mut:#8fa6a0;--line:#1f2e2b;--line2:#2c403c;--card:#142020;--field:#1c2b29;--inbg:#1c2b29;--sheet:#142020;--tabbg:rgba(16,26,25,.94);--segon:#2c423e;--barbg:#2a3d3a;--barfg:#3fd8b8;--acc:#3fd8b8;--acc-rgb:63,216,184;--capbg:linear-gradient(155deg,#0f3a33 0%,#142020 62%);--prifg:#04221c;--fabfg:#04221c;--toastacc:#0b7a6c;--warnbg:#2f1a17}
+DARKT{--bg:#0b1424;--ink:#e6eefb;--mut:#8fa1bd;--line:#1b2940;--line2:#283a57;--card:#111e33;--field:#172742;--inbg:#172742;--sheet:#111e33;--tabbg:rgba(13,22,38,.94);--segon:#26395a;--barbg:#22344f;--barfg:#5b9dff;--acc:#5b9dff;--acc-rgb:91,157,255;--capbg:linear-gradient(155deg,#132f5c 0%,#111e33 62%);--prifg:#04122a;--fabfg:#04122a;--toastacc:#1d5fd1;--warnbg:#2a1a1f}
 DARK body{background:radial-gradient(150% 440px at 50% -80px,rgba(var(--acc-rgb),.22),rgba(var(--acc-rgb),0) 72%) no-repeat,var(--bg)}
 DARK .cap{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.16)}
 DARK .row,DARK .item{background:var(--card);border-bottom:0;border-radius:16px;margin-top:8px}
@@ -22,4 +22,7 @@ DARK .note{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),
 DARK .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
 DARK .nxc{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
 DARK .plane{box-shadow:inset 0 0 0 1px var(--line)}
-DARKT .nxc{background:linear-gradient(160deg,#0f3a33 0%,var(--card) 70%)}
+DARKT .nxc{background:linear-gradient(160deg,#132f5c 0%,var(--card) 70%)}
+DARK .orow.first{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
+DARKT .orow.first{background:linear-gradient(160deg,#132f5c 0%,var(--card) 70%)}
+DARK .hchip{background:var(--card)}
