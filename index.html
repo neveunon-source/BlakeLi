@@ -413,6 +413,9 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 .orow.stray{grid-template-columns:28px minmax(0,1fr);min-height:56px}
 .sheet .pcard,.panel .pcard{margin-top:0}
 .panel .pcard .psum{display:none}
+/* 3.6：按小时看 */
+.plane svg text.bl{font-size:11px;font-weight:700;fill:var(--ink);fill-opacity:.75;stroke-width:3px}
+.plane svg text.evl{font-size:11px;font-weight:600}
 
 /* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
    :root[data-mode=dark] = 深色暖橙；:root[data-mode=dark][data-pal=blue] = 深色蓝图（晒图纸）（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
@@ -1197,7 +1200,7 @@ function viewSet() {
     <div class="setrow"><span>配色</span><div class="palrow">${PALS.map(([k, l, , c]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div></div>
   <div class="grp sm"><h3>备份</h3><p>数据只保存在这台设备上。换手机或清理浏览器数据之前，先导出一份。</p><div class="acts"><button type="button" class="sec2" data-export>导出备份</button><button type="button" class="sec2" data-import>导入备份</button></div></div>
   <div class="grp sm"><h3>数据</h3><div class="acts">${hasSample() ? '<button type="button" class="sec2" data-clearsample>清除示例</button>' : ''}<button type="button" class="sec2 del" data-clearall>清空全部</button></div></div>
-  <p class="ver">排好 第 3.5 版</p>`;
+  <p class="ver">排好 第 3.6 版</p>`;
 }
 const VIEWS = { today: viewToday, cal: viewCal, set: viewSet };
 function render() {
@@ -1773,11 +1776,14 @@ function tick(btn) {
    会跑的点在「现在」这条竖线和横线相交的地方：时间往前走，点就沿着自己的线往右滑；
    滑过截止还没做完，后面拖一段红线。按住「现在」顶上的把手往右拖，看一直不动手会怎样；往左拖回看过去。
    缩放像看照片：双指捏合整体放大缩小，单指左右划在时间上前后移动（带惯性），放大后才能上下移动。
+   时间能一直放大到一屏 6 小时；上下最多放大 4 倍，再捏只放大时间。双击空白处：放大到那一天（按小时看），再双击缩回去。
+   放大到按小时看时，线上会长出粗的一段：那是排好去做这件事的时间；灰底是不排事的时间（休息、固定安排）。
+   线的粗细按屏幕像素画，不会跟着放大变粗。
    颜色看「还能拖几天」：从截止往前倒着数真正空着的时间，攒够要做的量的那天就是最晚开工日。 */
 const MM = { l: 24, r: 12, t: 34, b: 30 };
 const RC = { ok: 'var(--ok)', warn: 'var(--mid)', bad: 'var(--hi)' };
 const riskOf = (over, sl) => over || sl < 0 ? 'bad' : sl < 1 ? 'warn' : 'ok';
-const BASE = 21, KMIN = .25, KMAX = 4, PAST = 60;
+const BASE = 21, KMIN = .25, KMAX = 84, KY = 4, PAST = 60; // KMAX：一屏最少 6 小时；KY：上下最多放大 4 倍
 let PAL = [[22, 163, 74], [233, 161, 0], [229, 55, 44]];
 const hexRgb = h => { h = String(h).trim().replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return isNaN(n) ? null : [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 function readPal() { const cs = getComputedStyle(document.documentElement); PAL = ['--ok', '--mid', '--hi'].map((v, i) => hexRgb(cs.getPropertyValue(v)) || PAL[i]); }
@@ -1794,11 +1800,11 @@ mapEl.innerHTML = '<div class="plane"><svg aria-hidden="true"></svg><span class=
 const plane = $('.plane', mapEl), msvg = $('svg', mapEl), park = $('.park', mapEl), mreset = $('.mreset', mapEl), ghost = $('.ghost', mapEl);
 const tcur = $('.tcur', mapEl), tpill = $('.tpill', mapEl), rinfo = $('.rinfo', mapEl);
 let view = null, oddOpen = false, mtw = 0, inert = 0, PW = 0, PH = 0, C = null, follow = true, XMIN = -30, XMAX = 45;
-let fcache = {}, freeCache = {}, slotDay = {};
+let fcache = {}, freeCache = {}, slotDay = {}, blk = {};
 const dotEls = {}, oddEls = {};
 const NX = () => (P.now - sod(P.now)) / 864e5;           // 现在在今天里的位置（0–1）
 const xOf = ms => (ms - sod(P.now)) / 864e5;             // 时刻 → 横轴上的天数
-const xs = () => BASE / view.k, ys = () => Math.min(1, 1 / view.k);
+const xs = () => BASE / view.k, ys = () => 1 / view.ky;
 const mX = t => MM.l + (t - view.x0) / xs() * PW;
 const mY = i => MM.t + (view.y0 + ys() - i) / ys() * PH;
 const invX = px => view.x0 + (px - MM.l) / PW * xs();
@@ -1880,15 +1886,15 @@ function frameAt(d) {
 const frameFor = c => c >= NX() && c < 1 ? frameAt(0) : frameAt(Math.floor(c) === 0 ? 0 : Math.floor(c));
 
 /* 视图：k 是放大倍数（1 = 看 21 天、全部重要程度），像看照片一样整体缩放 */
-function defView() { return mClamp({ k: 1, x0: NX() - 6.5, y0: 0 }); } // 现在落在左边三分之一处：左边放名字，右边看还剩多少天
+function defView() { return mClamp({ k: 1, ky: 1, x0: NX() - 6.5, y0: 0 }); } // 现在落在左边三分之一处：左边放名字，右边看还剩多少天
 function mClamp(v) {
-  v.k = Math.min(KMAX, Math.max(KMIN, v.k));
-  const w = BASE / v.k, h = Math.min(1, 1 / v.k);
+  v.k = Math.min(KMAX, Math.max(KMIN, v.k)); v.ky = Math.min(KY, Math.max(1, v.ky || 1));
+  const w = BASE / v.k, h = 1 / v.ky;
   v.x0 = Math.max(XMIN, Math.min(XMAX - w, v.x0));
   v.y0 = Math.max(0, Math.min(1 - h, v.y0));
   return v;
 }
-const atHome = () => follow && Math.abs(view.k - 1) < .01 && Math.abs(view.x0 - defView().x0) < .5 && view.y0 < .005;
+const atHome = () => follow && Math.abs(view.k - 1) < .01 && Math.abs(view.ky - 1) < .01 && Math.abs(view.x0 - defView().x0) < .5 && view.y0 < .005;
 function mAnimate(v1, c1) {
   cancelAnimationFrame(mtw); cancelAnimationFrame(inert);
   const v0 = Object.assign({}, view), c0 = C, t0 = performance.now();
@@ -1896,7 +1902,7 @@ function mAnimate(v1, c1) {
   plane.classList.add('live');
   const step = t => {
     const q = Math.min(1, (t - t0) / 320), e = 1 - (1 - q) ** 3;
-    view = { k: v0.k + (v1.k - v0.k) * e, x0: v0.x0 + (v1.x0 - v0.x0) * e, y0: v0.y0 + (v1.y0 - v0.y0) * e };
+    view = { k: v0.k + (v1.k - v0.k) * e, ky: v0.ky + (v1.ky - v0.ky) * e, x0: v0.x0 + (v1.x0 - v0.x0) * e, y0: v0.y0 + (v1.y0 - v0.y0) * e };
     if (c1 != null) C = c0 + (c1 - c0) * e;
     mDraw();
     if (q < 1) mtw = requestAnimationFrame(step); else { view = v1; if (c1 != null) C = c1; mDraw(); plane.classList.remove('live'); }
@@ -1906,7 +1912,8 @@ function mAnimate(v1, c1) {
 
 /* 每次重新排程后调用：清掉旧的计算结果，按新的空闲时间重建 */
 function prepMap() {
-  fcache = {}; freeCache = {}; slotDay = {};
+  fcache = {}; freeCache = {}; slotDay = {}; blk = {};
+  for (const b of P.blocks || []) if (b.kind === 'task' || b.kind === 'stage') (blk[b.kind + b.id] = blk[b.kind + b.id] || []).push([b.s, b.e]); // 排好去做的时段
   for (const [s0, e0] of P.slots || []) for (let s = s0; s < e0;) { const k = dayOf(s), e = Math.min(e0, dStart(k + 1)); (slotDay[k] = slotDay[k] || []).push([s, e]); s = e; }
   readPal();
 }
@@ -1951,6 +1958,59 @@ function mLines() {
   }
   return out;
 }
+/* 不排事的时间：可用时段以外 + 固定安排 + 固定时间的每日计划，画成灰底；固定安排的名字收进 labs，写在图顶上 */
+function offTime(hf, cx, labs) {
+  let o = '';
+  for (let k = Math.floor(view.x0); k <= view.x0 + xs(); k++) {
+    const day = new Date(dStart(k)), a0 = dStart(k), a1 = dStart(k + 1);
+    const wins = S.merge(S.windowsFor(day, state.settings).map(w => [S.at(day, S.hm(w.s)), S.at(day, S.hm(w.e))]));
+    const busy = S.eventsOn(day, state.events).map(x => ({ s: x.s, e: x.e, t: x.ev.title }));
+    state.habits.forEach(h => { if (h.kind === 'fixed' && h.time && S.habitActive(h, day)) { const a = S.at(day, S.hm(h.time)); busy.push({ s: a, e: a + h.mins * 6e4, t: h.title }); } });
+    const band = (a, b, op) => { const p = cx(mX(xOf(a))), q = cx(mX(xOf(b))); return q - p > .5 ? `<rect x="${p.toFixed(1)}" y="${MM.t}" width="${(q - p).toFixed(1)}" height="${PH}" fill="var(--mut)" fill-opacity="${(op * hf).toFixed(3)}"/>` : ''; };
+    for (const [a, b] of S.subtract([[a0, a1]], wins)) o += band(a, b, .07);
+    for (const b of busy) {
+      o += band(b.s, b.e, .12);
+      const p = cx(mX(xOf(b.s))), q = cx(mX(xOf(b.e)));
+      if (q - p >= 6 && hf > .5) labs.push({ x: (p + q) / 2, t: trunc(b.t, 5) });
+    }
+  }
+  return o;
+}
+/* 按小时看时的刻度：每 1/2/3/6/12 小时一条线；每天的名字（今天/明天/12/15）贴在那天露出来的那段中间，小时数字给它让位 */
+function hourAxis(ppd, d0, H, x0, x1, grid) {
+  const hs = [1, 2, 3, 6, 12].find(n => n * ppd / 24 >= 42) || 12, k0 = Math.floor(view.x0), k1 = Math.floor(view.x0 + xs());
+  let ax = ''; const dl = [];
+  for (let k = k0; k <= k1; k++) {
+    const a = Math.max(x0, mX(k)), b = Math.min(x1, mX(k + 1)), xm = mX(k);
+    if (xm > x0 && xm < x1) grid(`<line x1="${xm.toFixed(1)}" y1="${MM.t}" x2="${xm.toFixed(1)}" y2="${MM.t + PH}" stroke="var(--line2)" stroke-width="1.5"/>`);
+    if (b - a < 34) continue;
+    const xc = Math.min(Math.max(mX(k + .5), a + 22), b - 22), d = new Date(addDays(d0, k));
+    dl.push(xc);
+    ax += `<text x="${xc.toFixed(1)}" y="${H - 9}" text-anchor="middle" style="fill:${k === 0 ? 'var(--acc)' : 'var(--ink)'};font-weight:700">${k === 0 ? '今天' : k === 1 ? '明天' : k === -1 ? '昨天' : `${d.getMonth() + 1}/${d.getDate()}`}</text>`;
+  }
+  for (let k = k0; k <= k1; k++) for (let h = hs; h < 24; h += hs) {
+    const x = mX(k + h / 24); if (x <= x0 || x >= x1) continue;
+    grid(`<line x1="${x.toFixed(1)}" y1="${MM.t}" x2="${x.toFixed(1)}" y2="${MM.t + PH}" stroke="var(--line2)" stroke-opacity=".55"/>`);
+    if (x - 18 >= x0 && x + 18 <= x1 && !dl.some(q => Math.abs(q - x) < 44)) ax += `<text x="${x.toFixed(1)}" y="${H - 9}" text-anchor="middle">${h}:00</text>`;
+  }
+  return ax;
+}
+/* 按小时看时，给粗的那段写上名字：写在同一行、粗段的右边（右边没地方就左边），一件事只写一次；
+   会压到点、点的名字、别的粗段或别的名字，就不写 */
+let labBoxes = [];
+function barLabels(bars) {
+  const boxes = labBoxes.concat(bars.map(b => [b.p, b.y - 4, b.q - b.p, 8])), done = new Set(); let o = '';
+  const hit = r => r[0] < MM.l || r[0] + r[2] > MM.l + PW || boxes.some(q => r[0] < q[0] + q[2] && r[0] + r[2] > q[0] && r[1] < q[1] + q[3] && r[1] + r[3] > q[1]);
+  for (const b of bars.slice().sort((u, v) => u.p - v.p)) {
+    if (done.has(b.k)) continue;
+    const txt = trunc(b.t, 6), w = [...txt].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 11.5 : 6.5), 0) + 2;
+    const r = [[b.q + 4, b.y - 6, w, 12], [b.p - 4 - w, b.y - 6, w, 12]].find(c => !hit(c));
+    if (!r) continue;
+    boxes.push(r); done.add(b.k);
+    o += `<text class="bl" x="${(r[0] + 1).toFixed(1)}" y="${(b.y + 4).toFixed(1)}">${esc(txt)}</text>`;
+  }
+  return o;
+}
 function mDraw() {
   const W = plane.clientWidth, H = plane.clientHeight; PW = W - MM.l - MM.r; PH = H - MM.t - MM.b;
   if (PW < 60 || PH < 60) return;
@@ -1961,10 +2021,14 @@ function mDraw() {
   let s = '';
   const tA = cx(mX(0)), tB = cx(mX(1));
   if (tB > tA) s += `<rect x="${tA}" y="${y0}" width="${tB - tA}" height="${PH}" fill="var(--acc)" fill-opacity=".06"/>`;
-  /* 刻度随缩放切换：每天 → 隔几天 → 每周 → 每两周 → 按月；离「今天」太近的让位 */
-  const step = [1, 2, 3, 7, 14].find(n => n * ppd >= 42) || 0, xt = mX(.5);
+  /* 刻度随缩放切换：按月 → 每两周 → 每周 → 隔几天 → 每天 → 每几个小时；离「今天」太近的让位 */
+  const HM = ppd >= 92, step = HM ? 0 : [1, 2, 3, 7, 14].find(n => n * ppd >= 42) || 0, xt = mX(.5);
+  const bf = Math.max(0, Math.min(1, (ppd - 50) / 50)), hf = Math.max(0, Math.min(1, (ppd - 80) / 60)); // 放大时慢慢显出：做事时段、不排事的时间
   let ax = '';
-  for (let k = Math.floor(view.x0); k <= view.x0 + xs() + 1; k++) {
+  const evl = [];
+  if (hf > 0) s += offTime(hf, cx, evl);
+  if (HM) ax += hourAxis(ppd, d0, H, x0, x1, g => { s += g; });
+  else for (let k = Math.floor(view.x0); k <= view.x0 + xs() + 1; k++) {
     const x = mX(k), d = new Date(addDays(d0, k)), mStart = d.getDate() === 1;
     if ((ppd >= 14 || (step ? k % step === 0 : mStart)) && x > x0 && x < x1) s += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="var(--line2)" stroke-opacity=".55"/>`;
     if (k === 0) continue;
@@ -1972,12 +2036,17 @@ function mDraw() {
     if (step && k % step === 0) { const xc = step === 1 ? mX(k + .5) : x, wl = step === 1 ? 20 : 0, wr = step === 1 ? 20 : 42; if (xc - wl >= x0 && xc + wr <= W - MM.r) ax += lab(xc, `${d.getMonth() + 1}/${d.getDate()}`, step === 1 ? 'middle' : 'start'); }
     else if (!step && mStart && x >= x0 && x + 30 <= W - MM.r) ax += lab(x + 3, `${d.getMonth() + 1}月`, 'start');
   }
-  if (xt - 16 >= x0 && xt + 16 <= W - MM.r) ax += `<text x="${xt}" y="${H - 9}" text-anchor="middle" style="fill:var(--acc);font-weight:700">今天</text>`;
+  if (!HM && xt - 16 >= x0 && xt + 16 <= W - MM.r) ax += `<text x="${xt}" y="${H - 9}" text-anchor="middle" style="fill:var(--acc);font-weight:700">今天</text>`;
   ax += `<text transform="translate(14 ${(y0 + y1) / 2}) rotate(-90)" text-anchor="middle">越往上越重要 →</text>`;
-  if (ys() < .999) ax += `<text x="${x0 + 4}" y="${y0 - 10}">重要程度 ${Math.round(view.y0 * 100)}–${Math.round((view.y0 + ys()) * 100)}%</text>`;
+  { const used = [[mX(C) - 46, mX(C) + 46]]; // 固定安排的名字写在灰底正上方，让开把手、「重要程度」和彼此
+    if (ys() < .999) used.push(mX(C) < W / 2 ? [x1 - 115, x1] : [x0, x0 + 115]);
+    for (const e of evl) { const w = [...e.t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 11.5 : 6.5), 0), a = Math.max(x0, e.x - w / 2), b = a + w;
+      if (b > x1 || used.some(([u, v]) => a < v + 4 && b > u - 4)) continue;
+      used.push([a, b]); ax += `<text class="evl" x="${a.toFixed(1)}" y="${y0 - 8}">${esc(e.t)}</text>`; } }
+  if (ys() < .999) { const rt = mX(C) < W / 2; ax += `<text x="${rt ? x1 - 4 : x0 + 4}" y="${y0 - 10}" text-anchor="${rt ? 'end' : 'start'}">重要程度 ${Math.round(view.y0 * 100)}–${Math.round((view.y0 + ys()) * 100)}%</text>`; } // 放在把手的另一边
   const seg = (a, b, y, c, o, w, dash) => { const p = cx(mX(a)), q = cx(mX(b)); return q - p > .5 ? `<line x1="${p}" y1="${y}" x2="${q}" y2="${y}" stroke="${c}" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round"${dash ? ' stroke-dasharray="3 5"' : ''}/>` : ''; };
   const tick = (x, y, c) => x >= x0 - 4 && x <= x1 + 4 ? `<text x="${x - 5}" y="${y + 5}" style="fill:${c};font-weight:800">✓</text>` : '';
-  const pts = [], lines = mLines();
+  const pts = [], lines = mLines(), bars = [], atNow = Math.abs(C - nx) < .02;
   for (const L of lines) {
     const y = mY(L.imp);
     if (y < y0 - 2 || y > y1 + 2) continue;
@@ -1987,10 +2056,18 @@ function mDraw() {
     if (L.k === 'proj' && it) { const i = L.stages.findIndex(q => q.id === it.id); ss = i > 0 ? xOf(S.dueMs(L.stages[i - 1].dueDate)) : L.s; ee = xOf(S.dueMs(L.stages[i].dueDate)); }
     const u = urg(C, ss, ee, it ? it.sl : null, C > (L.k === 'proj' && it ? ee : L.e)), c = ucol(u);
     if (L.dn != null && L.dn <= C) { const lc = L.dn > L.e ? 'var(--hi)' : 'var(--ok)'; s += seg(L.s, L.dn, y, lc, .3, 3) + tick(mX(L.dn), y, lc); continue; }
-    if (L.s > C) { s += seg(L.s, L.e, y, 'var(--mut)', .4, 2, true); continue; }
+    let bs = ''; // 粗的一段 = 排好去做的时间；不是现在时（拖着看过去未来）淡一点
+    if (bf > 0) for (const [a, b] of blk[L.k === 'proj' ? (it ? 'stage' + it.id : '') : 'task' + L.id] || []) {
+      const p = cx(mX(xOf(a))), q = cx(mX(xOf(b)));
+      if (q - p < 1) continue;
+      bs += `<rect class="mb" x="${p.toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${(q - p).toFixed(1)}" height="8" rx="${Math.min(2.5, (q - p) / 2).toFixed(1)}" fill="${L.s > C ? 'var(--mut)' : c}" fill-opacity="${(.85 * bf * (atNow ? 1 : .4)).toFixed(2)}"/>`;
+      bars.push({ p, q, y, t: L.title, k: L.k + L.id });
+    }
+    if (L.s > C) { s += seg(L.s, L.e, y, 'var(--mut)', .4, 2, true) + bs; continue; }
     s += seg(L.s, Math.min(C, L.e), y, c, .45, 3);
     if (C < L.e) s += seg(C, L.e, y, c, .75, 2, true);
     else s += seg(L.e, C, y, 'var(--hi)', .9, 4);
+    s += bs;
     if (L.k === 'proj') for (const st of L.stages) { const sx = mX(xOf(S.dueMs(st.dueDate))); if (sx > x0 && sx < x1 && xOf(S.dueMs(st.dueDate)) < L.e) s += `<line x1="${sx}" y1="${y - 4}" x2="${sx}" y2="${y + 4}" stroke="var(--mut)" stroke-opacity=".6"/>`; }
     if (L.k === 'proj' && !it) continue; // 项目这会儿没有进行中的阶段
     pts.push({ key: key || 'proj' + L.id, k: L.k === 'proj' ? 'stage' : 'task', id: it ? it.id : L.id, title: it ? it.title : L.title, imp: L.imp, rem: it ? it.rem : (L.rem || 60), risk: u >= .999 ? 'bad' : u >= .5 ? 'warn' : 'ok', over: C > L.e, u, color: c });
@@ -2000,6 +2077,7 @@ function mDraw() {
   msvg.innerHTML = `<defs><clipPath id="mclip"><rect x="${x0}" y="${y0 - 4}" width="${PW}" height="${PH + 8}"/></clipPath></defs><g clip-path="url(#mclip)">${s}</g>${ax}`;
   placeCursor();
   placeDots(pts);
+  if (ppd >= 150 && bars.length) msvg.insertAdjacentHTML('beforeend', barLabels(bars)); // 点和点的名字放好以后再写，避开它们
   renderInfo(pts);
 }
 /* 「现在」竖线和把手；拖出视野时把手贴在边上 */
@@ -2007,8 +2085,9 @@ function placeCursor() {
   const x = mX(C), W = plane.clientWidth, inView = x >= MM.l - 1 && x <= MM.l + PW + 1;
   tcur.style.transform = `translateX(${Math.min(W - 30, Math.max(30, x))}px)`;
   tcur.classList.toggle('out', !inView);
-  const d = Math.floor(C), dt = new Date(dStart(d)), now = Math.abs(C - NX()) < .02;
-  tpill.textContent = now ? '现在' : `${inView ? '' : x < MM.l ? '← ' : ''}${d === 0 ? '今天' : d === 1 ? '明天' : d === -1 ? '昨天' : `${dt.getMonth() + 1}/${dt.getDate()}`}${inView ? '' : x > MM.l ? ' →' : ''}`;
+  const d = Math.floor(C), dt = new Date(dStart(d)), now = Math.abs(C - NX()) < .02, hrs = PW / xs() >= 92;
+  const tm = hrs ? ' ' + hhmm(dStart(0) + Math.round(C * 288) / 288 * 864e5) : ''; // 按小时看时带上几点（5 分钟一格）
+  tpill.textContent = now ? '现在' : `${inView ? '' : x < MM.l ? '← ' : ''}${d === 0 ? (hrs ? '' : '今天') : d === 1 ? '明天' : d === -1 ? '昨天' : `${dt.getMonth() + 1}/${dt.getDate()}`}${tm}${inView ? '' : x > MM.l ? ' →' : ''}`.trim();
   tpill.classList.toggle('now', now);
 }
 /* 标签：先试右边、再左边、再上面；和已放好的标签或别的点重叠就不放（红的、黄的、下一件一定要有名字） */
@@ -2031,6 +2110,7 @@ function placeLabels(items, pos, nxKey) {
     if (!side) continue;
     boxes.push(cand[side]); out[it.key] = { side, txt };
   }
+  labBoxes = boxes.concat(dots.map(d => d.slice(0, 4)));
   return out;
 }
 let openCl = '';
@@ -2175,7 +2255,7 @@ tpill.addEventListener('pointermove', e => {
   if (!tdrag.moved) return;
   const r = plane.getBoundingClientRect();
   C = Math.max(XMIN, Math.min(XMAX, invX(e.clientX - r.left)));
-  follow = Math.abs(C - NX()) < .15; if (follow) C = NX();
+  follow = Math.abs(mX(C) - mX(NX())) < 12; if (follow) C = NX(); // 离「现在」不到 12 像素就吸回去
   mDraw();
 });
 const tEnd = () => {
@@ -2196,6 +2276,17 @@ function bgTap() {
 
 /* 像看照片：双指整体缩放（以两指中间为中心，同时能挪），单指左右划在时间上移动（带惯性）；放大后上下也能挪 */
 let pinch = null, g = null, mpan = null;
+/* 双击空白处：放大到那一天，正好铺满能排事的时段（前后各留半小时），上下不放大；已经放大了就缩回三周 */
+function dblZoom(px) {
+  const t = invX(px);
+  if (view.k < 10) {
+    const k0 = Math.floor(t), ws = S.windowsFor(new Date(dStart(k0)), state.settings);
+    let a = 0, b = 1;
+    if (ws.length) { a = Math.max(0, Math.min(...ws.map(w => S.hm(w.s))) / 1440 - 1 / 48); b = Math.min(1, Math.max(...ws.map(w => S.hm(w.e))) / 1440 + 1 / 48); }
+    mAnimate(mClamp({ k: BASE / (b - a), ky: 1, x0: k0 + a, y0: 0 }));
+  } else mAnimate(mClamp({ k: 1, ky: 1, x0: t - (px - MM.l) / PW * BASE, y0: 0 }));
+}
+let lastTap = null;
 const fling = v => {
   cancelAnimationFrame(inert);
   let last = performance.now();
@@ -2214,7 +2305,7 @@ plane.addEventListener('touchstart', e => {
   if (e.touches.length === 2) {
     e.preventDefault(); g = null;
     const [a, b] = e.touches, r = plane.getBoundingClientRect(), fx = (a.clientX + b.clientX) / 2 - r.left, fy = (a.clientY + b.clientY) / 2 - r.top;
-    pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k: view.k, ax: invX(fx), ay: invY(fy) };
+    pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k: view.k, ky: view.ky, ax: invX(fx), ay: invY(fy) };
     plane.classList.add('live');
   } else if (e.touches.length === 1 && onBg(e)) {
     const t = e.touches[0];
@@ -2225,9 +2316,10 @@ plane.addEventListener('touchmove', e => {
   if (pinch && e.touches.length === 2) {
     e.preventDefault();
     const [a, b] = e.touches, r = plane.getBoundingClientRect(), fx = (a.clientX + b.clientX) / 2 - r.left, fy = (a.clientY + b.clientY) / 2 - r.top;
-    const k = Math.min(KMAX, Math.max(KMIN, pinch.k * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / Math.max(10, pinch.d)));
-    const w = BASE / k, h = Math.min(1, 1 / k);
-    view = mClamp({ k, x0: pinch.ax - (fx - MM.l) / PW * w, y0: pinch.ay - h + (fy - MM.t) / PH * h });
+    const r2 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / Math.max(10, pinch.d);
+    const k = Math.min(KMAX, Math.max(KMIN, pinch.k * r2)), ky = Math.min(KY, Math.max(1, pinch.ky * r2));
+    const w = BASE / k, h = 1 / ky;
+    view = mClamp({ k, ky, x0: pinch.ax - (fx - MM.l) / PW * w, y0: pinch.ay - h + (fy - MM.t) / PH * h });
     mDraw(); return;
   }
   if (!g || e.touches.length !== 1) return;
@@ -2236,11 +2328,15 @@ plane.addEventListener('touchmove', e => {
   if (g.lock !== 'h' && g.lock !== 'v') return;
   if (e.cancelable) e.preventDefault();
   const now = performance.now(); g.vx = .7 * g.vx + .3 * ((t.clientX - g.lx) / Math.max(1, now - g.lt)); g.lx = t.clientX; g.lt = now;
-  view = mClamp({ k: view.k, x0: g.x0 - dx / PW * xs(), y0: ys() < .999 ? g.y0 + dy / PH * ys() : 0 });
+  view = mClamp({ k: view.k, ky: view.ky, x0: g.x0 - dx / PW * xs(), y0: ys() < .999 ? g.y0 + dy / PH * ys() : 0 });
   plane.classList.add('live'); mDraw();
 }, { passive: false });
 plane.addEventListener('touchend', e => {
-  if (g && !g.lock && !e.touches.length && Date.now() - g.at < 500) { const t = e.changedTouches[0]; e.preventDefault(); bgTap(t.clientX, t.clientY); }
+  if (g && !g.lock && !e.touches.length && Date.now() - g.at < 500) {
+    const t = e.changedTouches[0], r = plane.getBoundingClientRect(); e.preventDefault(); bgTap(t.clientX, t.clientY);
+    if (lastTap && Date.now() - lastTap.at < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) { lastTap = null; dblZoom(t.clientX - r.left); }
+    else lastTap = { at: Date.now(), x: t.clientX, y: t.clientY };
+  }
   else if (g && g.lock && Math.abs(g.vx) > .25 && performance.now() - g.lt < 80) fling(g.vx);
   if (e.touches.length < 2) pinch = null;
   if (!e.touches.length) { g = null; plane.classList.remove('live'); mDraw(); }
@@ -2250,9 +2346,9 @@ plane.addEventListener('wheel', e => {
   const r = plane.getBoundingClientRect(), fx = e.clientX - r.left, fy = e.clientY - r.top;
   if (e.ctrlKey) {
     e.preventDefault();
-    const ax = invX(fx), ay = invY(fy), k = Math.min(KMAX, Math.max(KMIN, view.k * Math.exp(-e.deltaY * .01))), w = BASE / k, h = Math.min(1, 1 / k);
-    view = mClamp({ k, x0: ax - (fx - MM.l) / PW * w, y0: ay - h + (fy - MM.t) / PH * h }); mDraw();
-  } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); view = mClamp({ k: view.k, x0: view.x0 + e.deltaX / PW * xs(), y0: view.y0 }); mDraw(); }
+    const f = Math.exp(-e.deltaY * .01), ax = invX(fx), ay = invY(fy), k = Math.min(KMAX, Math.max(KMIN, view.k * f)), ky = Math.min(KY, Math.max(1, view.ky * f)), w = BASE / k, h = 1 / ky;
+    view = mClamp({ k, ky, x0: ax - (fx - MM.l) / PW * w, y0: ay - h + (fy - MM.t) / PH * h }); mDraw();
+  } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); view = mClamp({ k: view.k, ky: view.ky, x0: view.x0 + e.deltaX / PW * xs(), y0: view.y0 }); mDraw(); }
 }, { passive: false });
 plane.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'mouse' || !onBg(e)) return;
@@ -2266,9 +2362,10 @@ plane.addEventListener('pointermove', e => {
   if (Math.hypot(dx, dy) > 4) mpan.moved = true;
   if (!mpan.moved) return;
   plane.classList.add('live');
-  view = mClamp({ k: view.k, x0: mpan.x0 - dx / PW * xs(), y0: ys() < .999 ? mpan.y0 + dy / PH * ys() : 0 }); mDraw();
+  view = mClamp({ k: view.k, ky: view.ky, x0: mpan.x0 - dx / PW * xs(), y0: ys() < .999 ? mpan.y0 + dy / PH * ys() : 0 }); mDraw();
 });
 plane.addEventListener('pointerup', e => { if (!mpan) return; const m = mpan; mpan = null; plane.classList.remove('live'); if (!m.moved) bgTap(e.clientX, e.clientY); else mDraw(); });
+plane.addEventListener('dblclick', e => { if (e.pointerType === 'touch' || !onBg(e) || (lastTap && Date.now() - lastTap.at < 1000)) return; dblZoom(e.clientX - plane.getBoundingClientRect().left); });
 park.addEventListener('click', () => { if (!state.odds.length) return openOdd(); oddOpen = !oddOpen; park.classList.toggle('on', oddOpen); placeOdd(); });
 rinfo.addEventListener('click', e => { if (e.target.closest('.rnow')) { follow = true; mAnimate(defView(), NX()); } });
 const mro = new ResizeObserver(() => { if (plane.isConnected && P && view) mDraw(); });

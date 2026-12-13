@@ -81,6 +81,14 @@ const OLD = { v: 2, tasks: [
   await shot(page, '5-old');
   // 其它页面不报错
   for (const t of ['cal', 'set', 'today']) { await page.click(`.tabs [data-tab=${t}]`); await page.waitForTimeout(150); }
+  // 3.6 按小时看：双击今天
+  { await page.click('.tabs [data-tab=today]'); await page.waitForTimeout(200);
+    const b = await page.$eval('.plane', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+    const tx = await page.evaluate(() => { const t = [...document.querySelectorAll('.plane svg > text')].find(e => e.textContent === '今天'); const r = t.getBoundingClientRect(); return r.left + r.width / 2; });
+    await page.mouse.dblclick(tx, b.y + b.h * .92); await page.waitForTimeout(600);
+    log.push('双击今天：刻度=' + (await page.$$eval('.plane svg > text', a => a.map(e => e.textContent).join(' '))) + ' 粗段=' + (await page.$$eval('.plane svg rect.mb', a => a.length)));
+    await page.mouse.dblclick(tx, b.y + b.h * .92); await page.waitForTimeout(600);
+    log.push('再双击：刻度=' + (await page.$$eval('.plane svg > text', a => a.map(e => e.textContent).join(' ')))); }
   log.push('标签页：' + (await page.$$eval('.tabs button', a => a.map(e => e.textContent.trim()).join('、'))));
   // 3.5 开始 → 截止
   const T0 = '2026-12-12T10:05:00+08:00';
