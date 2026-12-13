@@ -217,7 +217,7 @@ function nextCard() {
   const nx = P.next, now = P.now;
   if (!nx) {
     const any = state.tasks.some(t => !t.doneAt) || state.projects.length || state.habits.length;
-    return `<div class="nxc"><span class="k">下一件</span><b>${any ? '暂时没有要做的事' : '还没有安排'}</b><p>${any ? '这一周排好的都做完了。' : '在下面的图上点一下，或者点右下角的 +，加一件事。'}${state.odds.length ? `有空可以清一清零碎事（${state.odds.length} 件）。` : ''}</p></div>`;
+    return `<div class="nxc"><span class="k">下一件</span><b>${any ? '暂时没有要做的事' : '还没有安排'}</b><p>${any ? '这一周排好的都做完了。' : '点右下角的 + 加一件事。'}${state.odds.length ? `有空可以清一清零碎事（${state.odds.length} 件）。` : ''}</p></div>`;
   }
   const { D, b } = nx, len = b.e - b.s, cur = b.s <= now + 6e4;
   const when = cur ? `现在 → ${hhmm(b.e)}` : `${D.key === P.today ? '' : relDay(b.s, now) + ' '}${hhmm(b.s)} 开始`;
@@ -260,7 +260,7 @@ function viewToday() {
   const rows = rowsFor(D, true);
   const anything = state.tasks.some(t => !t.doneAt) || state.habits.length || state.projects.length;
   if (rows) h += rows;
-  else if (!anything) h += '<div class="empty"><b>还没有安排</b>在上面的图上点一下，或者点右下角的 +。</div>';
+  else if (!anything) h += '<div class="empty"><b>还没有安排</b>点右下角的 + 添加。</div>';
   else if (avail) h += '<div class="empty"><b>今天没有要做的事</b>可以休息一下。</div>';
   const hasJob = D && D.blocks.some(b => b.kind !== 'event' && b.kind !== 'fhabit' && b.e > now);
   if (!hasJob) {
@@ -460,15 +460,17 @@ function openTask(id, pre) {
   const t = id ? byId[id] : null;
   const f = t ? Object.assign({}, t) : Object.assign({ title: '', mins: 60, imp: .55, dueDate: offYmd(1), dueTime: '', split: true }, pre || {});
   const std = IMPS.some(([, v]) => Math.abs(v - f.imp) < .005);
-  const DUR = [15, 30, 45, 60, 90, 120, 180];
-  const QUICK = [['今天', offYmd(0)], ['明天', offYmd(1)], ['后天', offYmd(2)], ['下周一', nextMonYmd()], ['一周后', offYmd(7)]];
+  // 时长尺的刻度：短的地方细，长的地方粗（5 分钟到 20 小时）
+  const DUR = [5, 10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360, 420, 480, 600, 720, 900, 1200];
+  const near = m => DUR.reduce((bi, v, i) => Math.abs(v - m) < Math.abs(DUR[bi] - m) ? i : bi, 0);
+  const feel = m => m <= 15 ? '顺手的事' : m <= 45 ? '一小会儿' : m <= 90 ? '一节课' : m <= 180 ? '半个下午' : m <= 300 ? '大半天' : m <= 480 ? '一整天' : '要分好几次';
+  const QUICK = [['今天', offYmd(0)], ['明天', offYmd(1)], ['后天', offYmd(2)], ['下周一', nextMonYmd()], ['一周后', offYmd(7)]].filter((q, i, a) => a.findIndex(z => z[1] === q[1]) === i); // 周日时「下周一」就是明天，只留一个
   openSheet(`<div class="grab"></div>${t ? `<h2>编辑任务</h2><p class="hint">${planLine(t)}</p>` : addSeg('task')}
   <label class="f" for="f-title">做什么</label><input class="in" id="f-title" maxlength="60" placeholder="比如：剪辑新视频" value="${esc(f.title)}" autocomplete="off">
-  ${pre && pre.fromMap ? '<p class="hint">截止日期和重要程度按你在图上点的位置填好了。</p>' : ''}
-  <span class="f">${t ? '还需要多久' : '需要多久'}</span>
-  <div class="chips" id="f-durs">${DUR.map(m => `<button type="button" data-m="${m}">${durShort(m)}</button>`).join('')}</div>
-  <div class="hm"><input class="in" id="f-h" type="number" inputmode="numeric" min="0" max="99" value="${Math.floor(f.mins / 60)}" aria-label="小时"><span>小时</span><input class="in" id="f-m" type="number" inputmode="numeric" min="0" max="59" value="${f.mins % 60}" aria-label="分钟"><span>分钟</span></div>
-  ${t ? `<div class="chips minus"><span class="hint" style="margin:0">已经做了一部分：</span>${[15, 30, 60].map(m => `<button type="button" data-minus="${m}">减 ${durShort(m)}</button>`).join('')}</div>` : ''}
+  <label class="f" for="f-dur">${t ? '还需要多久' : '需要多久'}</label>
+  <div class="dur"><div class="durv"><b id="f-durv"></b><span id="f-durf"></span></div>
+    <input id="f-dur" class="durr" type="range" min="0" max="${DUR.length - 1}" step="1" value="${near(f.mins)}" aria-label="需要多久">
+    <div class="durt"><span>5分</span><span>1小时</span><span>4小时</span><span>20小时</span></div></div>
   <span class="f">重要程度</span>
   <div class="seg imp" id="f-imp" role="group" aria-label="重要程度">${IMPS.map(([l, v]) => `<button type="button" class="${impC(v)}" data-impv="${v}" aria-pressed="${Math.abs(v - f.imp) < .005}">${l}</button>`).join('')}${std ? '' : `<button type="button" class="${impC(f.imp)}" data-impv="${f.imp}" aria-pressed="true">${Math.round(f.imp * 100)}%</button>`}</div>
   <p class="hint">在首页的图上，竖着拖动圆点可以细调。</p>
@@ -482,23 +484,24 @@ function openTask(id, pre) {
   <p class="err" id="f-err"></p>
   <button type="button" class="pri" id="f-save">${t ? '保存' : '添加'}</button>
   ${t ? '<div class="acts"><button type="button" class="sec2" id="f-finish">整个完成</button><button type="button" class="sec2 del" id="f-del">删除</button></div>' : ''}`, p => {
-    const H = $('#f-h', p), M = $('#f-m', p), D = $('#f-date', p), TM = $('#f-time', p), err = $('#f-err', p);
-    const total = () => (parseInt(H.value, 10) || 0) * 60 + (parseInt(M.value, 10) || 0);
+    const R = $('#f-dur', p), D = $('#f-date', p), TM = $('#f-time', p), err = $('#f-err', p);
+    let mins0 = Math.max(5, Math.round(f.mins) || 60), moved = false; // 没拖过就保留原来的精确时长（比如 37 分钟）
+    const total = () => moved ? DUR[+R.value] : mins0;
     const sync = () => {
       const m = total();
-      $$('#f-durs button', p).forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m));
+      $('#f-durv', p).textContent = durM(m); $('#f-durf', p).textContent = feel(m);
+      R.style.setProperty('--p', (+R.value / (DUR.length - 1) * 100) + '%');
+      R.setAttribute('aria-valuetext', durM(m));
       $$('#f-quick button', p).forEach(b => b.setAttribute('aria-pressed', b.dataset.d === D.value));
       $('#f-th', p).innerHTML = TM.value ? '<button type="button" class="link" id="f-clr" style="min-height:32px">去掉具体时间</button>' : '不选时间，就是当天结束前。';
     };
-    const setTotal = m => { H.value = Math.floor(m / 60); M.value = m % 60; sync(); };
     sync();
+    R.addEventListener('input', () => { moved = true; });
     p.oninput = sync; p.onchange = sync;
     p.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       const d = b.dataset;
       if (d.kind && d.kind !== 'task') return openKind(d.kind);
-      if (d.m) return setTotal(+d.m);
-      if (d.minus) { const left = total() - +d.minus; setTotal(Math.max(0, left)); err.textContent = left <= 0 ? '剩余时间为 0，可以直接点「整个完成」' : ''; return; }
       if (d.impv) return $$('#f-imp button', p).forEach(x => x.setAttribute('aria-pressed', x === b));
       if (d.d) { D.value = d.d; return sync(); }
       if (b.id === 'f-clr') { TM.value = ''; return sync(); }

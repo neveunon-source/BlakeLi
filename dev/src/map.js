@@ -325,7 +325,7 @@ function placeDots(items) {
 }
 function renderInfo(items) {
   const now = Math.abs(C - NX()) < .02, back = atHome() ? '' : '<button type="button" class="rnow">回到今天</button>';
-  if (now) { rinfo.innerHTML = `<span><i class="lgg"></i>越接近截止越红</span>${back || '<span class="tip">点空白处加一件事</span>'}`; return; }
+  if (now) { rinfo.innerHTML = `<span><i class="lgg"></i>越接近截止越红</span>${back}`; return; }
   const d = Math.floor(C), dt = new Date(dStart(d)), bad = items.filter(it => it.risk === 'bad').length;
   const when = `${d === 0 ? '今天' : d === 1 ? '明天' : d === -1 ? '昨天' : d > 0 ? `${d} 天后` : `${-d} 天前`} ${dt.getMonth() + 1}/${dt.getDate()}`;
   rinfo.innerHTML = `<span><b>${when}</b> · ${C > NX() ? (bad ? `不动手的话 <em>${bad} 件来不及</em>` : '不动手也都来得及') : '按当时的记录推算'}</span>${back}`;
@@ -399,15 +399,10 @@ tpill.addEventListener('pointerup', tEnd); tpill.addEventListener('pointercancel
 tpill.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
 tpill.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); C = Math.max(XMIN, Math.min(XMAX, Math.floor(C) + (e.key === 'ArrowLeft' ? -1 : 1) + .5)); follow = false; mDraw(); });
 
-/* 点空白处：点的那天是截止日，点的高度是重要程度 */
-function bgTap(px, py) {
+/* 点空白处不做任何事；只在零碎事或叠在一起的点展开时，把它们收起来（加事情用右下角的 +） */
+function bgTap() {
   if (openCl) { openCl = ''; return mDraw(); }
-  if (oddOpen) { oddOpen = false; park.classList.remove('on'); return placeOdd(); }
-  const r = plane.getBoundingClientRect(), lx = px - r.left, ly = py - r.top;
-  if (lx < MM.l || lx > MM.l + PW || ly < MM.t || ly > MM.t + PH) return;
-  const k = Math.max(0, Math.floor(invX(lx))), imp = Math.round(Math.min(.95, Math.max(.05, invY(ly))) * 100) / 100;
-  ghost.style.transform = `translate(${mX(k + .5)}px,${mY(imp)}px)`; ghost.hidden = false;
-  openTask(null, { dueDate: offYmd(k), imp, fromMap: true });
+  if (oddOpen) { oddOpen = false; park.classList.remove('on'); placeOdd(); }
 }
 
 /* 像看照片：双指整体缩放（以两指中间为中心，同时能挪），单指左右划在时间上移动（带惯性）；放大后上下也能挪 */
