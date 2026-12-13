@@ -11,7 +11,7 @@
   - `app.css`、`dark.css`（深色规则写一遍，构建时展开）、`body.html`。
 - `dev/build.py`：构建，同时出一份 Claude 里的试用版 `dev/artifact/paihao.html`（不进 git）。
 - `dev/RELEASE`：给人看的版本号（3.5 这种），**由用户定**：用户说「这版作为 3.x」才改，没说就不动。手机能不能收到更新不靠它：`sw.js` 的缓存名 = 版本号 + 内容指纹，内容一变就自动换新。
-- `dev/test.js`：全部检查（47 项，模拟 iPhone / 安卓 / 电脑真的点一遍）；`dev/sched_test.js`：排程算法单测。
+- `dev/test.js`：全部检查（52 项，模拟 iPhone / 安卓 / 电脑真的点一遍）；`dev/sched_test.js`：排程算法单测。
 - `dev/ship.sh`：一键上线。`dev/CHANGELOG.md`：版本和提交的对照。
 - `taishi/`：早期原型，只剩一个跳转页。
 

@@ -61,12 +61,20 @@ const OLD = { v: 2, tasks: [
   let page = await open('首页');
   await shot(page, '1-home', true);
   ok(/先做这件/.test(await txt(page, '.orow.first')), '首页第 1 件展开成卡片');
+  ok(!(await page.$('.nudge')), '只有示例时，不提示加到桌面');
   let b = await plane(page);
   await page.mouse.click(b.x + b.w * .72, b.y + b.h * .25); await page.waitForTimeout(300);
   ok(await page.$eval('#sheet', s => s.hidden), '点图上空白处不弹面板');
   await page.click('#fab'); await page.waitForTimeout(300);
   await page.fill('#f-title', '给车做漆面检测'); await page.click('#f-save'); await page.waitForTimeout(400);
   ok(/^已添加/.test(await txt(page, '#toast')), '用 + 添加任务', await txt(page, '#toast'));
+  ok(!!(await page.$('.nudge [data-install]')), '加完第一件自己的事：首页提示加到桌面');
+  await page.click('.nudge [data-install]'); await page.waitForTimeout(400);
+  ok(/三步加到桌面/.test(await txt(page, '.panel h2')), '点提示里的「添加」：弹出引导');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  await page.click('.nudge [data-nudgeoff]'); await page.waitForTimeout(300);
+  const goneNow = !(await page.$('.nudge')); await page.reload(); await page.waitForTimeout(400);
+  ok(goneNow && !(await page.$('.nudge')), '点 ×：提示不再出现（刷新后也不出现）');
   const first = await txt(page, '.orow.first .ot');
   await page.click('.orow.first .go'); await page.waitForTimeout(700);
   ok((await txt(page, '#toast')).includes(`已完成「${first}」`) && (await txt(page, '.orow.first .ot')) !== first, '点「做完了」后换下一件');
@@ -189,8 +197,10 @@ const OLD = { v: 2, tasks: [
   const label = await txt(page, '[data-install]');
   await page.click('[data-install]'); await page.waitForTimeout(400);
   ok(label === '一键添加到桌面' && await page.evaluate(() => !!window.__prompted) && (await txt(page, '.grp.inst h3')) === '已经加到桌面了', '添加到桌面：安卓 Chrome 直接弹安装框');
-  page = await open('已在桌面', { tab: 'set', standalone: true });
-  ok(!(await page.$('.grp.inst')), '已经从桌面打开：不显示添加按钮');
+  page = await open('已在桌面', { tab: 'set', standalone: true, data: OLD });
+  ok(!(await page.$('.grp.inst')), '已经从桌面打开：设置里不显示添加按钮');
+  await page.click('.tabs [data-tab=today]'); await page.waitForTimeout(300);
+  ok(!(await page.$('.nudge')), '已经从桌面打开：首页也不提示');
 
   ok(!errors.length, '整个过程没有报错', errors.slice(0, 3).join(' / '));
   await browser.close(); srv.close();

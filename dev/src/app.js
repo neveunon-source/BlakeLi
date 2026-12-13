@@ -296,10 +296,16 @@ function habitRow() {
   if (!hs.length) return '';
   return `<div class="hrow"><span class="hk">每日</span>${hs.map(h => { const done = !!(h.log && h.log[P.today]); return `<button type="button" class="hchip${done ? ' on' : ''}" ${done ? `data-unlog="${h.id}"` : `data-tick="${P.today}|habit|${h.id}|${h.mins * 6e4}|0"`} aria-label="${done ? '撤回打卡' : '打卡'}「${esc(h.title)}」"><i>${CHECK}</i>${esc(h.title)}</button>`; }).join('')}</div>`;
 }
+/* 提示加到桌面：加完第一件自己的事（示例不算）才出现——这时刚觉得好用，也正是数据开始需要保护的时候。
+   点「×」就永远不再出现（设置里的按钮还在）；已经从桌面打开、或者刚装好，也不出现 */
+function nudge() {
+  if (BUILD !== 'pwa' || standalone() || installedNow || pget('nudge', '') === 'off' || !state.tasks.some(t => !t.sample)) return '';
+  return `<div class="nudge"><div><b>把排好加到桌面</b><span>像 App 一样一点就开，数据也更安全</span></div><button type="button" class="nb" data-install>添加</button><button type="button" class="nx" data-nudgeoff aria-label="不再提示">×</button></div>`;
+}
 function viewToday() {
   const D = P.dmap[P.today], wins = S.windowsFor(new Date(P.now), state.settings), ov = !!state.settings.overrides[P.today];
   const used = D ? D.used : 0, avail = D ? D.avail : 0;
-  let h = sampleNote() + '<div id="mapslot"></div>';
+  let h = sampleNote() + '<div id="mapslot"></div>' + nudge();
   h += `<div class="sech"><h3>做事顺序</h3><span>${avail ? `今天已排 ${fmtH(used)} · 剩 ${fmtH(avail)}` : wins.length ? '今天没有空余时间' : '今天不安排'}${ov ? '（单独设置）' : ''}<button type="button" class="link" data-today>改今天</button></span></div>`;
   return h + habitRow() + orderList() + doneToday();
 }
@@ -911,6 +917,7 @@ $('#view').addEventListener('click', e => {
   if (d.addwin) { const ws = addWin(rawWins($('[data-wins=def]'))); return applyDefWins(ws); }
   if ('rmwin' in d) { const ws = rawWins($('[data-wins=def]')); ws.splice(+d.rmwin, 1); return applyDefWins(ws); }
   if ('install' in d) return doInstall();
+  if ('nudgeoff' in d) { pset('nudge', 'off'); render(); return toast('以后想加，到「设置」里点「添加到桌面」'); }
   if ('export' in d) return openExport();
   if ('import' in d) return openImport();
   if ('clearall' in d) {
