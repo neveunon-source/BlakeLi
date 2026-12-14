@@ -2,7 +2,7 @@
    在模拟的 iPhone / 安卓 / 电脑上真的点一遍，每一项不对就算失败（退出码 1）。
    只打印汇总；想看每一步的细节加 -v，想存截图加 --shots（存到 $SHOTS 或 /tmp/paihao-shots）。
    1. 排程算法（sched_test.js）
-   2. 首页：添加、过期的划掉 / 改截止、完成、纵轴按做事顺序、零碎事（有空时亮起来）、缩放、深色
+   2. 首页：添加、过期的划掉 / 改截止、完成、纵轴按做事顺序、上下拖点改先后、零碎事（有空时亮起来）、缩放、深色
    3. 旧数据迁移（v2 数据、旧的「项目」拆成任务）
    4. 开始时间：以前开始、以后开始、截止早于开始、装不下的提醒、展开全部
    5. 按小时看：双击放大、粗段和名字、固定安排、缩回
@@ -117,6 +117,31 @@ const OLD = { v: 2, tasks: [
   ok(hadBack && !(await page.$('.rnow')), '放大后「回到今天」能复位');
   page = await open('深色', { scheme: 'dark' }); await shot(page, '2-dark', true);
   ok(!!(await page.$('.orow.first')), '深色模式正常显示');
+
+  // 2d. 上下拖点：改先后（实际改的是重要程度），拖着时别的行滑开、行距不变；松手排到那一行，能撤销；横着划还是挪时间
+  { page = await open('拖点');
+    await page.$eval('.plane', e => e.scrollIntoView({ block: 'center' }));
+    const pts = () => page.$$eval('.mdot[data-k=task]:not(.gone)', a => a.map(e => { const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(e.style.transform), r = e.getBoundingClientRect(); return { t: e.getAttribute('aria-label').replace(/^第 \d+ 件：/, '').replace(/，[^，]*$/, ''), y: +m[2], x: r.left + r.width / 2, sy: r.top + r.height / 2, lab: e.textContent }; }).sort((p, q) => p.y - q.y));
+    let d = await pts(); const src = d[5], dst = d[1], imp0 = (await stored(page)).tasks.find(t => t.title === src.t).imp;
+    await page.mouse.move(src.x, src.sy); await page.mouse.down();
+    for (let i = 1; i <= 12; i++) { await page.mouse.move(src.x, src.sy + (dst.sy - src.sy) * i / 12); await page.waitForTimeout(16); }
+    await page.waitForTimeout(300);
+    const mid = await pts(), gp = mid.slice(1).map((q, k) => q.y - mid[k].y);
+    ok(mid.findIndex(q => q.t === src.t) === 1 && mid[2].t === dst.t && Math.max(...gp) - Math.min(...gp) < .8 && /→ 第 2 件/.test(mid[1].lab), '拖着点往上：别的行滑开让位，行距不变，名字后写「→ 第 2 件」', mid.slice(0, 3).map(q => q.t).join(' / '));
+    await page.mouse.up(); await page.waitForTimeout(900);
+    d = await pts();
+    const list = await page.$$eval('.orow .ot', a => a.map(e => e.textContent)), imp1 = (await stored(page)).tasks.find(t => t.title === src.t).imp;
+    ok(d[1].t === src.t && list[1] === src.t && imp1 > imp0 && /重要程度改成 \d+% · 排到第 2 件/.test(await txt(page, '#toast')), '松手：排到第 2 件，下面的列表跟着变，重要程度调高', `${await txt(page, '#toast')}`);
+    await page.click('#toast button'); await page.waitForTimeout(900);
+    ok((await pts())[5].t === src.t, '撤销：回到原来的位置');
+    const cdp = await page.context().newCDPSession(page), T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 0 }] });
+    d = await pts(); const a0 = d[2], b0 = d[0];
+    await T('touchStart', a0.x, a0.sy); for (let i = 1; i <= 10; i++) { await T('touchMove', a0.x, a0.sy + (b0.sy - a0.sy) * i / 10); await page.waitForTimeout(16); } await T('touchEnd'); await page.waitForTimeout(900);
+    ok((await pts()).findIndex(q => q.t === a0.t) < 2 && /重要程度改成/.test(await txt(page, '#toast')), '手指按住点往上拖也行', await txt(page, '#toast'));
+    const ax0 = await axis(page), ord = () => page.$$eval('.orow .ot', a => a.map(e => e.textContent).join('/')), o0 = await ord(); d = await pts();
+    await T('touchStart', d[3].x, d[3].sy); for (let i = 1; i <= 10; i++) { await T('touchMove', d[3].x - 15 * i, d[3].sy); await page.waitForTimeout(16); } await T('touchEnd'); await page.waitForTimeout(500);
+    ok((await axis(page)) !== ax0 && (await ord()) === o0, '按在点上横着划：还是挪时间，不改先后');
+    await shot(page, '2d-drag'); }
 
   // 2b. 过期的事：第 1 张卡片只有 划掉 / 改截止
   { const over = { v: 3, tasks: [{ id: 'o1', title: '寄回车辆合同', mins: 30, total: 30, imp: .7, dueDate: '2026-12-10', dueTime: '', split: true, created: new Date(2026, 11, 8).getTime() },

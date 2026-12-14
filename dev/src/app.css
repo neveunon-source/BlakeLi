@@ -193,8 +193,9 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .plane{position:relative;width:100%;aspect-ratio:1/1;max-height:min(600px,66vh);border-radius:18px;background:var(--card);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .plane>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} /* 图每一帧都重画：手指按在画出来的线和底色上，那个元素马上被换掉，后面的移动就收不到了。所以图不接手指，全交给外面的 .plane */
 .plane svg text{font-size:13px;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px;font-variant-numeric:tabular-nums}
-.mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s,width .3s,height .3s,margin .3s;touch-action:manipulation}
+.mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s,width .3s,height .3s,margin .3s;touch-action:none}
 .mdot::before{content:"";position:absolute;inset:calc(-1*var(--hy,0px)) calc(min(0px,(var(--s) - 40px)/2))}
+.mdot.drag{transition:background-color .5s,opacity .3s;z-index:4;box-shadow:0 0 0 3px var(--card),0 6px 14px rgba(0,0,0,.28)}
 .plane.live .mdot{transition:background-color .5s,opacity .3s}
 .mdot.nx{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--acc)}
 .mdot.gone{opacity:0;pointer-events:none}

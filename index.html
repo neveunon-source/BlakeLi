@@ -212,8 +212,9 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .plane{position:relative;width:100%;aspect-ratio:1/1;max-height:min(600px,66vh);border-radius:18px;background:var(--card);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .plane>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} /* 图每一帧都重画：手指按在画出来的线和底色上，那个元素马上被换掉，后面的移动就收不到了。所以图不接手指，全交给外面的 .plane */
 .plane svg text{font-size:13px;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px;font-variant-numeric:tabular-nums}
-.mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s,width .3s,height .3s,margin .3s;touch-action:manipulation}
+.mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s,width .3s,height .3s,margin .3s;touch-action:none}
 .mdot::before{content:"";position:absolute;inset:calc(-1*var(--hy,0px)) calc(min(0px,(var(--s) - 40px)/2))}
+.mdot.drag{transition:background-color .5s,opacity .3s;z-index:4;box-shadow:0 0 0 3px var(--card),0 6px 14px rgba(0,0,0,.28)}
 .plane.live .mdot{transition:background-color .5s,opacity .3s}
 .mdot.nx{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--acc)}
 .mdot.gone{opacity:0;pointer-events:none}
@@ -1610,6 +1611,8 @@ function tick(btn) {
    总览时每行一样高；上下捏放大后像滚歌词：正中那一行最大，往上往下渐渐变小，单指上下划在队伍里移动，松手吸到最近一行。
    时间能一直放大到一屏 6 小时；上下最多放大 4 倍，再捏只放大时间。双击空白处：放大到那一天（按小时看），再双击缩回去。
    放大到按小时看时，线上会长出粗的一段：那是排好去做这件事的时间；灰底是不排事的时间（休息、固定安排）。
+   按住一个点上下拖，就是把这件事往前或往后挪：整行跟着手指走，别的行滑开让位，行距始终不变；
+   松手后排好调它的重要程度，让它尽量排到松手的那一行（截止卡着就排到最近能到的地方），各行再滑到新位置。
    线的粗细按屏幕像素画，不会跟着放大变粗。
    颜色看「还能拖几天」：从截止往前倒着数真正空着的时间，攒够要做的量的那天就是最晚开工日。 */
 const MM = { l: 24, r: 12, t: 34, b: 30 };
@@ -1670,9 +1673,9 @@ function snapRow(target) {
   if (Math.abs(y - view.y0) > .001) mAnimate(Object.assign({}, view, { y0: y }));
 }
 /* 做事顺序：每件事第一次出现在排程里的先后；排不进去的放最后，按截止早晚 */
-function orderRows() {
+function orderRows(Q = P) {
   const out = [], seen = new Set();
-  for (const b of P.blocks || []) if (b.kind === 'task' && b.e > P.now && !seen.has(b.id) && byId[b.id] && !byId[b.id].doneAt) { seen.add(b.id); out.push(b.id); }
+  for (const b of Q.blocks || []) if (b.kind === 'task' && b.e > Q.now && !seen.has(b.id) && byId[b.id] && !byId[b.id].doneAt) { seen.add(b.id); out.push(b.id); }
   state.tasks.filter(t => !t.doneAt && !seen.has(t.id)).sort((a, b) => S.dueMs(a.dueDate, a.dueTime) - S.dueMs(b.dueDate, b.dueTime) || b.imp - a.imp).forEach(t => out.push(t.id));
   return out;
 }
@@ -1889,7 +1892,7 @@ function mDraw() {
   const seg = (a, b, y, c, o, w, dash) => { const p = cx(mX(a)), q = cx(mX(b)); return q - p > .5 ? `<line x1="${p}" y1="${y.toFixed(1)}" x2="${q}" y2="${y.toFixed(1)}" stroke="${c}" stroke-opacity="${o}" stroke-width="${w.toFixed(1)}" stroke-linecap="round"${dash ? ' stroke-dasharray="3 5"' : ''}/>` : ''; };
   const pts = [], lines = mLines(), bars = [], atNow = Math.abs(C - nx) < .02, LZ = lens();
   for (const L of lines) {
-    const i = rowIdx[L.id]; if (i == null) continue;
+    const i = rowPos && rowPos[L.id] != null ? rowPos[L.id] : rowIdx[L.id]; if (i == null) continue; // 拖点时各行的位置在动画里
     const y = rowY(i, LZ), h = rowH(i, LZ);
     if (y < y0 - h / 2 - 1 || y > y1 + h / 2 + 1) continue; // 划出去的行不画
     const key = 'task' + L.id, it = fr[key];
@@ -1964,7 +1967,7 @@ function placeDots(items) {
     el.classList.toggle('nx', it.key === nxKey);
     el.classList.remove('pop');
     el.classList.toggle('l', left);
-    el.firstChild.textContent = txt;
+    if (!(dd && dd.on && dd.el === el)) el.firstChild.textContent = txt;
     el.setAttribute('aria-label', `第 ${rowIdx[it.id] + 1} 件：${it.title}，${it.over ? '已超期' : it.risk === 'bad' ? '来不及' : it.risk === 'warn' ? '有点紧' : '来得及'}`);
   }
   labBoxes = boxes;
@@ -2022,9 +2025,65 @@ function popDot(k, id) { const el = dotEls[k + id]; if (el && !reduced()) el.cla
 function hideGhost() { ghost.hidden = true; }
 
 /* 轻点打开这件事；在点上划和捏照样交给图（上下滚队伍、左右挪时间、缩放）。重要程度在打开的面板里改 */
+/* 上下拖点：改它在队伍里的位置。手指竖着动超过 6 像素就拿起来（横着动还是挪时间）：这一行跟着手指，
+   别的行滑开让出位置，行距不变；名字后面写「→ 第 N 件」。松手后找一个重要程度，让它排到那一行：
+   往上拖找够得着的最小值，往下拖找最大值（改动最小）；截止、定好的时间卡着到不了，就排到最近能到的地方并说一声。
+   轻点还是打开这件事 */
+let dd = null, ddEnd = 0, rowPos = null, rpRaf = 0;
+/* 每帧把各行的显示位置往目标挪一点：拖着时目标是「让出位置后的顺序」，松手后是新的做事顺序；都到位就收工 */
+function rowsTick() {
+  cancelAnimationFrame(rpRaf);
+  const tg = Object.assign({}, rowIdx), on = dd && dd.on;
+  if (on) { const o = rows.filter(id => id !== dd.id); o.splice(dd.k, 0, dd.id); o.forEach((id, j) => { tg[id] = j; }); tg[dd.id] = dd.f; }
+  rowPos = rowPos || Object.assign({}, rowIdx);
+  let moving = false;
+  for (const id of rows) {
+    const a = rowPos[id] != null ? rowPos[id] : tg[id], b = tg[id], n = (on && id === dd.id) || reduced() || Math.abs(b - a) < .004 ? b : a + (b - a) * .28;
+    rowPos[id] = n; if (n !== b) moving = true;
+  }
+  plane.classList.add('live'); mDraw();
+  if (moving || on) rpRaf = requestAnimationFrame(rowsTick); else { rowPos = null; plane.classList.remove('live'); mDraw(); }
+}
 function bindDot(el) {
-  el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') e.stopPropagation(); }); // 鼠标在点上按下不拖图
-  el.addEventListener('click', () => { if (el.dataset.k === 'task') openTask(el.dataset.id); });
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') e.stopPropagation(); if (!pinch && !e.button && el.dataset.k === 'task') dd = { el, id: el.dataset.id, x: e.clientX, y: e.clientY, on: false }; });
+  el.addEventListener('pointermove', e => {
+    if (!dd || dd.el !== el) return;
+    const dx = e.clientX - dd.x, dy = e.clientY - dd.y;
+    if (!dd.on) {
+      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { dd = null; return; } // 横着：交给图去挪时间
+      if (Math.abs(dy) < 6) return;
+      dd.on = true; g = null; cancelAnimationFrame(mtw); el.classList.add('drag');
+      try { el.setPointerCapture(e.pointerId); } catch (x) {}
+    }
+    const L = lens(), n = rows.length - 1;
+    dd.f = Math.max(0, Math.min(n, rowAt(e.clientY - plane.getBoundingClientRect().top, L)));
+    dd.k = Math.round(dd.f);
+    el.firstChild.textContent = `${trunc(byId[dd.id].title, 6)} → 第 ${dd.k + 1} 件`;
+    if (!rowPos) rowsTick();
+  });
+  el.addEventListener('pointerup', () => dropDot(el));
+  el.addEventListener('pointercancel', () => { if (dd && dd.el === el) { dd = null; el.classList.remove('drag'); rowsTick(); } });
+  el.addEventListener('click', () => { if (Date.now() - ddEnd > 400 && el.dataset.k === 'task') openTask(el.dataset.id); });
+}
+function dropDot(el) {
+  const d = dd;
+  if (!d || d.el !== el || !d.on) { dd = null; return; }
+  ddEnd = Date.now(); el.classList.remove('drag');
+  const t = byId[d.id], i = rowIdx[d.id], up = d.k < i;
+  const pos = v => orderRows(S.plan({ tasks: state.tasks.map(x => x.id === t.id ? Object.assign({}, x, { imp: v / 100 }) : x), events: state.events, habits: state.habits, dayPins: state.dayPins, settings: state.settings, now: P.now })).indexOf(t.id);
+  const best = !t || d.k === i ? i : up ? Math.max(d.k, pos(99)) : Math.min(d.k, pos(1)), ok = v => up ? pos(v) <= best : pos(v) >= best;
+  dd = null;
+  if (best === i) { // 没挪，或者挪不动：各行滑回原位
+    rowsTick();
+    if (t && d.k !== i) toast(t.pinDate ? '它定了日子或时间，位置跟着那个时间走，拖不动' : state.settings.mode === 'due' ? '现在是「截止优先」，顺序按截止排，拖不动；设置里换成「重要优先」就能拖' : '截止卡着，挪不到那里');
+    return;
+  }
+  let lo = up ? Math.round(t.imp * 100) : 1, hi = up ? 99 : Math.round(t.imp * 100); // 在百分位上二分：往上找最小的，往下找最大的
+  while (lo < hi) { const m = up ? (lo + hi) >> 1 : (lo + hi + 1) >> 1; if (ok(m)) { if (up) hi = m; else lo = m; } else if (up) lo = m + 1; else hi = m - 1; }
+  const v = ok(lo) ? lo : up ? 99 : 1, n = pos(v) + 1;
+  rowPos = rowPos || Object.assign({}, rowIdx); // 记住松手时各行在哪，排完再从这里滑到新位置
+  act(`重要程度改成 ${v}% · 排到第 ${n} 件${n !== d.k + 1 ? '（截止卡着，只能到这）' : ''}`, () => { t.imp = v / 100; });
+  rowsTick();
 }
 
 /* 把手：按住左右拖，所有点沿着自己的线跑；松手离「现在」很近就吸回去 */
@@ -2083,7 +2142,7 @@ const onBg = e => !e.target.closest('.mdot,.park,.mreset,.oit,.tpill');
 plane.addEventListener('touchstart', e => {
   cancelAnimationFrame(inert); cancelAnimationFrame(mtw);
   if (e.touches.length === 2) {
-    e.preventDefault(); g = null;
+    e.preventDefault(); g = null; if (dd) { dd.el.classList.remove('drag'); dd = null; } // 第二根手指落下：不拖点了，改成捏合
     const [a, b] = e.touches, r = plane.getBoundingClientRect(), fx = (a.clientX + b.clientX) / 2 - r.left, fy = (a.clientY + b.clientY) / 2 - r.top;
     pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k: view.k, ky: view.ky, ax: invX(fx), row: rowAt(fy, lens()) };
     plane.classList.add('live');
@@ -2101,7 +2160,7 @@ plane.addEventListener('touchmove', e => {
     view = mClamp(anchor({ k, ky, x0: pinch.ax - (fx - MM.l) / PW * BASE / k, y0: view.y0 }, pinch.row, fy)); // 两指中间那一行不跑
     mDraw(); return;
   }
-  if (!g || e.touches.length !== 1) return;
+  if (!g || e.touches.length !== 1 || dd) return; // 按在点上：先看点要不要被拿起来
   const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
   if (!g.lock && Math.hypot(dx, dy) > 6) g.lock = Math.abs(dx) > Math.abs(dy) ? 'h' : view.ky > 1.001 ? 'v' : 'page'; // 总览时上下划是滚页面
   if (g.lock !== 'h' && g.lock !== 'v') return;
