@@ -2,7 +2,7 @@
    在模拟的 iPhone / 安卓 / 电脑上真的点一遍，每一项不对就算失败（退出码 1）。
    只打印汇总；想看每一步的细节加 -v，想存截图加 --shots（存到 $SHOTS 或 /tmp/paihao-shots）。
    1. 排程算法（sched_test.js）
-   2. 首页：添加、过期的划掉 / 改截止、完成、纵轴按做事顺序、零碎事、缩放、深色
+   2. 首页：添加、过期的划掉 / 改截止、完成、纵轴按做事顺序、零碎事（有空时亮起来）、缩放、深色
    3. 旧数据迁移（v2 数据、旧的「项目」拆成任务）
    4. 开始时间：以前开始、以后开始、截止早于开始、装不下的提醒、展开全部
    5. 按小时看：双击放大、粗段和名字、固定安排、缩回
@@ -90,6 +90,19 @@ const OLD = { v: 2, tasks: [
   const odds = await page.$$eval('.oit:not(.off)', a => a.length);
   await page.click('.oit:not(.off)'); await page.waitForTimeout(300); await page.click('#o-done'); await page.waitForTimeout(300);
   ok(odds === 3 && (await txt(page, '.park i')) === '2', '零碎事展开、做掉一件');
+  // 2c. 现在有空：零碎事亮起来；排着事、不在排任务的时段里（半夜）都不亮
+  { const keep = page, mk = tasks => ({ v: 3, tasks, events: [], habits: [], odds: [{ id: 'z1', title: '买牙膏', created: 0 }, { id: 'z2', title: '给自行车打气', created: 0 }], dayPins: {}, projects: [], settings: OLD.settings });
+    const t = o => Object.assign({ id: 'f1', title: '交房租', mins: 15, total: 15, imp: .9, dueDate: '2026-12-12', dueTime: '18:00', split: true, created: new Date(2026, 11, 11).getTime() }, o);
+    let pg = await open('现在有空', { data: mk([t({ pinDate: '2026-12-12', pinTime: '11:00' })]) });
+    const lab = await pg.$eval('.park', e => e.getAttribute('aria-label'));
+    ok(await pg.$eval('.park', e => e.classList.contains('free')) && /还有 5\d 分钟/.test(lab), '现在空着：零碎事亮起来', lab);
+    await pg.click('.park'); await pg.waitForTimeout(450);
+    ok(await pg.$eval('.plane', e => e.classList.contains('oddfree')) && (await pg.$$eval('.oit:not(.off)', a => a.length)) === 2, '亮着时展开，每件都带颜色');
+    pg = await open('现在没空', { data: mk([t({})]) });
+    ok(!(await pg.$eval('.park', e => e.classList.contains('free'))), '现在排着事：零碎事不亮');
+    pg = await open('半夜', { data: mk([]), time: '2026-12-12T23:40:00+08:00' });
+    ok(!(await pg.$eval('.park', e => e.classList.contains('free'))), '不在排任务的时段里（半夜）：不亮');
+    page = keep; }
   b = await plane(page);
   await page.mouse.move(b.x + b.w / 2, b.y + b.h / 2); await page.keyboard.down('Control'); for (let i = 0; i < 6; i++) await page.mouse.wheel(0, -60); await page.keyboard.up('Control'); await page.waitForTimeout(200);
   const hadBack = !!(await page.$('.rnow'));

@@ -378,9 +378,27 @@ function renderInfo(items) {
   const when = `${d === 0 ? '今天' : d === 1 ? '明天' : d === -1 ? '昨天' : d > 0 ? `${d} 天后` : `${-d} 天前`} ${dt.getMonth() + 1}/${dt.getDate()}`;
   rinfo.innerHTML = `<span><b>${when}</b> · ${C > NX() ? (bad ? `不动手的话 <em>${bad} 件来不及</em>` : '不动手也都来得及') : '按当时的记录推算'}</span>${back}`;
 }
+/* 现在有没有空：在「什么时候排任务」的时段里，眼下没排任务、每日计划，也不在固定安排里，离下一件至少 5 分钟。
+   有空时零碎事的圆圈亮起来，展开后每件也有颜色：现在正好可以顺手做掉。返回空着的分钟数，没空返回 0 */
+function freeNow() {
+  const D = P.dmap && P.dmap[P.todayKey], now = Date.now();
+  if (!D || !state.odds.length) return 0;
+  const w = D.wins.find(([s, e]) => s <= now && now < e); if (!w) return 0;
+  let next = w[1];
+  for (const b of D.blocks) {
+    if (b.kind === 'fhabit' && b.done) continue; // 已经打过卡的每日计划，那段时间就空出来了
+    if (b.s <= now && now < b.e) return 0;
+    if (b.s > now) next = Math.min(next, b.s);
+  }
+  const m = Math.floor((next - now) / 6e4);
+  return m >= 5 ? m : 0;
+}
 function placeOdd() { // 零碎事从右下角的圆点向左上方展开
   if (!state.odds.length) oddOpen = false;
   plane.classList.toggle('oddon', oddOpen);
+  const fm = freeNow();
+  park.classList.toggle('free', fm > 0); plane.classList.toggle('oddfree', fm > 0);
+  park.setAttribute('aria-label', `零碎事 ${state.odds.length} 件` + (fm ? `：现在空着，离下一件还有 ${fm} 分钟，可以顺手做掉` : ''));
   const pk = $('i', park), pr = plane.getBoundingClientRect(), kr = pk.getBoundingClientRect();
   const c0 = kr.left + kr.width / 2 - pr.left, c1 = kr.top + kr.height / 2 - pr.top;
   state.odds.forEach((o, i) => {
