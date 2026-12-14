@@ -1,5 +1,5 @@
 // 有网时页面直接取最新版（更新马上生效），没网才用缓存；图标等静态文件先用缓存
-const C = 'paihao-3.5-cf928a3d';
+const C = 'paihao-3.5-5eaecd56';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('paihao-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

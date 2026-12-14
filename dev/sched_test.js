@@ -68,7 +68,7 @@ r = S.plan({ tasks: [T('X', 60, 3, '2026-12-11')], events: [], habits, settings:
 const hb = ofKind(r, 'habit', '2026-12-11')[0];
 assert(hb && new Date(hb.s).getHours() >= 18, '灵活计划在晚上');
 assert(ofKind(r, 'fhabit', '2026-12-11')[0].s === new Date(2026, 11, 11, 8).getTime(), '固定计划在 8:00');
-assert(new Date(ofKind(r, 'task', '2026-12-11')[0].s).getHours() === 8 && new Date(ofKind(r, 'task', '2026-12-11')[0].s).getMinutes() === 30, '任务避开 8:00-8:30 的固定计划');
+assert(new Date(ofKind(r, 'task', '2026-12-11')[0].s).getHours() === 8 && new Date(ofKind(r, 'task', '2026-12-11')[0].s).getMinutes() === 40, '任务避开 8:00-8:30 的固定计划，歇 10 分钟 8:40 开始');
 assert(ofKind(r, 'fhabit', '2026-12-12')[0].done === true, '打过卡的显示已完成');
 habits[0].log['2026-12-11'] = 1;
 r = S.plan({ tasks: [], events: [], habits, settings: st2, now: now2 });
@@ -91,3 +91,31 @@ const t1 = Date.now(); r = S.plan({ tasks: many2.concat(big), events: wdEv, habi
 assert(dt2 < 1500, `完整排程用时 ${dt2}ms，排到 ${S.ymd(new Date(r.end))}`);
 assert(big.every(t => !r.info[t.id].late), '跨到 5 月的大任务全部赶得上');
 assert(big.slice(1).every(t => r.info[t.id].pieces > 0 && r.blocks.filter(b => b.id === t.id).every(b => b.s >= t.start)), '开始日期在以后的任务，不会排在开始之前');
+
+// 21. 两件事之间留空：做完一件歇 10 分钟再开始下一件，开始时间取整到 5 分钟；固定安排前后也留
+const now3 = new Date(2026, 11, 7, 9, 3).getTime(); // 9:03
+r = S.plan({ tasks: [T('甲', 37, 3, '2026-12-07', '18:00'), T('乙', 30, 3, '2026-12-07', '18:00'), T('丙', 60, 2, '2026-12-08')], events, settings: st, now: now3 });
+show(r);
+const tb = r.blocks.filter(b => b.kind === 'task');
+assert(tb[0].s === now3, '第一件从现在开始，不用等');
+assert(tb.slice(1).every((b, i) => b.s - tb[i].e >= 10 * 6e4), '相邻两件之间至少空 10 分钟');
+assert(tb.slice(1).every(b => new Date(b.s).getMinutes() % 5 === 0), '后面几件的开始时间都是 5 分钟的整数（' + tb.map(b => fmt(b.s)).join('、') + '）');
+const ev10 = new Date(2026, 11, 7, 10).getTime(), ev11 = new Date(2026, 11, 7, 11).getTime();
+assert(tb.every(b => b.e <= ev10 - 10 * 6e4 || b.s >= ev11 + 10 * 6e4), '固定安排 10-11 点前后各空 10 分钟');
+r = S.plan({ tasks: [T('甲', 37, 3, '2026-12-07', '18:00'), T('乙', 30, 3, '2026-12-07', '18:00')], events: [], settings: { ...st, gap: 0 }, now: now3 });
+assert(r.blocks[1].s === r.blocks[0].e, 'gap 设成 0 就首尾相接（以前的排法）');
+r = S.plan({ tasks: [Object.assign(T('定时', 60, 1, '2026-12-20'), { pinDate: '2026-12-07', pinTime: '10:00' }), T('别的', 90, 3, '2026-12-07')], events: [], settings: st, now });
+const pinB = r.blocks.find(b => b.id === '定时'), oth = r.blocks.filter(b => b.id === '别的');
+assert(oth.every(b => b.e <= pinB.s - 10 * 6e4 || b.s >= pinB.e + 10 * 6e4), '手动定了时间的事前后也留空');
+
+// 22. 一口气最多 90 分钟：4 小时能拆开的事切成几段，段间歇 10 分钟；不能拆的照样整块
+const st3 = { ...st, windows: [{ s: '08:00', e: '23:00' }] };
+r = S.plan({ tasks: [T('长', 240, 3, '2026-12-09')], events: [], settings: st3, now: new Date(2026, 11, 7, 8, 0).getTime() });
+show(r);
+const lb = r.blocks.filter(b => b.id === '长');
+assert(lb.every(b => b.e - b.s <= 90 * 6e4) && lb.length === 3, '4 小时切成 3 段，每段不超过 90 分钟（' + lb.map(b => (b.e - b.s) / 6e4).join('、') + ' 分钟）');
+assert(lb.slice(1).every((b, i) => b.s - lb[i].e >= 10 * 6e4), '段和段之间歇至少 10 分钟');
+assert(Math.round(mins(lb)) === 240, '加起来还是 4 小时');
+r = S.plan({ tasks: [T('整块', 180, 3, '2026-12-09', '', false)], events: [], settings: st3, now: new Date(2026, 11, 7, 8, 0).getTime() });
+assert(r.blocks.length === 1 && r.blocks[0].e - r.blocks[0].s === 180 * 6e4, '不能拆的 3 小时还是一整块');
+

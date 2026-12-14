@@ -191,7 +191,7 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .acts2 .adj{min-height:46px;padding:0 18px;border-radius:13px;border:1px solid var(--line2);background:var(--field);font-size:15px;font-weight:700}
 .pl{margin-top:12px}
 .plane{position:relative;width:100%;aspect-ratio:1/1;max-height:min(600px,66vh);border-radius:18px;background:var(--card);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.plane>svg{position:absolute;inset:0;width:100%;height:100%}
+.plane>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} /* 图每一帧都重画：手指按在画出来的线和底色上，那个元素马上被换掉，后面的移动就收不到了。所以图不接手指，全交给外面的 .plane */
 .plane svg text{font-size:13px;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px;font-variant-numeric:tabular-nums}
 .mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s,width .3s,height .3s,margin .3s;touch-action:manipulation}
 .mdot::before{content:"";position:absolute;inset:calc(-1*var(--hy,0px)) calc(min(0px,(var(--s) - 40px)/2))}
@@ -308,6 +308,7 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 .orow.stray{grid-template-columns:28px minmax(0,1fr);min-height:56px}
 /* 3.6：按小时看 */
 .plane svg text.bl{font-size:11px;font-weight:700;fill:var(--ink);fill-opacity:.75;stroke-width:3px}
+.plane svg text.bl .bt{font-weight:600;fill:var(--mut);fill-opacity:1;font-variant-numeric:tabular-nums}
 .plane svg text.evl{font-size:11px;font-weight:600}
 /* 3.8：添加到桌面 */
 .isteps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:16px;counter-reset:st}
