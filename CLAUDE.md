@@ -27,7 +27,7 @@
 ## 数据
 - 存在浏览器 localStorage 的 `paihao.v1`；`paihao.v1.tab` 记住停在哪一页。
 - 任务：`{ id, title, mins（还剩几分钟）, total, imp（0–1）, dueDate, dueTime, start?（毫秒，可在以前或以后）, split, created, doneAt?, pinDate?, pinTime? }`。还有 `events`（固定安排）、`habits`（每日计划）、`odds`（零碎事）、`dayPins`、`settings`。
-- `seed()` 是第一次打开看到的示例（都带 `sample: true`，首页能一键清除）：按打开那一刻生成，故意不放过期的事，让第 1 张卡片是「先做这件」和理由。
+- `seed()` 是第一次打开看到的示例（都带 `sample: true`，首页能一键清除）：用户要的是通用的日常生活的事，要有参考性、能看出图表的作用；按打开那一刻生成，故意不放过期的事，让第 1 张卡片是「先做这件」和理由。
 - `normalize()` 做所有旧数据迁移：高/中/低 → 0–1；「松青」→「蓝图」；「项目」→ 任务 + 零碎事（原项目存进 `projectsArchive`）。**改数据结构必须加迁移，并在 test.js 里用旧数据测一遍。**
 
 ## 用户的习惯

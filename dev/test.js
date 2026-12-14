@@ -190,7 +190,7 @@ const OLD = { v: 2, tasks: [
   page = await open('固定安排', { scheme: 'dark', time: '2026-12-12T21:40:00+08:00' });
   b = await plane(page);
   await page.mouse.dblclick(await todayX(page) + 17, b.y + b.h - 12); await page.waitForTimeout(650);
-  ok((await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|'))).includes('客户来访'), '按小时看：固定安排灰底上写名字', await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|')));
+  ok((await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|'))).includes('朋友聚餐'), '按小时看：固定安排灰底上写名字', await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|')));
 
   // 5b. 事情多的时候：30 件
   { const many = JSON.parse(JSON.stringify(OLD)); many.v = 3; many.projects = []; many.events = []; many.habits = [];

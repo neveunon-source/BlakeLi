@@ -304,7 +304,7 @@ function mDraw() {
       if (h >= 13 && !(bf > 0 && (blk[L.id] || []).length)) {
         const fs = Math.max(10.5, Math.min(13, h * .42)), t = trunc(L.title, 8), w = [...t].reduce((a2, ch) => a2 + (ch.charCodeAt(0) > 255 ? fs : fs * .6), 0);
         const ps = mX(L.s), pe = mX(L.e);
-        if (ps - 6 - w >= x0 && ps - 6 <= x1) ax += `<text class="fl" x="${(ps - 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" text-anchor="end" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
+        if (ps - 6 - w >= Math.max(x0, mX(C) + 8) && ps - 6 <= x1) ax += `<text class="fl" x="${(ps - 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" text-anchor="end" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
         else if (pe + 6 + w <= x1 && pe + 6 >= x0) ax += `<text class="fl" x="${(pe + 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
       }
       continue;
