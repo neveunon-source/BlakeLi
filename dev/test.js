@@ -90,7 +90,7 @@ const OLD = { v: 2, tasks: [
   const odds = await page.$$eval('.oit:not(.off)', a => a.length);
   await page.click('.oit:not(.off)'); await page.waitForTimeout(300); await page.click('#o-done'); await page.waitForTimeout(300);
   ok(odds === 3 && (await txt(page, '.park i')) === '2', '零碎事展开、做掉一件');
-  // 2c. 现在有空：零碎事亮起来；排着事、不在排任务的时段里（半夜）都不亮
+  // 2c. 「现在」竖线所在的时刻有空：零碎事亮起来；排着事、拖回过去、不在排任务的时段里（半夜）都不亮
   { const keep = page, mk = tasks => ({ v: 3, tasks, events: [], habits: [], odds: [{ id: 'z1', title: '买牙膏', created: 0 }, { id: 'z2', title: '给自行车打气', created: 0 }], dayPins: {}, projects: [], settings: OLD.settings });
     const t = o => Object.assign({ id: 'f1', title: '交房租', mins: 15, total: 15, imp: .9, dueDate: '2026-12-12', dueTime: '18:00', split: true, created: new Date(2026, 11, 11).getTime() }, o);
     let pg = await open('现在有空', { data: mk([t({ pinDate: '2026-12-12', pinTime: '11:00' })]) });
@@ -100,6 +100,13 @@ const OLD = { v: 2, tasks: [
     ok(await pg.$eval('.plane', e => e.classList.contains('oddfree')) && (await pg.$$eval('.oit:not(.off)', a => a.length)) === 2, '亮着时展开，每件都带颜色');
     pg = await open('现在没空', { data: mk([t({})]) });
     ok(!(await pg.$eval('.park', e => e.classList.contains('free'))), '现在排着事：零碎事不亮');
+    const lit = () => pg.$eval('.park', e => e.classList.contains('free'));
+    await pg.focus('.tpill'); await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(300);
+    ok(await lit() && /12:00 那时空着/.test(await pg.$eval('.park', e => e.getAttribute('aria-label'))), '把「现在」拖到明天中午（没碰到粗段）：亮');
+    await pg.keyboard.press('ArrowLeft'); await pg.keyboard.press('ArrowLeft'); await pg.waitForTimeout(300);
+    ok(!(await lit()), '拖回昨天（过去没有排程）：不亮');
+    await pg.click('.rnow'); await pg.waitForTimeout(700);
+    ok(!(await lit()), '回到现在（正排着事）：又不亮');
     pg = await open('半夜', { data: mk([]), time: '2026-12-12T23:40:00+08:00' });
     ok(!(await pg.$eval('.park', e => e.classList.contains('free'))), '不在排任务的时段里（半夜）：不亮');
     page = keep; }
