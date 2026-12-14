@@ -44,30 +44,22 @@ const Sched = (() => {
     free.splice(i, 1, ...parts);
     return parts.length;
   }
-  /* 两件事之间留的空：人做完一件事要喘口气，不会立刻切到下一件。
-     空完的时刻向上取整到 5 分钟，排出来是「14:50–15:40」这样好记的时间 */
-  const GAP = 10, RUN = 90; // RUN：能拆开做的事，一口气最多连着做 90 分钟，然后也歇一下
-  const c5 = x => Math.ceil(x / 3e5 - 1e-9) * 3e5;
-  const after = (e, gap) => gap ? c5(e + gap) : e;
-  /* 在 [lo,hi] 内从最早的空闲里拿 need 毫秒；拿走的这段前后各让出 gap（后面那头取整到 5 分钟）。
-     能拆开的事，一段最长 run：要连着做很久的，平均切成几段（取整到 5 分钟），段和段之间也歇 gap */
-  function take(free, need, lo, hi, split, minBlock, gap = 0, run = Infinity) {
+  // 在 [lo,hi] 内从最早的空闲里拿 need 毫秒
+  function take(free, need, lo, hi, split, minBlock) {
     const pieces = [];
     if (!split) {
       for (let i = 0; i < free.length; i++) {
         const s = Math.max(free[i][0], lo), e = Math.min(free[i][1], hi);
-        if (e - s >= need) { pieces.push([s, s + need]); cut(free, i, s - gap, after(s + need, gap)); return { pieces, left: 0 }; }
+        if (e - s >= need) { pieces.push([s, s + need]); cut(free, i, s, s + need); return { pieces, left: 0 }; }
       }
       return { pieces, left: need };
     }
     for (let i = 0; i < free.length && need > 0; i++) {
       const s = Math.max(free[i][0], lo), e = Math.min(free[i][1], hi), L = e - s;
       if (L <= 0 || (L < minBlock && L < need)) continue;
-      const n = Math.ceil(need / run - 1e-9), t = Math.min(L, need, n > 1 ? c5(need / n) : need);
+      const t = Math.min(L, need);
       pieces.push([s, s + t]); need -= t;
-      const left = s - gap > free[i][0];
-      cut(free, i, s - gap, after(s + t, gap));
-      if (!left) i--; // 这段剩下的部分（歇完以后）现在排在 i，下一轮接着从它拿
+      if (cut(free, i, s, s + t) === 0) i--;
     }
     return { pieces, left: need };
   }
@@ -90,12 +82,12 @@ const Sched = (() => {
   const habitActive = (h, day) => ymd(day) >= (h.start || '0000') && !!(h.days || ALL)[day.getDay()];
 
   // 按给定顺序把普通任务填进空闲：可拆的占最早的空闲；不可拆的找第一段放得下的连续时间
-  function simulate(order, slots, minBlock, gap = 0, run = Infinity) {
+  function simulate(order, slots, minBlock) {
     const free = slots.map(x => x.slice()), res = new Map();
     for (const t of order) {
       const lo = t.rel || -Infinity;
-      let r = take(free, t.rem, lo, Infinity, t.split, minBlock, gap, run), forced = false;
-      if (!t.split && r.left > 0) { r = take(free, t.rem, lo, Infinity, true, minBlock, gap, run); forced = true; }
+      let r = take(free, t.rem, lo, Infinity, t.split, minBlock), forced = false;
+      if (!t.split && r.left > 0) { r = take(free, t.rem, lo, Infinity, true, minBlock); forced = true; }
       r.pieces.sort((a, b) => a[0] - b[0]);
       res.set(t.id, { pieces: r.pieces, finish: r.left > 0 || !r.pieces.length ? Infinity : r.pieces[r.pieces.length - 1][1], forced });
     }
@@ -106,7 +98,7 @@ const Sched = (() => {
      2. 按这个顺序逐个插入。每个任务尽量排在靠后的位置（不挤占更重要的任务），
         但必须赶得上自己的截止，也不能让已经赶得上的任务变得赶不上
      3. 实在赶不上，就放在不影响别人的前提下最早能完成的位置，并标为超期 */
-  function planTasks(list, slots, minBlock, mode, gap = 0, run = Infinity) {
+  function planTasks(list, slots, minBlock, mode) {
     const byImp = (a, b) => b.imp - a.imp || a.due - b.due || a.rem - b.rem || a.created - b.created;
     const byDue = (a, b) => a.due - b.due || b.imp - a.imp || a.rem - b.rem || a.created - b.created;
     const base = list.slice().sort(mode === 'due' ? byDue : byImp);
@@ -117,7 +109,7 @@ const Sched = (() => {
       let pick = null, pickSim = null, fb = null, fbSim = null;
       for (let p = seq.length; p >= 0; p--) {
         const cand = seq.slice(0, p).concat([t], seq.slice(p));
-        const r = simulate(cand, slots, minBlock, gap, run);
+        const r = simulate(cand, slots, minBlock);
         if (!seq.every(x => !ok.has(x.id) || onTime(r, x))) continue;
         if (onTime(r, t)) { pick = cand; pickSim = r; break; }
         if (!fb || r.get(t.id).finish < fbSim.get(t.id).finish) { fb = cand; fbSim = r; }
@@ -130,12 +122,11 @@ const Sched = (() => {
   /* 完整排程
      每天先放：固定安排、固定时间的每日计划、手动定了时间的事
      再放「只能在这一天做」的：灵活的每日计划、手动挪到这天的任务
-     最后把普通任务按上面的规则排进剩下的空闲（开始日期在以后的，那天之前不排）
-     每两件事之间至少空 10 分钟（固定安排前后也一样）；能拆开的事一口气最多做 90 分钟，见 GAP、RUN */
+     最后把普通任务按上面的规则排进剩下的空闲（开始日期在以后的，那天之前不排） */
   function plan(inp) {
     const st = inp.settings, now = inp.now;
     const tasks = inp.tasks || [], events = inp.events || [], habits = inp.habits || [], dayPins = inp.dayPins || {};
-    const minBlock = (st.minBlock || 15) * MIN, gap = (st.gap != null ? st.gap : GAP) * MIN, run = gap ? (st.run || RUN) * MIN : Infinity;
+    const minBlock = (st.minBlock || 15) * MIN;
     const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
     const todayKey = ymd(d0);
     const T = tasks.filter(t => !t.doneAt && t.mins > 0).map(t => ({
@@ -157,7 +148,7 @@ const Sched = (() => {
         const s = at(day, hm(h.time));
         blocks.push({ kind: 'fhabit', id: h.id, s, e: s + h.mins * MIN, done: !!(h.log && h.log[key]) });
       }
-      const free = subtract(wins, blocks.map(b => [b.s - gap, after(b.e, gap)])).map(([s, e]) => [Math.max(s, now), e]).filter(([s, e]) => e - s >= MIN);
+      const free = subtract(wins, blocks.map(b => [b.s, b.e])).map(([s, e]) => [Math.max(s, now), e]).filter(([s, e]) => e - s >= MIN);
       const D = { key, d0: day.getTime(), wins, free, blocks, avail: free.reduce((a, [s, e]) => a + e - s, 0), jobs: [], used: 0 };
       days.push(D); dmap[key] = D;
     }
@@ -171,7 +162,7 @@ const Sched = (() => {
         const s = at(new Date(D.d0), hm(t.pinTime)), e = s + t.rem;
         if (e <= now) { t.stale = true; continue; }
         D.blocks.push({ kind: 'task', id: t.id, s, e, pinned: 'time' });
-        D.free = subtract(D.free, [[s - gap, after(e, gap)]]);
+        D.free = subtract(D.free, [[s, e]]);
         t.pieces = [[s, e]]; t.pinned = 'time';
       } else {
         D.jobs.push({ kind: 'task', id: t.id, need: t.rem, split: t.split, order: 2, imp: t.imp, t });
@@ -199,13 +190,13 @@ const Sched = (() => {
         const pt = j.kind !== 'task' && pins[j.kind + ':' + j.id];
         if (pt) {
           const s = at(day, hm(pt)), e = s + j.need;
-          if (e > now) { D.blocks.push({ kind: j.kind, id: j.id, s, e, pinned: 'time' }); D.free = subtract(D.free, [[s - gap, after(e, gap)]]); continue; }
+          if (e > now) { D.blocks.push({ kind: j.kind, id: j.id, s, e, pinned: 'time' }); D.free = subtract(D.free, [[s, e]]); continue; }
         }
         rest.push(j);
       }
       for (const j of rest) {
-        let r = take(D.free, j.need, j.lo == null ? -Infinity : j.lo, j.hi == null ? Infinity : j.hi, j.split, minBlock, gap, run);
-        if (j.kind === 'task' && !j.split && r.left > 0) r = take(D.free, j.need, -Infinity, Infinity, true, minBlock, gap, run);
+        let r = take(D.free, j.need, j.lo == null ? -Infinity : j.lo, j.hi == null ? Infinity : j.hi, j.split, minBlock);
+        if (j.kind === 'task' && !j.split && r.left > 0) r = take(D.free, j.need, -Infinity, Infinity, true, minBlock);
         r.pieces.sort((a, b) => a[0] - b[0]);
         r.pieces.forEach(([s, e], k) => D.blocks.push({ kind: j.kind, id: j.id, s, e, pinned: j.kind === 'task' ? 'day' : '', part: k + 1, parts: r.pieces.length }));
         if (j.kind === 'task') { j.t.pieces = r.pieces; j.t.left = r.left; }
@@ -217,7 +208,7 @@ const Sched = (() => {
     const auto = T.filter(t => !t.pinned);
     const slots = [];
     for (const D of days) { if (D.d0 > taskEnd) break; for (const iv of D.free) if (iv[1] - iv[0] >= MIN) slots.push(iv.slice()); }
-    const { seq, sim } = planTasks(auto, slots, minBlock, st.mode, gap, run);
+    const { seq, sim } = planTasks(auto, slots, minBlock, st.mode);
     seq.forEach(t => { const r = sim.get(t.id); t.pieces = r.pieces; t.forced = r.forced; if (!isFinite(r.finish)) t.left = 1; });
     const info = {};
     for (const t of T) {
@@ -234,9 +225,9 @@ const Sched = (() => {
       delete D.jobs;
     }
     blocks.sort((a, b) => a.s - b.s);
-    return { days, dmap, info, blocks, end, todayKey, now, slots, gap };
+    return { days, dmap, info, blocks, end, todayKey, now, slots };
   }
 
-  return { plan, eventsOn, windowsFor, habitActive, simulate, merge, subtract, take, dueMs, ymd, parseYmd, hm, at, addDay, ceilQ, c5, PARTS, MIN, DAY, GAP, RUN };
+  return { plan, eventsOn, windowsFor, habitActive, simulate, merge, subtract, take, dueMs, ymd, parseYmd, hm, at, addDay, ceilQ, PARTS, MIN, DAY };
 })();
 if (typeof module !== 'undefined') module.exports = Sched;

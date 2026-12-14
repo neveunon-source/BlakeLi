@@ -5,7 +5,7 @@
    2. 首页：添加、过期的划掉 / 改截止、完成、纵轴按做事顺序、零碎事（有空时亮起来）、缩放、深色
    3. 旧数据迁移（v2 数据、旧的「项目」拆成任务）
    4. 开始时间：以前开始、以后开始、截止早于开始、装不下的提醒、展开全部
-   5. 三档缩放：打开时看一天、双击到三小时（「几点–几点 名字」）、捏一下吸到一档、一天这档左右翻页、一周、手指捏合和划、固定安排
+   5. 按小时看：双击放大、粗段和名字、固定安排、缩回
    5b. 事情多的时候：总览每行一样高；上下放大像滚歌词，上下划移动、松手吸到一行
    6. 添加到桌面：各种手机和浏览器 */
 const { chromium, devices } = require('playwright');
@@ -53,7 +53,7 @@ const OLD = { v: 2, tasks: [
   }
   const shot = (page, n, full = false) => SHOTS ? page.screenshot({ path: path.join(SHOTS, n + '.png'), fullPage: full }) : null;
   const txt = (page, s) => page.textContent(s).catch(() => '');
-  const axis = page => page.$$eval('.plane svg > text:not(.bl)', a => a.map(e => e.textContent).join(' ')); // 刻度、固定安排和淡名字；粗段旁的「几点–几点」另外看
+  const axis = page => page.$$eval('.plane svg > text', a => a.map(e => e.textContent).join(' '));
   const plane = page => page.$eval('.plane', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   const todayX = page => page.evaluate(() => { const t = [...document.querySelectorAll('.plane svg > text')].find(e => e.textContent === '今天'); const r = t.getBoundingClientRect(); return r.left + r.width / 2; });
   const stored = page => page.evaluate(() => JSON.parse(localStorage.getItem('paihao.v1')));
@@ -95,7 +95,7 @@ const OLD = { v: 2, tasks: [
     const t = o => Object.assign({ id: 'f1', title: '交房租', mins: 15, total: 15, imp: .9, dueDate: '2026-12-12', dueTime: '18:00', split: true, created: new Date(2026, 11, 11).getTime() }, o);
     let pg = await open('现在有空', { data: mk([t({ pinDate: '2026-12-12', pinTime: '11:00' })]) });
     const lab = await pg.$eval('.park', e => e.getAttribute('aria-label'));
-    ok(await pg.$eval('.park', e => e.classList.contains('free')) && /还有 4\d 分钟/.test(lab), '现在空着：零碎事亮起来（算到下一件开始前 10 分钟）', lab);
+    ok(await pg.$eval('.park', e => e.classList.contains('free')) && /还有 5\d 分钟/.test(lab), '现在空着：零碎事亮起来', lab);
     await pg.click('.park'); await pg.waitForTimeout(450);
     ok(await pg.$eval('.plane', e => e.classList.contains('oddfree')) && (await pg.$$eval('.oit:not(.off)', a => a.length)) === 2, '亮着时展开，每件都带颜色');
     pg = await open('现在没空', { data: mk([t({})]) });
@@ -107,8 +107,6 @@ const OLD = { v: 2, tasks: [
     ok(!(await lit()), '拖回昨天（过去没有排程）：不亮');
     await pg.click('.rnow'); await pg.waitForTimeout(700);
     ok(!(await lit()), '回到现在（正排着事）：又不亮');
-    pg = await open('歇口气', { data: Object.assign(mk([]), { events: [{ id: 'm1', title: '开会', date: '2026-12-12', start: '09:30', end: '10:00', repeat: 'none' }] }) });
-    ok(!(await pg.$eval('.park', e => e.classList.contains('free'))), '刚做完一件（10:00 开完会，现在 10:05 在歇口气）：不亮');
     pg = await open('半夜', { data: mk([]), time: '2026-12-12T23:40:00+08:00' });
     ok(!(await pg.$eval('.park', e => e.classList.contains('free'))), '不在排任务的时段里（半夜）：不亮');
     page = keep; }
@@ -153,13 +151,10 @@ const OLD = { v: 2, tasks: [
   ok(rows > 0 && bh && /编辑/.test(await txt(page, '.panel h2')), '日历：点某天的一项 → 调整 → 编辑', `${rows} 项 · ${bh}`);
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   await page.click('.tabs [data-tab=today]'); await page.waitForTimeout(200);
-  const toWeek = async pg => { const q = await plane(pg); await pg.mouse.move(q.x + q.w / 2, q.y + q.h / 2); await pg.keyboard.down('Control'); for (let i = 0; i < 4; i++) await pg.mouse.wheel(0, 80); await pg.keyboard.up('Control'); await pg.waitForTimeout(700); };
-  await toWeek(page);
-  { const ax = await axis(page), pb = await page.$eval('.tpill', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-    const ppd = await page.evaluate(() => (document.querySelector('.plane').clientWidth - 36) / 7);
-    ok(/12\/1\d/.test(ax) && !/\d:\d\d/.test(ax), '捏小：吸到一周（按天的刻度）', ax.slice(0, 40));
-    await page.mouse.move(pb.x, pb.y); await page.mouse.down(); await page.mouse.move(pb.x + ppd * 4, pb.y, { steps: 10 }); await page.mouse.up(); await page.waitForTimeout(400); }
-  ok(/4 天后/.test(await txt(page, '.rinfo')), '一周这档拖把手看未来', await txt(page, '.rinfo'));
+  { const pb = await page.$eval('.tpill', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    const ppd = await page.evaluate(() => (document.querySelector('.plane').clientWidth - 36) / 21);
+    await page.mouse.move(pb.x, pb.y); await page.mouse.down(); await page.mouse.move(pb.x + ppd * 12, pb.y, { steps: 10 }); await page.mouse.up(); await page.waitForTimeout(400); }
+  ok(/12 天后/.test(await txt(page, '.rinfo')), '拖把手看未来', await txt(page, '.rinfo'));
   await page.click('.rnow'); await page.waitForTimeout(500);
 
   // 4. 开始时间
@@ -184,10 +179,7 @@ const OLD = { v: 2, tasks: [
   await page.click('#f-save'); await page.waitForTimeout(400);
   st = await stored(page);
   const fut = tk('下周拍新到的车');
-  ok(fut.id && (await page.$$eval(`.mdot[data-id="${fut.id}"]:not(.gone)`, a => a.length)) === 0 && !(await page.$$eval('.orow', a => a.map(e => e.textContent).join(''))).includes('下周拍新到的车'), '以后开始：之前图上没点、今天不排');
-  await toWeek(page);
-  ok((await page.$$eval('.plane svg text.fl', a => a.map(e => e.textContent).join('|'))).includes('下周拍新到的车'), '以后开始：一周这档淡淡写着名字', await page.$$eval('.plane svg text.fl', a => a.map(e => e.textContent).join('|')));
-  await page.click('.rnow'); await page.waitForTimeout(500);
+  ok(fut.id && (await page.$$eval(`.mdot[data-id="${fut.id}"]:not(.gone)`, a => a.length)) === 0 && !(await page.$$eval('.orow', a => a.map(e => e.textContent).join(''))).includes('下周拍新到的车') && (await page.$$eval('.plane svg text.fl', a => a.map(e => e.textContent).join('|'))).includes('下周拍新到的车'), '以后开始：之前图上没点、今天不排，图上淡淡写着名字');
   await page.click('#fab'); await page.waitForTimeout(300);
   await page.$eval('#f-dur', e => { e.value = 25; e.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.click('#f-quick [data-d="2026-12-12"]');
@@ -200,60 +192,25 @@ const OLD = { v: 2, tasks: [
   ok((await txt(page, '#f-sv')) === '12月8日', '编辑旧任务：开始显示添加那天');
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
 
-  // 5. 三档缩放：一天（打开时）/ 三小时 / 一周；人排计划是「几点到几点做什么」
-  const bl = pg => pg.$$eval('.plane svg text.bl', a => a.map(e => e.textContent));
-  const span = ax => { const ts = [...ax.matchAll(/(\d+):(\d\d)/g)].map(m => +m[1] * 60 + +m[2]); return ts.length ? Math.max(...ts) - Math.min(...ts) : 0; };
-  const dayAxis = ax => /9:00/.test(ax) && /21:00/.test(ax) && !/:30/.test(ax);
-  const drag = async (pg, from, to) => { const q = await plane(pg); await pg.mouse.move(q.x + q.w * from, q.y + q.h * .5); await pg.mouse.down(); await pg.mouse.move(q.x + q.w * to, q.y + q.h * .5, { steps: 8 }); await pg.mouse.up(); await pg.waitForTimeout(650); };
+  // 5. 按小时看
   for (const scheme of ['light', 'dark']) {
-    page = await open('三档 ' + scheme, { scheme });
+    page = await open('按小时看 ' + scheme, { scheme });
     b = await plane(page);
-    let ax = await axis(page), labs = await bl(page);
-    ok(/今天/.test(ax) && dayAxis(ax) && (await page.$$eval('.plane svg rect.mb', a => a.length)) >= 3 && labs.some(t => /^\d\d:\d\d–\d\d:\d\d/.test(t)), `打开时看今天一整天，粗段旁写几点–几点（${scheme}）`, `${ax.slice(0, 36)} · ${labs.slice(0, 2).join(' / ')}`);
-    await shot(page, `5-day-${scheme}`);
-    const nowX = await page.$eval('.tpill', e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; });
-    await page.mouse.dblclick(nowX + 20, b.y + b.h - 12); await page.waitForTimeout(650);
-    ax = await axis(page); labs = await bl(page);
-    ok(/:30/.test(ax) && span(ax) <= 180 && labs.some(t => /^\d\d:\d\d–\d\d:\d\d\S+/.test(t)), `双击：三小时这档，粗段写「几点–几点 名字」（${scheme}）`, `${ax.slice(0, 36)} · ${labs.slice(0, 2).join(' / ')}`);
+    await page.mouse.dblclick(await todayX(page), b.y + b.h - 12); await page.waitForTimeout(650);
+    const ax = await axis(page), bars = await page.$$eval('.plane svg rect.mb', a => a.length), names = await page.$$eval('.plane svg text.bl', a => a.length) + await page.$$eval('.mdot:not(.gone) .mdl', a => a.filter(e => e.textContent).length); // 名字写在粗段旁边，或者这一行的点旁边
+    ok(/今天/.test(ax) && /:00/.test(ax) && bars >= 5 && names >= 3, `双击放大到今天（${scheme}）`, `刻度 ${ax.slice(0, 40)} · 粗段 ${bars} · 名字 ${names}`);
     await shot(page, `5-hours-${scheme}`);
-    await page.mouse.move(b.x + b.w / 2, b.y + b.h / 2); await page.keyboard.down('Control'); for (let i = 0; i < 2; i++) await page.mouse.wheel(0, 40); await page.keyboard.up('Control'); await page.waitForTimeout(700);
-    ok(dayAxis(await axis(page)), `捏小一点就吸回一天，不停在中间（${scheme}）`, (await axis(page)).slice(0, 36));
-    await drag(page, .8, .3);
-    ax = await axis(page);
-    ok(/明天/.test(ax) && !/今天/.test(ax) && dayAxis(ax), `一天这档往左划半屏：翻到明天（${scheme}）`, ax.slice(0, 36));
-    await drag(page, .6, .5);
-    ok(/明天/.test(await axis(page)), `只划一点：弹回这一天（${scheme}）`);
-    await page.mouse.move(b.x + b.w / 2, b.y + b.h / 2); await page.keyboard.down('Alt'); for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -80); await page.keyboard.up('Alt'); await page.waitForTimeout(300);
-    ok(await page.$eval('.plane', e => e.classList.contains('zy')) && dayAxis(await axis(page)), `Option + 滚动：只放大上下（${scheme}）`);
+    await page.mouse.move(b.x + b.w * .8, b.y + b.h * .5); await page.mouse.down(); await page.mouse.move(b.x + b.w * .1, b.y + b.h * .5, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(400);
+    ok(/明天/.test(await axis(page)), `往左划到明天（${scheme}）`);
+    await page.mouse.move(b.x + b.w / 2, b.y + b.h / 2); await page.keyboard.down('Control'); for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -80); await page.keyboard.up('Control'); await page.waitForTimeout(200);
+    ok(await page.$eval('.plane', e => e.classList.contains('zy')) && !/重要程度/.test(await axis(page)), `再放大：上下也放大（${scheme}）`);
     await page.mouse.dblclick(b.x + b.w * .5, b.y + b.h * .95); await page.waitForTimeout(650);
-    await page.mouse.dblclick(b.x + b.w * .5, b.y + b.h * .95); await page.waitForTimeout(650);
-    ax = await axis(page);
-    ok(/\d+\/\d+/.test(ax) && !/\d:\d\d/.test(ax), `再双击两次：三小时 → 一周（${scheme}）`, ax.slice(0, 36));
+    ok(!/:00/.test(await axis(page)), `再双击缩回三周（${scheme}）`);
   }
-  // 5a. 手机上真的用手指：横着捏换档、竖着捏放大队伍、单指左右划翻页（按在图上画出来的线和底色上也要灵）
-  { page = await open('手指');
-    const q = await plane(page), cdp = await page.context().newCDPSession(page);
-    const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
-    const cx = q.x + q.w * .6, cy = q.y + q.h * .5;
-    const pinch = async (d0, d1, dir) => { const P = d => dir === 'x' ? [[cx - d / 2, cy], [cx + d / 2, cy]] : [[cx, cy - d / 2], [cx, cy + d / 2]];
-      await T('touchStart', P(d0)); for (let i = 1; i <= 10; i++) { await T('touchMove', P(d0 + (d1 - d0) * i / 10)); await page.waitForTimeout(16); }
-      await T('touchMove', [P(d1)[0]]); await T('touchEnd', []); await page.waitForTimeout(700); };
-    const swipe = async (a, z) => { await T('touchStart', [[q.x + q.w * a, cy]]); for (let i = 1; i <= 8; i++) { await T('touchMove', [[q.x + q.w * (a + (z - a) * i / 8), cy]]); await page.waitForTimeout(30); } await page.waitForTimeout(120); await T('touchEnd', []); await page.waitForTimeout(700); };
-    await pinch(80, 200, 'x'); let ax = await axis(page);
-    ok(/:30/.test(ax) && span(ax) <= 180, '手指横着张开：一天 → 三小时', ax.slice(0, 36));
-    await pinch(200, 70, 'x'); ax = await axis(page);
-    ok(dayAxis(ax) && /今天/.test(ax), '横着合拢：回到一天', ax.slice(0, 36));
-    await pinch(200, 40, 'x'); ax = await axis(page);
-    ok(/\d+\/\d+/.test(ax) && !/\d:\d\d/.test(ax), '再合拢：一周', ax.slice(0, 36));
-    await page.click('.rnow'); await page.waitForTimeout(600); await plane(page); // 点按钮会滚动页面，图放回正中
-    await pinch(60, 220, 'y');
-    ok(await page.$eval('.plane', e => e.classList.contains('zy')) && dayAxis(await axis(page)), '竖着张开：只放大队伍，时间那档不变');
-    await swipe(.85, .3); ax = await axis(page);
-    ok(/明天/.test(ax) && dayAxis(ax), '单指往左划：翻到明天', ax.slice(0, 36)); }
   page = await open('固定安排', { scheme: 'dark', time: '2026-12-12T21:40:00+08:00' });
-  await drag(page, .8, .2);
-  ok((await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|'))).includes('朋友聚餐'), '翻到明天：固定安排灰底上写名字', await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|')));
-  await shot(page, '5-tomorrow-dark');
+  b = await plane(page);
+  await page.mouse.dblclick(await todayX(page) + 17, b.y + b.h - 12); await page.waitForTimeout(650);
+  ok((await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|'))).includes('朋友聚餐'), '按小时看：固定安排灰底上写名字', await page.$$eval('text.evl', a => a.map(e => e.textContent).join('|')));
 
   // 5b. 事情多的时候：30 件
   { const many = JSON.parse(JSON.stringify(OLD)); many.v = 3; many.projects = []; many.events = []; many.habits = [];
@@ -264,7 +221,7 @@ const OLD = { v: 2, tasks: [
     ok(d.length === 30 && Math.max(...gaps) - Math.min(...gaps) < .6, '30 件事：总览每件一行、一样高', `${d.length} 个点 · 行距 ${Math.min(...gaps).toFixed(1)}–${Math.max(...gaps).toFixed(1)}`);
     b = await plane(page);
     const nowX = await page.$eval('.tpill', e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; });
-    await page.mouse.move(nowX, b.y + b.h / 2); await page.keyboard.down('Alt'); for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -80); await page.keyboard.up('Alt'); await page.waitForTimeout(300);
+    await page.mouse.move(nowX, b.y + b.h / 2); await page.keyboard.down('Control'); for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -80); await page.keyboard.up('Control'); await page.waitForTimeout(300);
     d = await mdots(page);
     const near = q => q.reduce((a, x) => Math.abs(x.y - x.cy) < Math.abs(a.y - a.cy) ? x : a);
     const g2 = d.slice(1).map((q, k) => q.y - d[k].y), mid = near(d);

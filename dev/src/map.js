@@ -3,21 +3,15 @@
    每件事是一条横线：从开始那天画到截止那天，两头不画点。开始在以后的事，到那天之前只画一条淡虚线，没有圆点。
    会跑的点在「现在」这条竖线和横线相交的地方：时间往前走，点就沿着自己的线往右滑；
    滑过截止还没做完，后面拖一段红线。按住「现在」顶上的把手往右拖，看一直不动手会怎样；往左拖回看过去。
-   时间只有三档，按人排计划的习惯（几点到几点做什么）：
-     一周：按天看大事、长远的事；一天：今天或明天一整天的安排（打开时看这一档）；三小时：这 20 分钟、那半小时各做什么。
-   左右捏（两指横着张开、合拢）换档，松手吸到最近的一档；双击空白处往细里走一档，最细那档再双击回到一周。
-   一天这档左右划是翻页：一次一天；另外两档左右划可以停在任何位置（带惯性）。
-   上下捏（两指竖着张开）是另一回事：放大队伍。总览时每行一样高；放大后像滚歌词：正中那一行最大，往上往下渐渐变小，
-   单指上下划在队伍里移动，松手吸到最近一行。上下最多放大 4 倍。电脑上：触控板捏合换档，按住 Option（Alt）滚动放大队伍。
-   一天和三小时这两档，线上会长出粗的一段：那是排好去做这件事的时间；灰底是不排事的时间（休息、固定安排）。
-   粗段旁边写「几点–几点」（人排计划就是「几点到几点做什么」）：三小时这档写在粗段上面，连名字一起；
-   一天这档写在粗段右边，点已经写了名字的那行只写时间。两段之间的空隙是排程特意留的喘口气的时间（10 分钟起）。
+   缩放像看照片：双指捏合整体放大缩小，单指左右划在时间上前后移动（带惯性）。
+   总览时每行一样高；上下捏放大后像滚歌词：正中那一行最大，往上往下渐渐变小，单指上下划在队伍里移动，松手吸到最近一行。
+   时间能一直放大到一屏 6 小时；上下最多放大 4 倍，再捏只放大时间。双击空白处：放大到那一天（按小时看），再双击缩回去。
+   放大到按小时看时，线上会长出粗的一段：那是排好去做这件事的时间；灰底是不排事的时间（休息、固定安排）。
    线的粗细按屏幕像素画，不会跟着放大变粗。
    颜色看「还能拖几天」：从截止往前倒着数真正空着的时间，攒够要做的量的那天就是最晚开工日。 */
 const MM = { l: 24, r: 12, t: 34, b: 30 };
 const riskOf = (over, sl) => over || sl < 0 ? 'bad' : sl < 1 ? 'warn' : 'ok';
-const BASE = 21, KMIN = 2, KMAX = 220, KY = 4, PAST = 60; // 三档的 k：一周 3、一天约 32、三小时 168；捏的时候可以稍微超出，松手吸回。KY：上下最多放大 4 倍
-const LV_WEEK = 7, LV_HOURS = .125; // 一周这档看 7 天；三小时这档看 3 小时
+const BASE = 21, KMIN = .25, KMAX = 84, KY = 4, PAST = 60; // KMAX：一屏最少 6 小时；KY：上下最多放大 4 倍
 let PAL = [[22, 163, 74], [233, 161, 0], [229, 55, 44]];
 const hexRgb = h => { h = String(h).trim().replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return isNaN(n) ? null : [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 function readPal() { const cs = getComputedStyle(document.documentElement); PAL = ['--ok', '--mid', '--hi'].map((v, i) => hexRgb(cs.getPropertyValue(v)) || PAL[i]); }
@@ -44,16 +38,7 @@ const invX = px => view.x0 + (px - MM.l) / PW * xs();
 
 /* 纵轴：view.ky 是上下放大的程度（1 = 总览，KY = 最大），view.y0 是屏幕正中对着第几行（可以带小数）。
    每行的高度 = 边上的行距 pe ×（1 + 正中放大的倍数 × 离正中越远越小的钟形），总览时倍数为 0，每行一样高。 */
-let rows = [], rowIdx = {}, allRows = [], rowsKey = '';
-/* 一周这档放全部没做完的事；一天、三小时这两档只放到那天已经开始了的事（以后才开始的，翻到那天才出现），免得底下空着几行 */
-function pickRows() {
-  const end = lv === 0 || !view ? Infinity : Math.floor(view.x0 + xs() / 2) + 1, key = allRows.join() + '|' + end;
-  if (key === rowsKey) return;
-  rowsKey = key;
-  rows = end === Infinity ? allRows : allRows.filter(id => byId[id] && xOf(tStart(byId[id])) < end);
-  rowIdx = {}; rows.forEach((id, i) => { rowIdx[id] = i; });
-  if (view) view = mClamp(view);
-}
+let rows = [], rowIdx = {};
 const SIG = 1.8, HC = 44, PE = 9; // SIG：放大的范围有几行宽；HC：正中那行最高多少像素；PE：边上的行最少多少像素
 const RT = 12, RB = 6, PR = () => PH - RT - RB; // 行区上下留白：第一行让开「现在」的把手
 const erf = x => { const sg = Math.sign(x), a = Math.abs(x), t = 1 / (1 + .3275911 * a); return sg * (1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-a * a)); };
@@ -155,39 +140,8 @@ function frameAt(d) {
 /* 看第几天的状态：现在以前用当天结束时的记录，今天用此刻，以后用那天早上（一直不动手） */
 const frameFor = c => c >= NX() && c < 1 ? frameAt(0) : frameAt(Math.floor(c) === 0 ? 0 : Math.floor(c));
 
-/* 视图：k 是时间的放大倍数（一屏看 BASE / k 天）。只停在三档：lv 0 一周、1 一天、2 三小时 */
-let lv = 1;
-/* 第 k 天能排事的时段，前后各留半小时（这天不排事就看 7:30–23:30），用天的小数表示 */
-function dayFit(k) {
-  const ws = S.windowsFor(new Date(dStart(k)), state.settings);
-  if (!ws.length) return [7.5 / 24, 23.5 / 24];
-  return [Math.max(0, Math.min(...ws.map(w => S.hm(w.s))) / 1440 - 1 / 48), Math.min(1, Math.max(...ws.map(w => S.hm(w.e))) / 1440 + 1 / 48)];
-}
-const lvSpan = (l, t) => l === 0 ? LV_WEEK : l === 2 ? LV_HOURS : (([a, b]) => b - a)(dayFit(Math.floor(t)));
-/* 某一档、围着时刻 t（天）的视图。一周：t 那天放在第二列；一天：t 那天的时段铺满；三小时：t 放在 px 处（不给就放在左边四分之一） */
-function levelView(l, t, px) {
-  const ky = view ? view.ky : 1, y0 = view ? view.y0 : 0;
-  if (l === 0) return mClamp({ k: BASE / LV_WEEK, ky, x0: Math.floor(t) - 1, y0 });
-  if (l === 1) { const k0 = Math.floor(t), [a, b] = dayFit(k0); return mClamp({ k: BASE / (b - a), ky, x0: k0 + a, y0 }); }
-  return mClamp({ k: BASE / LV_HOURS, ky, x0: t - (px == null ? LV_HOURS / 4 : (px - MM.l) / PW * LV_HOURS), y0 });
-}
-/* 打开时看今天一整天；今天能排事的时段已经过完了，就看明天 */
-const homeDay = () => NX() > dayFit(0)[1] ? 1 : 0;
-function defView() { const v = levelView(1, homeDay() + .5); v.ky = 1; v.y0 = 0; return mClamp(v); }
-function toLevel(l, t, px) { lv = l; if (l === 1) lvDay = Math.floor(t); mAnimate(levelView(l, t, px)); } // 翻到哪天马上记下，动画中途被打断也不会翻错
-/* 捏完（或电脑上捏合停下）吸到一档：捏的方向决定往细还是往粗，捏得多可以一次跨两档 */
-function zoomEnd(l0, r, t, px) {
-  const sp = xs(), near = [0, 1, 2].reduce((a, b) => Math.abs(Math.log(sp / lvSpan(b, t))) < Math.abs(Math.log(sp / lvSpan(a, t))) ? b : a);
-  const l = r > 1.2 ? Math.min(2, Math.max(near, l0 + 1)) : r < .83 ? Math.max(0, Math.min(near, l0 - 1)) : l0;
-  toLevel(l, t, px);
-}
-/* 一天这档左右划完：划过五分之一屏就翻到前一天 / 后一天，甩一下也翻；划得不够就弹回这一天 */
-function dayPage(vx) {
-  const fr = (view.x0 - levelView(1, lvDay + .5).x0) / xs();
-  const k = Math.abs(vx || 0) > .25 ? lvDay + (vx < 0 ? 1 : -1) : fr > .2 ? lvDay + 1 : fr < -.2 ? lvDay - 1 : lvDay;
-  toLevel(1, k + .5);
-}
-let lvDay = 0;
+/* 视图：k 是放大倍数（1 = 看 21 天、整条队伍），像看照片一样整体缩放 */
+function defView() { return mClamp({ k: 1, ky: 1, x0: NX() - 6.5, y0: 0 }); } // 现在落在左边三分之一处：左边放名字，右边看还剩多少天
 function mClamp(v) {
   v.k = Math.min(KMAX, Math.max(KMIN, v.k)); v.ky = Math.min(KY, Math.max(1, v.ky || 1));
   const w = BASE / v.k, [a, b] = fRange(v.ky);
@@ -195,18 +149,18 @@ function mClamp(v) {
   v.y0 = Math.max(a, Math.min(b, isFinite(v.y0) ? v.y0 : a));
   return v;
 }
-const atHome = () => { const d = defView(); return follow && lv === 1 && Math.abs(view.k / d.k - 1) < .01 && Math.abs(view.ky - 1) < .01 && Math.abs(view.x0 - d.x0) < .01; };
+const atHome = () => follow && Math.abs(view.k - 1) < .01 && Math.abs(view.ky - 1) < .01 && Math.abs(view.x0 - defView().x0) < .5;
 function mAnimate(v1, c1) {
   cancelAnimationFrame(mtw); cancelAnimationFrame(inert);
   const v0 = Object.assign({}, view), c0 = C, t0 = performance.now();
-  if (reduced()) { view = v1; if (c1 != null) C = c1; if (lv === 1) lvDay = Math.floor(view.x0 + xs() / 2); return mDraw(); }
+  if (reduced()) { view = v1; if (c1 != null) C = c1; return mDraw(); }
   plane.classList.add('live');
   const step = t => {
     const q = Math.min(1, (t - t0) / 320), e = 1 - (1 - q) ** 3;
     view = { k: v0.k + (v1.k - v0.k) * e, ky: v0.ky + (v1.ky - v0.ky) * e, x0: v0.x0 + (v1.x0 - v0.x0) * e, y0: v0.y0 + (v1.y0 - v0.y0) * e };
     if (c1 != null) C = c0 + (c1 - c0) * e;
     mDraw();
-    if (q < 1) mtw = requestAnimationFrame(step); else { view = v1; if (c1 != null) C = c1; if (lv === 1) lvDay = Math.floor(view.x0 + xs() / 2); mDraw(); plane.classList.remove('live'); }
+    if (q < 1) mtw = requestAnimationFrame(step); else { view = v1; if (c1 != null) C = c1; mDraw(); plane.classList.remove('live'); }
   };
   mtw = requestAnimationFrame(step);
 }
@@ -216,7 +170,7 @@ function prepMap() {
   fcache = {}; freeCache = {}; slotDay = {}; blk = {};
   for (const b of P.blocks || []) if (b.kind === 'task') (blk[b.id] = blk[b.id] || []).push([b.s, b.e]); // 排好去做的时段
   for (const [s0, e0] of P.slots || []) for (let s = s0; s < e0;) { const k = dayOf(s), e = Math.min(e0, dStart(k + 1)); (slotDay[k] = slotDay[k] || []).push([s, e]); s = e; }
-  allRows = orderRows(); pickRows();
+  rows = orderRows(); rowIdx = {}; rows.forEach((id, i) => { rowIdx[id] = i; });
   readPal();
 }
 /* 现在这一刻某件事有多急（0 绿 … 1 红），首页的顺序列表和图上用同一套算法 */
@@ -232,7 +186,7 @@ function drawMap() {
   state.tasks.forEach(t => { if (!t.doneAt || t.doneAt > P.now - PAST * 864e5) { lo = Math.min(lo, xOf(tStart(t)) - 7); hi = Math.max(hi, xOf(S.dueMs(t.dueDate, t.dueTime)) + 45); } });
   XMIN = Math.max(lo, -PAST); XMAX = Math.min(hi, 400);
   if (follow || C == null) C = NX();
-  if (!view) { lv = 1; view = defView(); lvDay = Math.floor(view.x0 + xs() / 2); } else view = mClamp(view);
+  view = view ? mClamp(view) : defView();
   mDraw();
 }
 /* 每件没做完的事一条横线：开始 → 截止。做完的不再占一行（在首页「今天完成」里看） */
@@ -263,9 +217,9 @@ function offTime(hf, cx, labs) {
   }
   return o;
 }
-/* 一天、三小时这两档的刻度：每半小时 / 1/2/3/6/12 小时一条线；每天的名字（今天/明天/12/15）贴在那天露出来的那段中间，时刻数字给它让位 */
+/* 按小时看时的刻度：每 1/2/3/6/12 小时一条线；每天的名字（今天/明天/12/15）贴在那天露出来的那段中间，小时数字给它让位 */
 function hourAxis(ppd, d0, H, x0, x1, grid) {
-  const hs = [30, 60, 120, 180, 360, 720].find(n => n * ppd / 1440 >= 42) || 720, k0 = Math.floor(view.x0), k1 = Math.floor(view.x0 + xs()); // 单位：分钟
+  const hs = [1, 2, 3, 6, 12].find(n => n * ppd / 24 >= 42) || 12, k0 = Math.floor(view.x0), k1 = Math.floor(view.x0 + xs());
   let ax = ''; const dl = [];
   for (let k = k0; k <= k1; k++) {
     const a = Math.max(x0, mX(k)), b = Math.min(x1, mX(k + 1)), xm = mX(k);
@@ -275,51 +229,33 @@ function hourAxis(ppd, d0, H, x0, x1, grid) {
     dl.push(xc);
     ax += `<text x="${xc.toFixed(1)}" y="${H - 9}" text-anchor="middle" style="fill:${k === 0 ? 'var(--acc)' : 'var(--ink)'};font-weight:700">${k === 0 ? '今天' : k === 1 ? '明天' : k === -1 ? '昨天' : `${d.getMonth() + 1}/${d.getDate()}`}</text>`;
   }
-  for (let k = k0; k <= k1; k++) for (let m = hs; m < 1440; m += hs) {
-    const x = mX(k + m / 1440); if (x <= x0 || x >= x1) continue;
-    grid(`<line x1="${x.toFixed(1)}" y1="${MM.t}" x2="${x.toFixed(1)}" y2="${MM.t + PH}" stroke="var(--line2)" stroke-opacity="${m % 60 ? .3 : .55}"/>`);
-    if (x - 20 >= x0 && x + 20 <= x1 && !dl.some(q => Math.abs(q - x) < 46)) ax += `<text x="${x.toFixed(1)}" y="${H - 9}" text-anchor="middle">${Math.floor(m / 60)}:${pad(m % 60)}</text>`;
+  for (let k = k0; k <= k1; k++) for (let h = hs; h < 24; h += hs) {
+    const x = mX(k + h / 24); if (x <= x0 || x >= x1) continue;
+    grid(`<line x1="${x.toFixed(1)}" y1="${MM.t}" x2="${x.toFixed(1)}" y2="${MM.t + PH}" stroke="var(--line2)" stroke-opacity=".55"/>`);
+    if (x - 18 >= x0 && x + 18 <= x1 && !dl.some(q => Math.abs(q - x) < 44)) ax += `<text x="${x.toFixed(1)}" y="${H - 9}" text-anchor="middle">${h}:00</text>`;
   }
   return ax;
 }
-/* 一天、三小时这两档，给粗的那段写上「几点–几点」，按人排计划的说法：几点到几点做什么。
-   三小时这档：写在粗段上面，左边对齐粗段开头，带名字（这时点不写名字）；行太窄就写在粗段右边（右边没地方就左边）。
-   一天这档：写在粗段右边；点已经写了名字的行只写时间，没写的（比如翻到明天，没有点）连名字一起写。
-   名字放不下就缩短，再放不下只写时间；会压到点、点的名字、别的粗段或别的字，就不写 */
+/* 按小时看时，给粗的那段写上名字：写在同一行、粗段的右边（右边没地方就左边），一件事只写一次；
+   会压到点、点的名字、别的粗段或别的名字，就不写 */
 let labBoxes = [];
-const wOf = t => [...t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 11.5 : 6.5), 0) + 2;
 function barLabels(bars) {
-  const boxes = labBoxes.concat(bars.map(b => [b.p, b.y - 4, b.q - b.p, 8])), byRow = new Map(); let o = '';
+  const boxes = labBoxes.concat(bars.map(b => [b.p, b.y - 4, b.q - b.p, 8])), done = new Set(); let o = '';
   const hit = r => r[0] < MM.l || r[0] + r[2] > MM.l + PW || r[1] < MM.t || r[1] + r[3] > MM.t + PH || boxes.some(q => r[0] < q[0] + q[2] && r[0] + r[2] > q[0] && r[1] < q[1] + q[3] && r[1] + r[3] > q[1]);
-  const side = (b, w) => [[b.q + 5, b.y - 6, w, 12], [b.p - 5 - w, b.y - 6, w, 12]];
-  const above = (b, w) => lv === 2 && b.h >= 30 ? [[Math.max(MM.l + 1, Math.min(b.p, MM.l + PW - w)), b.y - b.bh / 2 - 15, w, 13]] : [];
-  const tmOf = b => `${hhmm(b.s)}–${hhmm(b.e)}`;
-  const put = opts => { // opts：[[时间, 名字, 能放的位置(宽)], …]，放第一个放得下的
-    for (const [tm, nm, at] of opts) {
-      const w = (tm ? wOf(tm) : 0) + (nm ? wOf(nm) + (tm ? 4 : 0) : 0), r = at(w).find(c => !hit(c));
-      if (!r) continue;
-      boxes.push(r);
-      o += `<text class="bl" x="${(r[0] + 1).toFixed(1)}" y="${(r[1] + r[3] - 2.5).toFixed(1)}">${tm ? `<tspan class="bt">${tm}</tspan>` : ''}${nm ? `<tspan${tm ? ' dx="4"' : ''}>${esc(nm)}</tspan>` : ''}</text>`;
-      return !!tm;
-    }
-    return null;
-  };
-  for (const b of bars) { if (!byRow.has(b.k)) byRow.set(b.k, []); byRow.get(b.k).push(b); }
-  for (const bs of [...byRow.values()].sort((u, v) => u[0].y - v[0].y)) {
-    bs.sort((u, v) => u.p - v.p);
-    const f = bs[0], l = bs[bs.length - 1];
-    if (f.h < 13) continue; // 行太窄（放大后的上下边上）不写
-    const fAt = w => above(f, w).concat(side(f, w));
-    if (namedRows.has(f.k)) put([[tmOf(f), '', fAt]]); // 点已经写了名字：只写时间
-    else if (put([[tmOf(f), trunc(f.t, 8), fAt], [tmOf(f), trunc(f.t, 4), fAt], ['', trunc(f.t, 6), w => above(f, w).concat([[l.q + 5, l.y - 6, w, 12], [f.p - 5 - w, f.y - 6, w, 12]])]]) === false) put([[tmOf(f), '', fAt]]); // 时间和名字挤不下：名字优先，时间另找地方
-    if (lv === 2) bs.slice(1).forEach(b => put([[tmOf(b), '', w => above(b, w).concat(side(b, w))]])); // 三小时这档，同一件事的每一段都写时间
+  for (const b of bars.slice().sort((u, v) => u.p - v.p)) {
+    if (done.has(b.k) || b.h < 13) continue; // 行太窄（放大后的上下边上）不写
+    const txt = trunc(b.t, 6), w = [...txt].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 11.5 : 6.5), 0) + 2;
+    const r = [[b.q + 4, b.y - 6, w, 12], [b.p - 4 - w, b.y - 6, w, 12]].find(c => !hit(c));
+    if (!r) continue;
+    boxes.push(r); done.add(b.k);
+    o += `<text class="bl" x="${(r[0] + 1).toFixed(1)}" y="${(b.y + 4).toFixed(1)}">${esc(txt)}</text>`;
   }
   return o;
 }
 function mDraw() {
   const W = plane.clientWidth, H = plane.clientHeight; PW = W - MM.l - MM.r; PH = H - MM.t - MM.b;
   if (PW < 60 || PH < 60) return;
-  pickRows(); view = mClamp(view); plane.classList.toggle('zy', ys() < .999); // 行数会随翻页变，先把上下位置收回到范围里
+  plane.classList.toggle('zy', ys() < .999);
   const x0 = MM.l, x1 = MM.l + PW, y0 = MM.t, y1 = MM.t + PH, ppd = PW / xs(), d0 = sod(P.now);
   readPal();
   const cx = x => Math.min(x1, Math.max(x0, x)), fr = frameFor(C), nx = NX();
@@ -327,8 +263,8 @@ function mDraw() {
   const tA = cx(mX(0)), tB = cx(mX(1));
   if (tB > tA) s += `<rect x="${tA}" y="${y0}" width="${tB - tA}" height="${PH}" fill="var(--acc)" fill-opacity=".06"/>`;
   /* 刻度随缩放切换：按月 → 每两周 → 每周 → 隔几天 → 每天 → 每几个小时；离「今天」太近的让位 */
-  const HM = xs() <= 1.6, step = HM ? 0 : [1, 2, 3, 7, 14].find(n => n * ppd >= 42) || 0, xt = mX(.5);
-  const bf = Math.max(0, Math.min(1, (3 - xs()) / 1.5)), hf = Math.max(0, Math.min(1, 2 - xs())); // 从一周捏到一天的路上慢慢显出：做事时段、不排事的时间
+  const HM = ppd >= 92, step = HM ? 0 : [1, 2, 3, 7, 14].find(n => n * ppd >= 42) || 0, xt = mX(.5);
+  const bf = Math.max(0, Math.min(1, (ppd - 50) / 50)), hf = Math.max(0, Math.min(1, (ppd - 80) / 60)); // 放大时慢慢显出：做事时段、不排事的时间
   let ax = '';
   const evl = [];
   if (hf > 0) s += offTime(hf, cx, evl);
@@ -343,14 +279,12 @@ function mDraw() {
   }
   if (!HM && xt - 16 >= x0 && xt + 16 <= W - MM.r) ax += `<text x="${xt}" y="${H - 9}" text-anchor="middle" style="fill:var(--acc);font-weight:700">今天</text>`;
   ax += `<text transform="translate(14 ${(y0 + y1) / 2}) rotate(-90)" text-anchor="middle">越往上越先做 →</text>`;
-  { const pc = Math.min(W - 30, Math.max(30, mX(C))), used = [[pc - 46, pc + 46]]; // 固定安排的名字写在灰底正上方，让开把手（拖出去时贴在边上）和彼此；靠右边放不下就往左挪
+  { const used = [[mX(C) - 46, mX(C) + 46]]; // 固定安排的名字写在灰底正上方，让开把手和彼此；靠右边放不下就往左挪
     for (const e of evl) { const w = [...e.t].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 11.5 : 6.5), 0), a = Math.max(x0, Math.min(x1 - w, e.x - w / 2)), b = a + w;
       if (b > x1 + .5 || used.some(([u, v]) => a < v + 4 && b > u - 4)) continue;
       used.push([a, b]); ax += `<text class="evl" x="${a.toFixed(1)}" y="${y0 - 8}">${esc(e.t)}</text>`; } }
   const seg = (a, b, y, c, o, w, dash) => { const p = cx(mX(a)), q = cx(mX(b)); return q - p > .5 ? `<line x1="${p}" y1="${y.toFixed(1)}" x2="${q}" y2="${y.toFixed(1)}" stroke="${c}" stroke-opacity="${o}" stroke-width="${w.toFixed(1)}" stroke-linecap="round"${dash ? ' stroke-dasharray="3 5"' : ''}/>` : ''; };
   const pts = [], lines = mLines(), bars = [], atNow = Math.abs(C - nx) < .02, LZ = lens();
-  const pr = plane.getBoundingClientRect(), kr = park.getBoundingClientRect(), pk = [kr.left - pr.left - 6, kr.top - pr.top - 6, kr.width + 12, kr.height + 12];
-  const offPark = (a, b, yy) => b < pk[0] || a > pk[0] + pk[2] || yy + 8 < pk[1] || yy - 8 > pk[1] + pk[3]; // 淡名字不压在右下角的「零碎事」上
   for (const L of lines) {
     const i = rowIdx[L.id]; if (i == null) continue;
     const y = rowY(i, LZ), h = rowH(i, LZ);
@@ -363,16 +297,15 @@ function mDraw() {
       const p = cx(mX(xOf(a))), q = cx(mX(xOf(b)));
       if (q - p < 1) continue;
       bs += `<rect class="mb" x="${p.toFixed(1)}" y="${(y - bh / 2).toFixed(1)}" width="${(q - p).toFixed(1)}" height="${bh.toFixed(1)}" rx="${Math.min(2.5, (q - p) / 2).toFixed(1)}" fill="${L.s > C ? 'var(--mut)' : c}" fill-opacity="${(.85 * bf * (atNow ? 1 : .4)).toFixed(2)}"/>`;
-      bars.push({ p, q, y, h, bh, t: L.title, k: L.id, s: a, e: b });
+      bars.push({ p, q, y, h, t: L.title, k: L.id });
     }
-    if (L.s > C) { // 还没开始的：淡虚线，名字淡淡地写在线头前面（放不下就写在线尾后面，再不行就压在线上）
+    if (L.s > C) { // 还没开始的：淡虚线，名字淡淡地写在线头前面（放不下就写在线尾后面）
       s += seg(L.s, L.e, y, 'var(--mut)', .4, lw(2), true) + bs;
       if (h >= 13 && !(bf > 0 && (blk[L.id] || []).length)) {
         const fs = Math.max(10.5, Math.min(13, h * .42)), t = trunc(L.title, 8), w = [...t].reduce((a2, ch) => a2 + (ch.charCodeAt(0) > 255 ? fs : fs * .6), 0);
         const ps = mX(L.s), pe = mX(L.e);
-        if (ps - 6 - w >= Math.max(x0, mX(C) + 8) && ps - 6 <= x1 && offPark(ps - 6 - w, ps - 6, y)) ax += `<text class="fl" x="${(ps - 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" text-anchor="end" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
-        else if (pe + 6 + w <= x1 && pe + 6 >= x0 && offPark(pe + 6, pe + 6 + w, y)) ax += `<text class="fl" x="${(pe + 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
-        else if (ps + 6 >= Math.max(x0, mX(C) + 8) && ps + 6 + w <= x1 && offPark(ps + 6, ps + 6 + w, y)) ax += `<text class="fl" x="${(ps + 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`; // 线尾后面被「零碎事」挡住：压在淡虚线上写
+        if (ps - 6 - w >= Math.max(x0, mX(C) + 8) && ps - 6 <= x1) ax += `<text class="fl" x="${(ps - 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" text-anchor="end" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
+        else if (pe + 6 + w <= x1 && pe + 6 >= x0) ax += `<text class="fl" x="${(pe + 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
       }
       continue;
     }
@@ -386,7 +319,7 @@ function mDraw() {
   if (Math.abs(C - nx) > .02 && xn > x0 && xn < x1) s += `<line x1="${xn}" y1="${y0}" x2="${xn}" y2="${y1}" stroke="var(--acc)" stroke-opacity=".45" stroke-dasharray="2 4"/>`;
   msvg.innerHTML = `<defs><clipPath id="mclip"><rect x="${x0}" y="${y0 - 4}" width="${PW}" height="${PH + 8}"/></clipPath></defs><g clip-path="url(#mclip)">${s}</g>${ax}`;
   placeCursor();
-  placeDots(pts, lv === 2 && ppd >= 150 ? new Set(bars.filter(b => b.q - b.p >= 1).map(b => b.k)) : null); // 三小时这档，有粗段的行由粗段写名字
+  placeDots(pts);
   if (ppd >= 150 && bars.length) msvg.insertAdjacentHTML('beforeend', barLabels(bars)); // 点和点的名字放好以后再写，避开它们
   renderInfo(pts);
 }
@@ -403,17 +336,14 @@ function placeCursor() {
 /* 点：每行一个，在「现在」这条竖线上。点的大小看还剩多少活，但不超过这一行的高度；
    名字写在点的左边（过去那一侧），放不下就写右边。行太窄（不到 11 像素）就不写名字，只给下一件写；
    名字的字号跟着行高渐变：放大后正中那几行字最大，往上往下慢慢变小 */
-let namedRows = new Set();
-function placeDots(items, barRows) {
-  namedRows = new Set();
+function placeDots(items) {
   const nx = Math.abs(C - NX()) < .02 && P.next, nxKey = nx && nx.b.kind === 'task' ? 'task' + nx.b.id : '';
   const x = mX(C), inX = x >= MM.l - 1 && x <= MM.l + PW + 1;
   const maxW = Math.max(60, ...items.map(it => it.rem || 0)), boxes = [], seen = new Set();
   for (const it of items) {
     const h = it.h, s = Math.round(Math.max(4, Math.min(12 + 12 * Math.sqrt(Math.max(0, it.rem || 0) / maxW), h - 3, 26)));
     const vis = inX && it.y >= MM.t - 2 && it.y <= MM.t + PH + 2;
-    const fs = Math.max(10.5, Math.min(15, h * .42)), named = vis && !(barRows && barRows.has(it.id)) && (h >= 11 || it.key === nxKey);
-    if (named) namedRows.add(it.id);
+    const fs = Math.max(10.5, Math.min(15, h * .42)), named = vis && (h >= 11 || it.key === nxKey);
     const txt = named ? trunc(it.title, 9) : '', tw = [...txt].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * .6), 0) + 2;
     const left = x - s / 2 - 6 - tw >= MM.l;
     if (named) boxes.push([left ? x - s / 2 - 6 - tw : x + s / 2 + 6, it.y - fs * .65, tw, fs * 1.3]);
@@ -451,18 +381,16 @@ function renderInfo(items) {
 /* 「现在」这条竖线所在的时刻有没有空：竖线没碰到任何粗段（排好安排去做的时间），就是那时没排事。
    细线是一件事从开始到截止的整段，碰到细线不算：那只说明这件事还没到截止，不是那一刻要做它。
    具体是：在「什么时候排任务」的时段里，那一刻没排任务、每日计划，也不在固定安排里，离下一件至少 5 分钟。
-   两件事之间排程特意留的空（做完歇口气、下一件开始前）不算：那是休息，不是让你去干零碎事。
    竖线跟着现在走，或者被拖到以后，都按竖线所在的时刻算；拖回过去不算（过去没有排程）。返回空着的分钟数，没空返回 0 */
 function freeAt(t) {
   if (!state.odds.length || !P.dmap || t < P.now - 6e4) return 0;
   const D = P.dmap[S.ymd(new Date(t))]; if (!D) return 0;
   const w = D.wins.find(([s, e]) => s <= t && t < e); if (!w) return 0;
-  const gp = P.gap || 0; let next = w[1];
+  let next = w[1];
   for (const b of D.blocks) {
     if (b.kind === 'fhabit' && b.done) continue; // 已经打过卡的每日计划，那段时间就空出来了
-    const a = b.s - gp, z = gp ? S.c5(b.e + gp) : b.e; // 前后各带上歇口气的空
-    if (a <= t && t < z) return 0;
-    if (a > t) next = Math.min(next, a);
+    if (b.s <= t && t < b.e) return 0;
+    if (b.s > t) next = Math.min(next, b.s);
   }
   const m = Math.floor((next - t) / 6e4);
   return m >= 5 ? m : 0;
@@ -511,7 +439,7 @@ tpill.addEventListener('pointermove', e => {
 const tEnd = () => {
   if (!tdrag) return;
   const m = tdrag; tdrag = null; plane.classList.remove('live');
-  if (!m.moved) { const x = mX(C); if (x < MM.l || x > MM.l + PW) toLevel(lv, C); }
+  if (!m.moved) { const x = mX(C); if (x < MM.l || x > MM.l + PW) mAnimate(mClamp(Object.assign({}, view, { x0: C - 6.5 / view.k }))); }
   mDraw();
 };
 tpill.addEventListener('pointerup', tEnd); tpill.addEventListener('pointercancel', tEnd);
@@ -523,13 +451,17 @@ function bgTap() {
   if (oddOpen) { oddOpen = false; park.classList.remove('on'); placeOdd(); }
 }
 
-/* 双指：横着张开 / 合拢换时间的档（松手吸到一档），竖着张开 / 合拢放大队伍（像滚歌词）；哪个方向先动得多就只管哪个。
-   单指左右划在时间上移动：一天这档松手翻到最近那天，另外两档带惯性；上下放大后，单指上下划滚队伍 */
+/* 像看照片：双指整体缩放（以两指中间为中心，同时能挪），单指左右划在时间上移动（带惯性）；上下放大后，单指上下划滚队伍 */
 let pinch = null, g = null, mpan = null;
-/* 双击空白处：往细里走一档（一周 → 点的那天 → 点的那个时刻附近三小时），最细那档再双击回到一周 */
+/* 双击空白处：放大到那一天，正好铺满能排事的时段（前后各留半小时），上下不放大；已经放大了就缩回三周 */
 function dblZoom(px) {
   const t = invX(px);
-  toLevel(lv === 2 ? 0 : lv + 1, t, px);
+  if (view.k < 10) {
+    const k0 = Math.floor(t), ws = S.windowsFor(new Date(dStart(k0)), state.settings);
+    let a = 0, b = 1;
+    if (ws.length) { a = Math.max(0, Math.min(...ws.map(w => S.hm(w.s))) / 1440 - 1 / 48); b = Math.min(1, Math.max(...ws.map(w => S.hm(w.e))) / 1440 + 1 / 48); }
+    mAnimate(mClamp({ k: BASE / (b - a), ky: 1, x0: k0 + a, y0: 0 }));
+  } else mAnimate(mClamp({ k: 1, ky: 1, x0: t - (px - MM.l) / PW * BASE, y0: 0 }));
 }
 let lastTap = null;
 const fling = v => {
@@ -545,13 +477,12 @@ const fling = v => {
   inert = requestAnimationFrame(step);
 };
 const onBg = e => !e.target.closest('.mdot,.park,.mreset,.oit,.tpill');
-const spread = (a, b) => [Math.abs(a.clientX - b.clientX), Math.abs(a.clientY - b.clientY)];
 plane.addEventListener('touchstart', e => {
   cancelAnimationFrame(inert); cancelAnimationFrame(mtw);
   if (e.touches.length === 2) {
     e.preventDefault(); g = null;
-    const [a, b] = e.touches, r = plane.getBoundingClientRect(), fx = (a.clientX + b.clientX) / 2 - r.left, fy = (a.clientY + b.clientY) / 2 - r.top, [dx, dy] = spread(a, b);
-    pinch = { dx, dy, k: view.k, ky: view.ky, lv0: lv, ax: invX(fx), fx, row: rowAt(fy, lens()), lock: '' };
+    const [a, b] = e.touches, r = plane.getBoundingClientRect(), fx = (a.clientX + b.clientX) / 2 - r.left, fy = (a.clientY + b.clientY) / 2 - r.top;
+    pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k: view.k, ky: view.ky, ax: invX(fx), row: rowAt(fy, lens()) };
     plane.classList.add('live');
   } else if (e.touches.length === 1 && !e.target.closest('.park,.mreset,.oit,.tpill')) { // 在点上按下也能划：轻点才算打开
     const t = e.touches[0];
@@ -561,16 +492,10 @@ plane.addEventListener('touchstart', e => {
 plane.addEventListener('touchmove', e => {
   if (pinch && e.touches.length === 2) {
     e.preventDefault();
-    const [a, b] = e.touches, r = plane.getBoundingClientRect(), fx = (a.clientX + b.clientX) / 2 - r.left, fy = (a.clientY + b.clientY) / 2 - r.top, [dx, dy] = spread(a, b);
-    if (!pinch.lock) { const mx = Math.abs(dx - pinch.dx), my = Math.abs(dy - pinch.dy); if (Math.max(mx, my) > 10) pinch.lock = mx >= my ? 'x' : 'y'; }
-    pinch.fx = fx;
-    if (pinch.lock === 'x') { // 时间：跟着手指连续缩放，松手再吸到一档
-      const k = Math.min(KMAX, Math.max(KMIN, pinch.k * Math.max(dx, 40) / Math.max(pinch.dx, 40)));
-      view = mClamp({ k, ky: view.ky, x0: pinch.ax - (fx - MM.l) / PW * BASE / k, y0: view.y0 });
-    } else if (pinch.lock === 'y') { // 队伍：两指中间那一行不跑
-      const ky = Math.min(KY, Math.max(1, pinch.ky * Math.max(dy, 40) / Math.max(pinch.dy, 40)));
-      view = mClamp(anchor({ k: view.k, ky, x0: view.x0, y0: view.y0 }, pinch.row, fy));
-    }
+    const [a, b] = e.touches, r = plane.getBoundingClientRect(), fx = (a.clientX + b.clientX) / 2 - r.left, fy = (a.clientY + b.clientY) / 2 - r.top;
+    const r2 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / Math.max(10, pinch.d);
+    const k = Math.min(KMAX, Math.max(KMIN, pinch.k * r2)), ky = Math.min(KY, Math.max(1, pinch.ky * r2));
+    view = mClamp(anchor({ k, ky, x0: pinch.ax - (fx - MM.l) / PW * BASE / k, y0: view.y0 }, pinch.row, fy)); // 两指中间那一行不跑
     mDraw(); return;
   }
   if (!g || e.touches.length !== 1) return;
@@ -585,44 +510,30 @@ plane.addEventListener('touchmove', e => {
   plane.classList.add('live'); mDraw();
 }, { passive: false });
 plane.addEventListener('touchend', e => {
-  let snap = null, zoomed = false;
+  let snap = null;
   if (g && !g.lock && !e.touches.length && Date.now() - g.at < 500) {
     if (!g.dot) { // 点在点上：交给点自己（打开这件事）
       const t = e.changedTouches[0], r = plane.getBoundingClientRect(); e.preventDefault(); bgTap(t.clientX, t.clientY);
-      if (lastTap && Date.now() - lastTap.at < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) { lastTap = null; dblZoom(t.clientX - r.left); zoomed = true; }
+      if (lastTap && Date.now() - lastTap.at < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) { lastTap = null; dblZoom(t.clientX - r.left); }
       else lastTap = { at: Date.now(), x: t.clientX, y: t.clientY };
     }
   }
-  else if (g && g.lock === 'h') { const v = performance.now() - g.lt < 80 ? g.vx : 0; if (lv === 1) { dayPage(v); zoomed = true; } else if (Math.abs(v) > .25) fling(v); }
+  else if (g && g.lock === 'h' && Math.abs(g.vx) > .25 && performance.now() - g.lt < 80) fling(g.vx);
   else if (g && g.lock === 'v') snap = view.y0 - (performance.now() - g.lt < 80 ? g.vy : 0) * 160 / hcOf(lens()); // 甩一下多滚几行，再吸到最近一行
-  if (e.touches.length < 2 && pinch) {
-    const p = pinch; pinch = null;
-    if (p.lock === 'x') { zoomEnd(p.lv0, view.k / p.k, p.ax, p.fx); zoomed = true; } else if (p.lock === 'y') snap = view.y0;
-  }
-  if (!e.touches.length) { g = null; if (!zoomed) plane.classList.remove('live'); mDraw(); }
+  if (e.touches.length < 2 && pinch) { pinch = null; snap = view.y0; }
+  if (!e.touches.length) { g = null; plane.classList.remove('live'); mDraw(); }
   if (snap != null) snapRow(snap);
 }, { passive: false });
 plane.addEventListener('gesturestart', e => e.preventDefault());
-/* 电脑：触控板捏合（ctrl + 滚轮）换时间的档，停下 0.18 秒后吸到一档；按住 Option（Alt）滚动放大队伍；横着滚动挪时间；放大队伍后竖着滚动滚队伍 */
-let wsnap = 0, wz = null;
+let wsnap = 0;
 plane.addEventListener('wheel', e => {
   const r = plane.getBoundingClientRect(), fx = e.clientX - r.left, fy = e.clientY - r.top;
   if (e.ctrlKey) {
-    e.preventDefault(); cancelAnimationFrame(mtw);
-    if (!wz) wz = { lv0: lv, k: view.k };
-    const ax = invX(fx), k = Math.min(KMAX, Math.max(KMIN, view.k * Math.exp(-e.deltaY * .01)));
-    view = mClamp({ k, ky: view.ky, x0: ax - (fx - MM.l) / PW * BASE / k, y0: view.y0 }); plane.classList.add('live'); mDraw();
-    clearTimeout(wsnap); wsnap = setTimeout(() => { const z = wz; wz = null; zoomEnd(z.lv0, view.k / z.k, invX(fx), fx); }, 180);
-  } else if (e.altKey) {
-    e.preventDefault(); cancelAnimationFrame(mtw);
-    const ky = Math.min(KY, Math.max(1, view.ky * Math.exp(-e.deltaY * .01)));
-    view = mClamp(anchor({ k: view.k, ky, x0: view.x0, y0: view.y0 }, rowAt(fy, lens()), fy)); plane.classList.add('live'); mDraw();
-    clearTimeout(wsnap); wsnap = setTimeout(() => { plane.classList.remove('live'); snapRow(view.y0); }, 180);
-  } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-    e.preventDefault(); view = mClamp({ k: view.k, ky: view.ky, x0: view.x0 + e.deltaX / PW * xs(), y0: view.y0 }); mDraw();
-    if (lv === 1) { clearTimeout(wsnap); wsnap = setTimeout(() => dayPage(0), 180); }
-  }
-  else if (view.ky > 1.001) { // 放大队伍后，滚轮上下滚队伍；停下来吸到最近一行
+    e.preventDefault();
+    const f = Math.exp(-e.deltaY * .01), ax = invX(fx), row = rowAt(fy, lens()), k = Math.min(KMAX, Math.max(KMIN, view.k * f)), ky = Math.min(KY, Math.max(1, view.ky * f));
+    view = mClamp(anchor({ k, ky, x0: ax - (fx - MM.l) / PW * BASE / k, y0: view.y0 }, row, fy)); mDraw();
+  } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); view = mClamp({ k: view.k, ky: view.ky, x0: view.x0 + e.deltaX / PW * xs(), y0: view.y0 }); mDraw(); }
+  else if (view.ky > 1.001) { // 放大后，滚轮上下滚队伍；停下来吸到最近一行
     e.preventDefault(); cancelAnimationFrame(mtw); plane.classList.add('live');
     view = mClamp(Object.assign({}, view, { y0: view.y0 + e.deltaY / hcOf(lens()) })); mDraw();
     clearTimeout(wsnap); wsnap = setTimeout(() => { plane.classList.remove('live'); snapRow(view.y0); }, 160);
@@ -630,7 +541,7 @@ plane.addEventListener('wheel', e => {
 }, { passive: false });
 plane.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'mouse' || !onBg(e)) return;
-  cancelAnimationFrame(inert); cancelAnimationFrame(mtw); // 吸附、翻页的动画还没走完就按下：停在当下，交给手
+  cancelAnimationFrame(inert);
   mpan = { x: e.clientX, y: e.clientY, x0: view.x0, y0: view.y0, moved: false };
   try { plane.setPointerCapture(e.pointerId); } catch (x) {}
 });
@@ -642,14 +553,9 @@ plane.addEventListener('pointermove', e => {
   plane.classList.add('live');
   view = mClamp({ k: view.k, ky: view.ky, x0: mpan.x0 - dx / PW * xs(), y0: view.ky > 1.001 ? mpan.y0 - dy / hcOf(lens()) : view.y0 }); mDraw();
 });
-plane.addEventListener('pointerup', e => {
-  if (!mpan) return; const m = mpan; mpan = null;
-  if (!m.moved) { plane.classList.remove('live'); return bgTap(e.clientX, e.clientY); }
-  mDraw(); snapRow(view.y0);
-  if (lv === 1 && Math.abs(view.x0 - m.x0) > 1e-4) dayPage(0); else plane.classList.remove('live');
-});
+plane.addEventListener('pointerup', e => { if (!mpan) return; const m = mpan; mpan = null; plane.classList.remove('live'); if (!m.moved) bgTap(e.clientX, e.clientY); else { mDraw(); snapRow(view.y0); } });
 plane.addEventListener('dblclick', e => { if (e.pointerType === 'touch' || !onBg(e) || (lastTap && Date.now() - lastTap.at < 1000)) return; dblZoom(e.clientX - plane.getBoundingClientRect().left); });
 park.addEventListener('click', () => { if (!state.odds.length) return openOdd(); oddOpen = !oddOpen; park.classList.toggle('on', oddOpen); placeOdd(); });
-rinfo.addEventListener('click', e => { if (e.target.closest('.rnow')) { follow = true; lv = 1; lvDay = homeDay(); mAnimate(defView(), NX()); } });
+rinfo.addEventListener('click', e => { if (e.target.closest('.rnow')) { follow = true; mAnimate(defView(), NX()); } });
 const mro = new ResizeObserver(() => { if (plane.isConnected && P && view) mDraw(); });
 mro.observe(plane);

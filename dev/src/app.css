@@ -308,7 +308,6 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 .orow.stray{grid-template-columns:28px minmax(0,1fr);min-height:56px}
 /* 3.6：按小时看 */
 .plane svg text.bl{font-size:11px;font-weight:700;fill:var(--ink);fill-opacity:.75;stroke-width:3px}
-.plane svg text.bl .bt{font-weight:600;fill:var(--mut);fill-opacity:1;font-variant-numeric:tabular-nums}
 .plane svg text.evl{font-size:11px;font-weight:600}
 /* 3.8：添加到桌面 */
 .isteps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:16px;counter-reset:st}
