@@ -36,9 +36,11 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- 数据 ---------- */
 const defaults = () => ({ windows: [{ s: '08:00', e: '23:00' }], days: [1, 1, 1, 1, 1, 1, 1], mode: 'imp', minBlock: 15, overrides: {}, appearance: 'system', palette: 'orange' });
-/* 第一次打开看到的示例：都是日常生活里的事，谁拿起来都对得上号。按打开那一刻生成，一眼能看到排好会做的事——
-   大块头（几天前就开始、已做了一部分）、你定了时间 / 日子的、不能拆开的、快到截止变橙变红的、
-   以后才开始的（图上淡淡写着名字）、今天做完的、固定安排、每日计划、零碎事。
+/* 第一次打开看到的示例：用户第一眼看到的展示面，只求两件事——好看、有参考性（12-15 定）。
+   都是日常生活里的事，谁拿起来都对得上号；九件在做的事 + 两件以后才开始的，图上一屏放得下、有呼吸感。
+   一眼能看到排好会做的事：大块头（几天前就开始、已做了一部分）、你定了时间的、不能拆开的、快到截止变橙的、
+   以后才开始的（图上淡淡写着名字）、今天做完的、固定安排、每日计划、零碎事，
+   还有一件「被你拖到最后」的事：它因此赶不上截止，点上泛波纹——三条规矩里的第 2 条当场演示给你看。
    故意不放已经过期的：第一次来的人，第 1 张卡片应该是「先做这件」和它的理由，而不是「你已经超期了」 */
 function seed() {
   const now = Date.now(), today = offYmd(0), H = new Date(now).getHours() + new Date(now).getMinutes() / 60, d0 = sod(now);
@@ -48,9 +50,7 @@ function seed() {
   const events = [ev('午饭', 0, '12:00', '13:00', 'daily'), ev('朋友聚餐', 1, '18:00', '20:00'), ev('网课', ((2 - new Date(d0).getDay()) + 7) % 7 || 7, '19:30', '21:00', 'weekly')];
   const appt = Math.ceil((H * 60 + 30) / 30) * 30; // 半小时到一小时后约了理发：第 1 件会提醒「到点停下」
   if (appt >= 510 && appt <= 1290) events.push(ev('约了理发', 0, hmStr(appt), hmStr(appt + 45)));
-  return {
-    v: 3,
-    tasks: [
+  const tasks = [
       T('交房租', .25, .9, 0, soon),
       T('复习驾照科目一', 10, .82, 6, { mins: 420, start: addDays(d0, -3), created: addDays(d0, -3) }),
       T('剪辑旅行视频', 3, .7, 2, { mins: 60, dueTime: '20:00' }),
@@ -58,22 +58,32 @@ function seed() {
       T('退掉不合适的鞋', .5, .6, 1, { dueTime: '22:00' }),
       T('挑生日礼物', 1, .62, 3),
       T('大扫除', 2, .5, 3, { split: false }),
-      T('去银行办卡', 1, .48, 4, { pinDate: offYmd(2) }),
       T('预约牙医', .25, .45, 5),
-      T('整理换季衣服', 1.5, .35, 5),
       T('学做一道新菜', 1.5, .2, 12),
       T('抢回家的车票', .5, .85, 6, { start: addDays(d0, 4) }),
-      T('读完一本书', 8, .35, 30, { start: addDays(d0, 5) }),
       T('做旅行攻略', 3, .4, 16, { start: addDays(d0, 7) }),
       T('取快递', .25, .6, 0, { mins: 0, lastMins: 15, doneAt: now - 2 * 36e5 })
-    ],
+    ];
+  const habits = [
+    { id: uid(), title: '背单词', kind: 'fixed', time: '08:00', mins: 30, part: 'any', days: ALLD.slice(), start: offYmd(-7), log: { [today]: 1 }, sample: true },
+    { id: uid(), title: '跑步', kind: 'fixed', time: '07:30', mins: 30, part: 'any', days: [0, 1, 0, 1, 0, 1, 0], start: offYmd(-7), log: {}, sample: true },
+    { id: uid(), title: '读书', kind: 'fixed', time: '22:00', mins: 30, part: 'any', days: ALLD.slice(), start: offYmd(-7), log: {}, sample: true }
+  ];
+  /* 「退掉不合适的鞋」被拖到了最后：挑一个截止，让它不拖赶得上、拖了赶不上（这样图上正好一个点泛波纹）；
+     哪个都不行（比如时间特别宽裕）就不拖，示例照样成立 */
+  const shoe = tasks.find(t => t.title === '退掉不合适的鞋');
+  for (const d of H < 21.5 ? [1, 0, 2] : [1, 2]) {
+    Object.assign(shoe, { dueDate: offYmd(d), before: '$end', beforeAt: now - 36e5 });
+    const p = S.plan({ tasks, events, habits, dayPins: {}, settings: defaults(), now: Math.ceil(now / 6e4) * 6e4 });
+    if (p.squeezed.length === 1 && p.squeezed[0] === shoe.id) break;
+    delete shoe.before; delete shoe.beforeAt; shoe.dueDate = offYmd(1);
+  }
+  return {
+    v: 3,
+    tasks,
     events,
     projects: [],
-    habits: [
-      { id: uid(), title: '背单词', kind: 'fixed', time: '08:00', mins: 30, part: 'any', days: ALLD.slice(), start: offYmd(-7), log: { [today]: 1 }, sample: true },
-      { id: uid(), title: '跑步', kind: 'fixed', time: '07:30', mins: 30, part: 'any', days: [0, 1, 0, 1, 0, 1, 0], start: offYmd(-7), log: {}, sample: true },
-      { id: uid(), title: '读书', kind: 'fixed', time: '22:00', mins: 30, part: 'any', days: ALLD.slice(), start: offYmd(-7), log: {}, sample: true }
-    ],
+    habits,
     odds: ['买牙膏和纸巾', '给自行车打气', '把手机照片备份'].map(title => ({ id: uid(), title, created: now, sample: true })),
     dayPins: {},
     settings: defaults()
@@ -239,8 +249,9 @@ function rowsFor(D, live) {
   return past || cur ? `${past}<div class="now"><span>现在 ${hhmm(P.now)}</span></div>${cur}` : '';
 }
 /* 排好的三条规矩：第一次打开就摆在示例上面，先说好谁说了算；之后在拖点、超期的那一刻再用一句话兑现 */
-const RULES = '<ol class="rules"><li>没动过的事，尽量赶在截止前；赶不上标红</li><li>拖过的听你的，拖到哪排哪；被挤超期的会泛波纹<i class="sqdemo"></i></li><li>其余交给排好，按「重要优先 / 截止优先」排</li></ol>';
-const sampleNote = () => hasSample() ? `<div class="note rnote"><b>排好的三条规矩</b>${RULES}<div class="nrow"><span>现在显示的是示例</span><button type="button" class="link" data-clearsample>清除示例</button></div></div>` : '';
+const RULES = '<ol class="rules"><li>没动过的事，尽量赶在截止前；赶不上标红</li><li>拖过的听你的，拖到哪排哪；被挤超期的泛波纹<i class="sqdemo"></i></li><li>其余交给排好，按「重要优先 / 截止优先」排</li></ol>';
+const sampleNote = () => hasSample() ? '<div class="note"><span>现在显示的是示例</span><button type="button" class="link" data-clearsample>清除示例</button></div>' : '';
+const rulesNote = () => hasSample() ? `<div class="rnote"><b>排好的三条规矩</b>${RULES}</div>` : ''; // 放在图下面：第一屏让给图
 
 /* ---------- 今天：态势图 + 做事顺序 ----------
    看完图（哪些急、哪些重要），往下一滑就是先后顺序：1 先做这个，2 再做这个……
@@ -255,10 +266,9 @@ function whyOf(D, b) {
   else if (inf.late) why = `按现在的时间排不下，会晚 ${lateLen(inf.lateBy)}。先做它，再看要不要延后截止。`;
   else if (b.pinned) why = '这是你自己定的时间。';
   else if (inf.manual) why = P.squeezed.length ? `这是你拖到这里的。「${esc(byId[P.squeezed[0]].title)}」${P.squeezed.length > 1 ? `等 ${P.squeezed.length} 件` : ''}会因此超期，图上泛波纹的就是。` : '这是你拖到这里的，别的事也都赶得上截止。';
-  else if (P.squeezed.length) why = `按你拖好的顺序，「${esc(byId[P.squeezed[0]].title)}」${P.squeezed.length > 1 ? `等 ${P.squeezed.length} 件` : ''}会超期，图上泛波纹的就是。`;
-  else if (top && top.id === t.id) why = '它是现在最重要的事，先做它也不会让别的事赶不上截止。';
+  else if (top && top.id === t.id) why = P.squeezed.length ? `它是现在最重要的事。「${esc(byId[P.squeezed[0]].title)}」${P.squeezed.length > 1 ? `等 ${P.squeezed.length} 件` : ''}会超期，是你拖动顺序挤的，图上泛波纹的就是。` : '它是现在最重要的事，先做它也不会让别的事赶不上截止。';
   else if (top && due < S.dueMs(top.dueDate, top.dueTime)) why = `它${relDay(due, now)}截止，得先做掉；更重要的「${esc(top.title)}」晚一点做也来得及。`;
-  else why = '按这个顺序做，所有事都赶得上截止。';
+  else why = P.squeezed.length ? `按你拖好的顺序，「${esc(byId[P.squeezed[0]].title)}」${P.squeezed.length > 1 ? `等 ${P.squeezed.length} 件` : ''}会超期，图上泛波纹的就是。` : '按这个顺序做，所有事都赶得上截止。';
   const btn = t.mins - Math.round(len / 6e4) <= 0 ? '做完了' : '做完这一段';
   const ev = D.blocks.find(x => x.kind === 'event' && x.s >= Math.max(now, b.s) && x.s < b.e + 18e5);
   const evT = ev && (state.events.find(e => e.id === ev.id) || {}).title;
@@ -338,7 +348,7 @@ function nudge() {
 function viewToday() {
   const D = P.dmap[P.today], wins = S.windowsFor(new Date(P.now), state.settings), ov = !!state.settings.overrides[P.today];
   const used = D ? D.used : 0, avail = D ? D.avail : 0;
-  let h = sampleNote() + '<div id="mapslot"></div>' + nudge();
+  let h = sampleNote() + '<div id="mapslot"></div>' + rulesNote() + nudge();
   h += `<div class="sech"><h3>做事顺序</h3><span>${avail ? `今天已排 ${fmtH(used)} · 剩 ${fmtH(avail)}` : wins.length ? '今天没有空余时间' : '今天不安排'}${ov ? '（单独设置）' : ''}<button type="button" class="link" data-today>改今天</button></span></div>`;
   return h + habitRow() + orderList() + doneToday();
 }

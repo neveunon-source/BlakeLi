@@ -64,6 +64,17 @@ const OLD = { v: 2, tasks: [
   let page = await open('首页');
   await shot(page, '1-home', true);
   ok(/先做这件/.test(await txt(page, '.orow.first')), '首页第 1 件展开成卡片');
+  { const sq = await page.$$eval('.mdot.sq:not(.gone)', a => a.map(e => e.getAttribute('aria-label')));
+    const rl = await page.$$eval('.rules li', a => a.map(e => e.getBoundingClientRect().height));
+    const chartTop = await page.$eval('.plane', e => e.getBoundingClientRect().top), rulesTop = await page.$eval('.rnote', e => e.getBoundingClientRect().top);
+    ok(sq.length === 1 && /退掉不合适的鞋/.test(sq[0]) && !/^第 1 件/.test(sq[0]), '第一次打开：「退鞋」被拖到最后，正好一个点泛波纹，不是第 1 件', sq.join(' | '));
+    ok(rl.length === 3 && Math.max(...rl) < 26 && rulesTop > chartTop, '三条规矩在图下面，每条一行', rl.map(h => h.toFixed(0)).join(','));
+    ok(/最重要|截止|顺序/.test(await txt(page, '.orow.first p')) && /泛波纹/.test(await txt(page, '.orow.first p')), '第 1 张卡片的理由顺带说明波纹是谁', await txt(page, '.orow.first p')); }
+  for (const t of ['08:05', '15:40', '21:50', '23:30']) { // 一天里什么时候第一次打开，都正好一个点泛波纹，第 1 张卡片不是过期的
+    const pg = await open('示例 ' + t, { time: `2026-12-12T${t}:00+08:00`, device: devices['Galaxy S8'] });
+    const n = await pg.$$eval('.mdot.sq:not(.gone)', a => a.length), rl = await pg.$$eval('.rules li', a => a.map(e => e.getBoundingClientRect().height));
+    ok(n === 1 && (await pg.$$eval('.orow.first .acts2 button', a => a.map(e => e.textContent).join('/'))) === '做完了/调整' && Math.max(...rl) < 26, `${t} 第一次打开（窄屏）：一个波纹、第 1 件是先做这件、规矩每条一行`, `${n} · ${rl.map(h => h.toFixed(0)).join(',')}`);
+    await pg.context().close(); }
   ok(!(await page.$('.nudge')), '只有示例时，不提示加到桌面');
   let b = await plane(page);
   await page.mouse.click(b.x + b.w * .72, b.y + b.h * .25); await page.waitForTimeout(300);

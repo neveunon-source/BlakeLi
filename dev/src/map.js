@@ -18,7 +18,15 @@ let PAL = [[22, 163, 74], [233, 161, 0], [229, 55, 44]];
 const hexRgb = h => { h = String(h).trim().replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return isNaN(n) ? null : [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 function readPal() { const cs = getComputedStyle(document.documentElement); PAL = ['--ok', '--mid', '--hi'].map((v, i) => hexRgb(cs.getPropertyValue(v)) || PAL[i]); }
 /* u：0 = 一点不急（绿），1 = 到截止了（红）；中间是黄 */
-function ucol(u) { u = Math.max(0, Math.min(1, u)); const [a, b, t] = u < .5 ? [PAL[0], PAL[1], u * 2] : [PAL[1], PAL[2], (u - .5) * 2]; return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`; }
+/* 绿 → 黄 → 红：按色相走（不是按 RGB 直线混），中间是干净的黄绿、橙，不会发灰发土 */
+const toHsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, d = M - m; if (!d) return [0, 0, l]; const s = d / (1 - Math.abs(2 * l - 1)); const h = M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s, l]; };
+const hslStr = ([h, s, l]) => `hsl(${h.toFixed(1)},${(s * 100).toFixed(1)}%,${(l * 100).toFixed(1)}%)`;
+function ucol(u) {
+  u = Math.max(0, Math.min(1, u));
+  const [a, b, t] = u < .5 ? [PAL[0], PAL[1], u * 2] : [PAL[1], PAL[2], (u - .5) * 2], A = toHsl(a), B = toHsl(b);
+  let dh = B[0] - A[0]; if (dh > 180) dh -= 360; if (dh < -180) dh += 360;
+  return hslStr([(A[0] + dh * t + 360) % 360, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t]);
+}
 /* 有多急：沿着这条线走了多远（越接近截止越急），和「还能拖几天」（工作量大、空闲少也算急），取更急的那个 */
 const urg = (C, s, e, sl, over) => over ? 1 : Math.max(e > s ? (C - s) / (e - s) : 1, sl == null ? 0 : sl >= 3 ? 0 : sl <= 0 ? 1 : 1 - sl / 3); // 工作量这一项只在最后 3 天起作用
 const mapEl = document.createElement('div');
@@ -92,24 +100,24 @@ function pastFree(k) {
   state.habits.forEach(h => { if (h.kind === 'fixed' && h.time && S.habitActive(h, day)) { const s = S.at(day, S.hm(h.time)); busy.push([s, s + h.mins * 6e4]); } });
   return freeCache[k] = S.subtract(wins, busy);
 }
-/* 第 k 天里、在 [lo, hi] 之间真正空着的时间：现在以后用排程算出的空闲（已扣掉项目份额、每日计划），之前用上面的估算 */
-function freeIn(k, lo, hi) {
+/* 第 k 天里、在 [lo, hi] 之间真正空着的时间段（按先后）：现在以后用排程算出的空闲，之前用上面的估算 */
+function freeIvs(k, lo, hi) {
   lo = Math.max(lo, dStart(k)); hi = Math.min(hi, dStart(k + 1));
-  if (hi <= lo) return 0;
-  let f = 0;
-  if (lo < P.now) for (const [s, e] of pastFree(k)) f += Math.max(0, Math.min(e, hi, P.now) - Math.max(s, lo));
-  if (hi > P.now) for (const [s, e] of slotDay[k] || []) f += Math.max(0, Math.min(e, hi) - Math.max(s, lo, P.now));
-  return f;
+  const out = [];
+  if (hi <= lo) return out;
+  if (lo < P.now) for (const [s, e] of pastFree(k)) { const a = Math.max(s, lo), b = Math.min(e, hi, P.now); if (b > a) out.push([a, b]); }
+  if (hi > P.now) for (const [s, e] of slotDay[k] || []) { const a = Math.max(s, lo, P.now), b = Math.min(e, hi); if (b > a) out.push([a, b]); }
+  return out;
 }
-/* 还能拖几天：从截止往前倒着攒空闲时间，攒够 need 的那天就是最晚开工日；攒不够就是负数（差几天的量） */
+const freeIn = (k, lo, hi) => freeIvs(k, lo, hi).reduce((f, [a, b]) => f + b - a, 0);
+/* 还能拖几天：从截止往前，一段一段倒着攒真正空着的时间，攒够 need 的那一刻就是最晚开工时刻，减去现在就是还能拖多久；
+   攒不够就是负数（差几天的量）。以前是按「第几天 + 那天空闲占多少」估的，晚上看今晚截止的事会误报「来不及」 */
 function slackDays(T, due, need) {
-  const t0 = (T - dStart(0)) / 864e5;
   let acc = 0, days = 0;
   for (let k = dayOf(due); k >= dayOf(T); k--) {
-    const f = freeIn(k, T, due);
-    if (f > 0) days++;
-    if (acc + f >= need) return k + (f - (need - acc)) / Math.max(f, 1) * Math.min(1, f / 864e5 * 24 / 15) - t0;
-    acc += f;
+    const iv = freeIvs(k, T, due);
+    if (iv.length) days++;
+    for (let j = iv.length - 1; j >= 0; j--) { const [a, b] = iv[j]; if (acc + b - a >= need) return (b - (need - acc) - T) / 864e5; acc += b - a; }
   }
   const perDay = days ? acc / days : 0;
   return perDay > 0 ? -(need - acc) / perDay : -3;
@@ -287,6 +295,8 @@ function mDraw() {
       used.push([a, b]); ax += `<text class="evl" x="${a.toFixed(1)}" y="${y0 - 8}">${esc(e.t)}</text>`; } }
   const seg = (a, b, y, c, o, w, dash) => { const p = cx(mX(a)), q = cx(mX(b)); return q - p > .5 ? `<line x1="${p}" y1="${y.toFixed(1)}" x2="${q}" y2="${y.toFixed(1)}" stroke="${c}" stroke-opacity="${o}" stroke-width="${w.toFixed(1)}" stroke-linecap="round"${dash ? ' stroke-dasharray="3 5"' : ''}/>` : ''; };
   const pts = [], lines = mLines(), bars = [], atNow = Math.abs(C - nx) < .02, LZ = lens();
+  const pr = plane.getBoundingClientRect(), kr = park.getBoundingClientRect(), pk = [kr.left - pr.left - 6, kr.top - pr.top - 6, kr.width + 12, kr.height + 12];
+  const offPark = (a, b, yy) => b < pk[0] || a > pk[0] + pk[2] || yy + 8 < pk[1] || yy - 8 > pk[1] + pk[3]; // 淡名字不压在右下角的「零碎事」上
   for (const L of lines) {
     const i = rowPos && rowPos[L.id] != null ? rowPos[L.id] : rowIdx[L.id]; if (i == null) continue; // 拖点时各行的位置在动画里
     const y = rowY(i, LZ), h = rowH(i, LZ);
@@ -306,8 +316,9 @@ function mDraw() {
       if (h >= 13 && !(bf > 0 && (blk[L.id] || []).length)) {
         const fs = Math.max(10.5, Math.min(13, h * .42)), t = trunc(L.title, 8), w = [...t].reduce((a2, ch) => a2 + (ch.charCodeAt(0) > 255 ? fs : fs * .6), 0);
         const ps = mX(L.s), pe = mX(L.e);
-        if (ps - 6 - w >= Math.max(x0, mX(C) + 8) && ps - 6 <= x1) ax += `<text class="fl" x="${(ps - 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" text-anchor="end" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
-        else if (pe + 6 + w <= x1 && pe + 6 >= x0) ax += `<text class="fl" x="${(pe + 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
+        if (ps - 6 - w >= Math.max(x0, mX(C) + 8) && ps - 6 <= x1 && offPark(ps - 6 - w, ps - 6, y)) ax += `<text class="fl" x="${(ps - 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" text-anchor="end" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
+        else if (pe + 6 + w <= x1 && pe + 6 >= x0 && offPark(pe + 6, pe + 6 + w, y)) ax += `<text class="fl" x="${(pe + 6).toFixed(1)}" y="${(y + fs * .36).toFixed(1)}" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`;
+        else if (ps + 6 >= Math.max(x0, mX(C) + 8) && ps + 6 + w <= x1 && offPark(ps + 6, ps + 6 + w, y)) ax += `<text class="fl" x="${(ps + 6).toFixed(1)}" y="${(y - fs * .5).toFixed(1)}" style="font-size:${fs.toFixed(1)}px">${esc(t)}</text>`; // 两头都放不下：写在线头上方
       }
       continue;
     }
