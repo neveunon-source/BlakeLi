@@ -241,6 +241,8 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .plane.oddfree .oit{background:var(--acc)}
 .plane.oddfree .oit span{color:var(--acc);font-weight:700}
 @media (prefers-reduced-motion:reduce){.park.free i{animation:none}}
+.park i.bump{animation:pbump .45s ease-out}
+@keyframes pbump{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
 .mreset{position:absolute;right:10px;top:5px;min-height:26px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
 .ghost{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.5px solid var(--acc);background:rgba(var(--acc-rgb),.2);pointer-events:none;animation:gh 1.2s ease-in-out infinite}
 @keyframes gh{50%{box-shadow:0 0 0 8px rgba(var(--acc-rgb),.14)}}
@@ -1840,6 +1842,7 @@ function uNow(id) {
 }
 function drawMap() {
   if (!plane.isConnected) return;
+  syncPark();
   prepMap();
   let lo = -30, hi = 45; // 能划到的范围：最早一件事开始前一周 … 最晚截止后一个半月
   state.tasks.forEach(t => { if (!t.doneAt || t.doneAt > P.now - PAST * 864e5) { lo = Math.min(lo, xOf(tStart(t)) - 7); hi = Math.max(hi, xOf(S.dueMs(t.dueDate, t.dueTime)) + 45); } });
@@ -2029,7 +2032,7 @@ function placeDots(items) {
   }
   labBoxes = boxes;
   for (const key in dotEls) if (!seen.has(key)) dotEls[key].classList.add('gone'); // 做完的点弹完就不能再点
-  $('i', park).textContent = state.odds.length;
+  syncPark();
   park.classList.toggle('on', oddOpen);
   mreset.hidden = true;
   placeOdd();
@@ -2058,7 +2061,16 @@ function freeAt(t) {
   const m = Math.floor((next - t) / 6e4);
   return m >= 5 ? m : 0;
 }
+/* 右下角圆圈里的件数：画图和展开零碎事时都同步一次（画图中途早退也不会漏）；
+   数字变了就弹一下——看得见变化，也逼 iPhone 的 Safari 重画这一小块（用户 12-15 报过做完零碎事数字没变） */
+function syncPark() {
+  const i = $('i', park), n = String(state.odds.length);
+  if (i.textContent === n) return;
+  const was = i.textContent; i.textContent = n;
+  if (was && !reduced()) { i.classList.remove('bump'); void i.offsetWidth; i.classList.add('bump'); }
+}
 function placeOdd() { // 零碎事从右下角的圆点向左上方展开
+  syncPark();
   if (!state.odds.length) oddOpen = false;
   plane.classList.toggle('oddon', oddOpen);
   const atNow = follow || Math.abs(C - NX()) < .002, t = atNow ? Date.now() : sod(P.now) + C * 864e5, fm = freeAt(t);

@@ -222,6 +222,8 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .plane.oddfree .oit{background:var(--acc)}
 .plane.oddfree .oit span{color:var(--acc);font-weight:700}
 @media (prefers-reduced-motion:reduce){.park.free i{animation:none}}
+.park i.bump{animation:pbump .45s ease-out}
+@keyframes pbump{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
 .mreset{position:absolute;right:10px;top:5px;min-height:26px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
 .ghost{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.5px solid var(--acc);background:rgba(var(--acc-rgb),.2);pointer-events:none;animation:gh 1.2s ease-in-out infinite}
 @keyframes gh{50%{box-shadow:0 0 0 8px rgba(var(--acc-rgb),.14)}}

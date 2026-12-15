@@ -191,6 +191,7 @@ function uNow(id) {
 }
 function drawMap() {
   if (!plane.isConnected) return;
+  syncPark();
   prepMap();
   let lo = -30, hi = 45; // 能划到的范围：最早一件事开始前一周 … 最晚截止后一个半月
   state.tasks.forEach(t => { if (!t.doneAt || t.doneAt > P.now - PAST * 864e5) { lo = Math.min(lo, xOf(tStart(t)) - 7); hi = Math.max(hi, xOf(S.dueMs(t.dueDate, t.dueTime)) + 45); } });
@@ -380,7 +381,7 @@ function placeDots(items) {
   }
   labBoxes = boxes;
   for (const key in dotEls) if (!seen.has(key)) dotEls[key].classList.add('gone'); // 做完的点弹完就不能再点
-  $('i', park).textContent = state.odds.length;
+  syncPark();
   park.classList.toggle('on', oddOpen);
   mreset.hidden = true;
   placeOdd();
@@ -409,7 +410,16 @@ function freeAt(t) {
   const m = Math.floor((next - t) / 6e4);
   return m >= 5 ? m : 0;
 }
+/* 右下角圆圈里的件数：画图和展开零碎事时都同步一次（画图中途早退也不会漏）；
+   数字变了就弹一下——看得见变化，也逼 iPhone 的 Safari 重画这一小块（用户 12-15 报过做完零碎事数字没变） */
+function syncPark() {
+  const i = $('i', park), n = String(state.odds.length);
+  if (i.textContent === n) return;
+  const was = i.textContent; i.textContent = n;
+  if (was && !reduced()) { i.classList.remove('bump'); void i.offsetWidth; i.classList.add('bump'); }
+}
 function placeOdd() { // 零碎事从右下角的圆点向左上方展开
+  syncPark();
   if (!state.odds.length) oddOpen = false;
   plane.classList.toggle('oddon', oddOpen);
   const atNow = follow || Math.abs(C - NX()) < .002, t = atNow ? Date.now() : sod(P.now) + C * 864e5, fm = freeAt(t);

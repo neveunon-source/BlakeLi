@@ -107,7 +107,7 @@ const OLD = { v: 2, tasks: [
   await page.click('.park'); await page.waitForTimeout(450);
   const odds = await page.$$eval('.oit:not(.off)', a => a.length);
   await page.click('.oit:not(.off)'); await page.waitForTimeout(300); await page.click('#o-done'); await page.waitForTimeout(300);
-  ok(odds === 3 && (await txt(page, '.park i')) === '2', '零碎事展开、做掉一件');
+  ok(odds === 3 && (await txt(page, '.park i')) === '2' && await page.$eval('.park i', e => e.classList.contains('bump')), '零碎事展开、做掉一件：圆圈里的数字跟着变，还弹一下');
   // 2c. 「现在」竖线所在的时刻有空：零碎事亮起来；排着事、拖回过去、不在排任务的时段里（半夜）都不亮
   { const keep = page, mk = tasks => ({ v: 3, tasks, events: [], habits: [], odds: [{ id: 'z1', title: '买牙膏', created: 0 }, { id: 'z2', title: '给自行车打气', created: 0 }], dayPins: {}, projects: [], settings: OLD.settings });
     const t = o => Object.assign({ id: 'f1', title: '交房租', mins: 15, total: 15, imp: .9, dueDate: '2026-12-12', dueTime: '18:00', split: true, created: new Date(2026, 11, 11).getTime() }, o);
