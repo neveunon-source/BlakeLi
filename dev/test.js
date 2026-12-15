@@ -64,6 +64,13 @@ const OLD = { v: 2, tasks: [
   let page = await open('首页');
   await shot(page, '1-home', true);
   ok(/先做这件/.test(await txt(page, '.orow.first')), '首页第 1 件展开成卡片');
+  { const pill = await page.$eval('#clrs', e => { const r = e.getBoundingClientRect(), h = document.querySelector('#h1').getBoundingClientRect(); return !e.hidden && r.top < h.bottom && r.bottom > h.top && r.right > innerWidth - 40; }), chartTop = await page.$eval('.plane', e => e.getBoundingClientRect().top + scrollY);
+    ok(pill && !(await page.$('#view .note')) && chartTop < 180, '「清除示例」放在大标题右边，不单独占一行；图往上提', `图顶 ${chartTop.toFixed(0)}px`); }
+  { const pg = await open('清除示例');
+    await pg.click('#clrs'); await pg.waitForTimeout(500);
+    const st = await stored(pg);
+    ok(/已清除示例/.test(await txt(pg, '#toast')) && !st.tasks.some(t => t.sample) && await pg.$eval('#clrs', e => e.hidden) && !(await pg.$('.rnote')), '点「清除示例」：示例、规矩和这颗按钮一起消失');
+    await pg.context().close(); }
   { const sq = await page.$$eval('.mdot.sq:not(.gone)', a => a.map(e => e.getAttribute('aria-label')));
     const rl = await page.$$eval('.rules li', a => a.map(e => e.getBoundingClientRect().height));
     const chartTop = await page.$eval('.plane', e => e.getBoundingClientRect().top), rulesTop = await page.$eval('.rnote', e => e.getBoundingClientRect().top);

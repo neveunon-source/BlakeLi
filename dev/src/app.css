@@ -18,6 +18,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top{padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:4px}
 .top h1{margin:0;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .top p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.top{position:relative}
+.clrs{position:absolute;right:0;top:calc(env(safe-area-inset-top,0px) + 21px);min-height:30px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:none;color:var(--mut);font-size:13px;font-weight:600}
+.clrs::before{content:"";position:absolute;inset:-8px -4px}
 
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--tabbg);border-top:1px solid var(--line);padding:6px max(8px,calc((100vw - 600px)/2),env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,calc((100vw - 600px)/2),env(safe-area-inset-left,0px))}
 .tabs button{display:grid;justify-items:center;gap:1px;min-height:50px;border:0;background:none;color:var(--mut);font-size:13px;font-weight:600}

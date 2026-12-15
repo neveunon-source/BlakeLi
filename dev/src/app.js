@@ -250,7 +250,8 @@ function rowsFor(D, live) {
 }
 /* 排好的三条规矩：第一次打开就摆在示例上面，先说好谁说了算；之后在拖点、超期的那一刻再用一句话兑现 */
 const RULES = '<ol class="rules"><li>没动过的事，尽量赶在截止前；赶不上标红</li><li>拖过的听你的，拖到哪排哪；被挤超期的泛波纹<i class="sqdemo"></i></li><li>其余交给排好，按「重要优先 / 截止优先」排</li></ol>';
-const sampleNote = () => hasSample() ? '<div class="note"><span>现在显示的是示例</span><button type="button" class="link" data-clearsample>清除示例</button></div>' : '';
+/* 「清除示例」不单独占一行：放在大标题「今天」右边本来空着的地方（视觉空间很宝贵） */
+const clearSample = () => act('已清除示例', () => { state.tasks = state.tasks.filter(t => !t.sample); state.events = state.events.filter(x => !x.sample); state.habits = state.habits.filter(x => !x.sample); state.odds = state.odds.filter(x => !x.sample); });
 const rulesNote = () => hasSample() ? `<div class="rnote"><b>排好的三条规矩</b>${RULES}</div>` : ''; // 放在图下面：第一屏让给图
 
 /* ---------- 今天：态势图 + 做事顺序 ----------
@@ -348,7 +349,7 @@ function nudge() {
 function viewToday() {
   const D = P.dmap[P.today], wins = S.windowsFor(new Date(P.now), state.settings), ov = !!state.settings.overrides[P.today];
   const used = D ? D.used : 0, avail = D ? D.avail : 0;
-  let h = sampleNote() + '<div id="mapslot"></div>' + rulesNote() + nudge();
+  let h = '<div id="mapslot"></div>' + rulesNote() + nudge();
   h += `<div class="sech"><h3>做事顺序</h3><span>${avail ? `今天已排 ${fmtH(used)} · 剩 ${fmtH(avail)}` : wins.length ? '今天没有空余时间' : '今天不安排'}${ov ? '（单独设置）' : ''}<button type="button" class="link" data-today>改今天</button></span></div>`;
   return h + habitRow() + orderList() + doneToday();
 }
@@ -484,6 +485,7 @@ function render() {
   };
   $('#h1').textContent = heads[tab][0];
   $('#sub').textContent = heads[tab][1];
+  $('#clrs').hidden = !(tab === 'today' && hasSample());
   $('#view').innerHTML = VIEWS[tab]();
   const slot = $('#mapslot'); if (slot) { slot.replaceWith(mapEl); drawMap(); }
   $$('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
@@ -949,7 +951,7 @@ $('#view').addEventListener('click', e => {
   if (d.cal) { calSel = d.cal; return render(); }
   if (d.mon) { const m = S.parseYmd(calMonth); m.setMonth(m.getMonth() + +d.mon); calMonth = S.ymd(m); calSel = ''; const first = S.ymd(m); if (first > P.today) calSel = first; return render(); }
   if ('today' in d) return openToday();
-  if ('clearsample' in d) return act('已清除示例', () => { state.tasks = state.tasks.filter(t => !t.sample); state.events = state.events.filter(x => !x.sample); state.habits = state.habits.filter(x => !x.sample); state.odds = state.odds.filter(x => !x.sample); });
+  if ('clearsample' in d) return clearSample();
   if (d.restore) return act('已恢复', () => { const x = state.tasks.find(z => z.id === d.restore); x.doneAt = null; x.mins = x.lastMins || x.total || 30; });
   if ('omore' in d) { orderAll = !orderAll; return render(); }
   if (d.unlog) return act('已撤回打卡', () => { const h = state.habits.find(z => z.id === d.unlog); if (h && h.log) delete h.log[P.today]; });
@@ -991,6 +993,7 @@ $('#view').addEventListener('change', e => {
 });
 $$('.tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; pset('tab', tab); window.scrollTo(0, 0); render(); }));
 $('#fab').addEventListener('click', () => openTask());
+$('#clrs').addEventListener('click', clearSample);
 setInterval(() => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); });
 render();

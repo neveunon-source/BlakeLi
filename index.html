@@ -37,6 +37,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top{padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:4px}
 .top h1{margin:0;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .top p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.top{position:relative}
+.clrs{position:absolute;right:0;top:calc(env(safe-area-inset-top,0px) + 21px);min-height:30px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:none;color:var(--mut);font-size:13px;font-weight:600}
+.clrs::before{content:"";position:absolute;inset:-8px -4px}
 
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--tabbg);border-top:1px solid var(--line);padding:6px max(8px,calc((100vw - 600px)/2),env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,calc((100vw - 600px)/2),env(safe-area-inset-left,0px))}
 .tabs button{display:grid;justify-items:center;gap:1px;min-height:50px;border:0;background:none;color:var(--mut);font-size:13px;font-weight:600}
@@ -440,7 +443,7 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 </head>
 <body>
 <div id="app">
-  <header class="top"><h1 id="h1">今天</h1><p id="sub"></p></header>
+  <header class="top"><h1 id="h1">今天</h1><button id="clrs" type="button" class="clrs" hidden>清除示例</button><p id="sub"></p></header>
   <main id="view"></main>
 </div>
 <button id="fab" type="button" aria-label="添加任务"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -956,7 +959,8 @@ function rowsFor(D, live) {
 }
 /* 排好的三条规矩：第一次打开就摆在示例上面，先说好谁说了算；之后在拖点、超期的那一刻再用一句话兑现 */
 const RULES = '<ol class="rules"><li>没动过的事，尽量赶在截止前；赶不上标红</li><li>拖过的听你的，拖到哪排哪；被挤超期的泛波纹<i class="sqdemo"></i></li><li>其余交给排好，按「重要优先 / 截止优先」排</li></ol>';
-const sampleNote = () => hasSample() ? '<div class="note"><span>现在显示的是示例</span><button type="button" class="link" data-clearsample>清除示例</button></div>' : '';
+/* 「清除示例」不单独占一行：放在大标题「今天」右边本来空着的地方（视觉空间很宝贵） */
+const clearSample = () => act('已清除示例', () => { state.tasks = state.tasks.filter(t => !t.sample); state.events = state.events.filter(x => !x.sample); state.habits = state.habits.filter(x => !x.sample); state.odds = state.odds.filter(x => !x.sample); });
 const rulesNote = () => hasSample() ? `<div class="rnote"><b>排好的三条规矩</b>${RULES}</div>` : ''; // 放在图下面：第一屏让给图
 
 /* ---------- 今天：态势图 + 做事顺序 ----------
@@ -1054,7 +1058,7 @@ function nudge() {
 function viewToday() {
   const D = P.dmap[P.today], wins = S.windowsFor(new Date(P.now), state.settings), ov = !!state.settings.overrides[P.today];
   const used = D ? D.used : 0, avail = D ? D.avail : 0;
-  let h = sampleNote() + '<div id="mapslot"></div>' + rulesNote() + nudge();
+  let h = '<div id="mapslot"></div>' + rulesNote() + nudge();
   h += `<div class="sech"><h3>做事顺序</h3><span>${avail ? `今天已排 ${fmtH(used)} · 剩 ${fmtH(avail)}` : wins.length ? '今天没有空余时间' : '今天不安排'}${ov ? '（单独设置）' : ''}<button type="button" class="link" data-today>改今天</button></span></div>`;
   return h + habitRow() + orderList() + doneToday();
 }
@@ -1190,6 +1194,7 @@ function render() {
   };
   $('#h1').textContent = heads[tab][0];
   $('#sub').textContent = heads[tab][1];
+  $('#clrs').hidden = !(tab === 'today' && hasSample());
   $('#view').innerHTML = VIEWS[tab]();
   const slot = $('#mapslot'); if (slot) { slot.replaceWith(mapEl); drawMap(); }
   $$('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
@@ -2281,7 +2286,7 @@ $('#view').addEventListener('click', e => {
   if (d.cal) { calSel = d.cal; return render(); }
   if (d.mon) { const m = S.parseYmd(calMonth); m.setMonth(m.getMonth() + +d.mon); calMonth = S.ymd(m); calSel = ''; const first = S.ymd(m); if (first > P.today) calSel = first; return render(); }
   if ('today' in d) return openToday();
-  if ('clearsample' in d) return act('已清除示例', () => { state.tasks = state.tasks.filter(t => !t.sample); state.events = state.events.filter(x => !x.sample); state.habits = state.habits.filter(x => !x.sample); state.odds = state.odds.filter(x => !x.sample); });
+  if ('clearsample' in d) return clearSample();
   if (d.restore) return act('已恢复', () => { const x = state.tasks.find(z => z.id === d.restore); x.doneAt = null; x.mins = x.lastMins || x.total || 30; });
   if ('omore' in d) { orderAll = !orderAll; return render(); }
   if (d.unlog) return act('已撤回打卡', () => { const h = state.habits.find(z => z.id === d.unlog); if (h && h.log) delete h.log[P.today]; });
@@ -2323,6 +2328,7 @@ $('#view').addEventListener('change', e => {
 });
 $$('.tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; pset('tab', tab); window.scrollTo(0, 0); render(); }));
 $('#fab').addEventListener('click', () => openTask());
+$('#clrs').addEventListener('click', clearSample);
 setInterval(() => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); });
 render();
