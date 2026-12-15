@@ -96,7 +96,7 @@ function normalize(s) {
   }
   s.odds = Array.isArray(s.odds) ? s.odds.filter(o => o && o.id && o.title) : [];
   if (s.v < 3) { s.tasks.forEach(t => { if (IMPV[t.imp]) t.imp = IMPV[t.imp]; }); s.v = 3; } // 第三版：重要程度从 高/中/低 变成 0–1，可以在图上拖
-  s.tasks.forEach(t => { t.imp = Math.min(.99, Math.max(.01, +t.imp || .55)); if (t.start != null && !(+t.start > 0)) delete t.start; });
+  s.tasks.forEach(t => { t.imp = Math.min(.99, Math.max(.01, +t.imp || .55)); if (t.start != null && !(+t.start > 0)) delete t.start; if (t.before != null && (typeof t.before !== 'string' || !t.before || t.before === t.id)) { delete t.before; delete t.beforeAt; } }); // before：拖过的事排在哪件前面
   s.projects.forEach(p => { p.imp = p.imp == null ? .8 : Math.min(.99, Math.max(.01, +p.imp || .8)); });
   if (s.settings.palette === 'teal') s.settings.palette = 'blue'; // 松青换成了蓝图
   /* 3.7 起没有「项目」了：没做完、定了日期的阶段变成普通任务（开始 = 上一个阶段截止的第二天）；
@@ -238,7 +238,9 @@ function rowsFor(D, live) {
   const cur = D.blocks.filter(b => b.e > P.now).map(b => row(b, D, true)).join('');
   return past || cur ? `${past}<div class="now"><span>现在 ${hhmm(P.now)}</span></div>${cur}` : '';
 }
-const sampleNote = () => hasSample() ? '<div class="note"><span>现在显示的是示例</span><button type="button" class="link" data-clearsample>清除示例</button></div>' : '';
+/* 排好的三条规矩：第一次打开就摆在示例上面，先说好谁说了算；之后在拖点、超期的那一刻再用一句话兑现 */
+const RULES = '<ol class="rules"><li>没动过的事，尽量赶在截止前；赶不上标红</li><li>拖过的听你的，拖到哪排哪；被挤超期的会泛波纹<i class="sqdemo"></i></li><li>其余交给排好，按「重要优先 / 截止优先」排</li></ol>';
+const sampleNote = () => hasSample() ? `<div class="note rnote"><b>排好的三条规矩</b>${RULES}<div class="nrow"><span>现在显示的是示例</span><button type="button" class="link" data-clearsample>清除示例</button></div></div>` : '';
 
 /* ---------- 今天：态势图 + 做事顺序 ----------
    看完图（哪些急、哪些重要），往下一滑就是先后顺序：1 先做这个，2 再做这个……
@@ -252,6 +254,8 @@ function whyOf(D, b) {
   if (due < now) why = `已经超期 ${lateLen(now - due)}。做完了或不做了就划掉；还要做就改个截止。`;
   else if (inf.late) why = `按现在的时间排不下，会晚 ${lateLen(inf.lateBy)}。先做它，再看要不要延后截止。`;
   else if (b.pinned) why = '这是你自己定的时间。';
+  else if (inf.manual) why = P.squeezed.length ? `这是你拖到这里的。「${esc(byId[P.squeezed[0]].title)}」${P.squeezed.length > 1 ? `等 ${P.squeezed.length} 件` : ''}会因此超期，图上泛波纹的就是。` : '这是你拖到这里的，别的事也都赶得上截止。';
+  else if (P.squeezed.length) why = `按你拖好的顺序，「${esc(byId[P.squeezed[0]].title)}」${P.squeezed.length > 1 ? `等 ${P.squeezed.length} 件` : ''}会超期，图上泛波纹的就是。`;
   else if (top && top.id === t.id) why = '它是现在最重要的事，先做它也不会让别的事赶不上截止。';
   else if (top && due < S.dueMs(top.dueDate, top.dueTime)) why = `它${relDay(due, now)}截止，得先做掉；更重要的「${esc(top.title)}」晚一点做也来得及。`;
   else why = '按这个顺序做，所有事都赶得上截止。';
@@ -276,7 +280,7 @@ function orderRow({ D, b, n }, i) {
   const len = b.e - b.s, now = P.now, cur = b.s <= now + 6e4;
   const t = byId[b.id]; if (!t) return '';
   const title = t.title, u = uNow(b.id);
-  const meta = `截止 ${esc(dueText(t, now))} · ${n > 1 ? `还要 ${durM(t.mins)}，分 ${n} 段做` : dur(len)}${P.info[b.id] && P.info[b.id].late ? ' · <b class="late-t">会超期</b>' : ''}`;
+  const inf = P.info[b.id], meta = `截止 ${esc(dueText(t, now))} · ${n > 1 ? `还要 ${durM(t.mins)}，分 ${n} 段做` : dur(len)}${inf && inf.late ? ` · <b class="late-t">${inf.squeezed ? '被挤得会超期' : '会超期'}</b>` : ''}`;
   const c = ucol(u), tick = `${D.key}|${b.kind}|${b.id}|${len}|0`, blk = `${D.key}|${b.kind}|${b.id}|${b.s}|${b.e}`;
   if (i === 0) {
     const w = whyOf(D, b);

@@ -91,3 +91,18 @@ const t1 = Date.now(); r = S.plan({ tasks: many2.concat(big), events: wdEv, habi
 assert(dt2 < 1500, `完整排程用时 ${dt2}ms，排到 ${S.ymd(new Date(r.end))}`);
 assert(big.every(t => !r.info[t.id].late), '跨到 5 月的大任务全部赶得上');
 assert(big.slice(1).every(t => r.info[t.id].pieces > 0 && r.blocks.filter(b => b.id === t.id).every(b => b.s >= t.start)), '开始日期在以后的任务，不会排在开始之前');
+
+// 21. 你拖过的事：听你的，插到你放的位置；因此赶不上截止的记进 squeezed
+const stM = { ...st, windows: [{ s: '09:00', e: '12:00' }] }, nowM = new Date(2026, 11, 7, 9, 0).getTime();
+const A = T('急', 60, 1, '2026-12-07', '10:30'), B = T('重要', 60, 3, '2026-12-09'), Cc = T('随便', 60, 2, '2026-12-09');
+r = S.plan({ tasks: [A, B, Cc], events: [], settings: stM, now: nowM });
+const ord = r => r.blocks.filter(b => b.kind === 'task').map(b => b.id).filter((v, i, a) => a.indexOf(v) === i);
+assert(ord(r)[0] === '急' && !r.squeezed.length, '没拖：赶截止的「急」先做，没人被挤');
+r = S.plan({ tasks: [A, Object.assign({}, Cc, { before: '急', beforeAt: 1 }), B], events: [], settings: stM, now: nowM });
+assert(ord(r)[0] === '随便' && ord(r)[1] === '急', '把「随便」拖到「急」前面：照放（' + ord(r).join('、') + '）');
+assert(r.squeezed.length === 1 && r.squeezed[0] === '急' && r.info['急'].squeezed && r.info['随便'].manual, '「急」因此赶不上 10:30，记进 squeezed');
+r = S.plan({ tasks: [Object.assign({}, A, { before: '$end', beforeAt: 1 }), B, Cc], events: [], settings: { ...stM, mode: 'due' }, now: nowM });
+assert(ord(r)[ord(r).length - 1] === '急' && r.squeezed.includes('急'), '截止优先也一样能拖：拖到最后就在最后，自己被挤超期也标出来');
+r = S.plan({ tasks: [A, Object.assign({}, Cc, { before: '已做完的', beforeAt: 1 }), B], events: [], settings: stM, now: nowM });
+assert(ord(r)[0] === '急' && !r.squeezed.length, '排在它前面的那件已经没了：回到自动排的位置');
+

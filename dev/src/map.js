@@ -361,6 +361,7 @@ function placeDots(items) {
     el.style.transform = `translate(${x}px,${it.y.toFixed(1)}px)`;
     el.classList.toggle('gone', !vis);
     el.classList.toggle('nx', it.key === nxKey);
+    el.classList.toggle('sq', !!(it.k === 'task' && P.info[it.id] && P.info[it.id].squeezed)); // 被你拖的顺序挤得会超期：泛波纹
     el.classList.remove('pop');
     el.classList.toggle('l', left);
     if (!(dd && dd.on && dd.el === el)) el.firstChild.textContent = txt;
@@ -421,10 +422,9 @@ function popDot(k, id) { const el = dotEls[k + id]; if (el && !reduced()) el.cla
 function hideGhost() { ghost.hidden = true; }
 
 /* 轻点打开这件事；在点上划和捏照样交给图（上下滚队伍、左右挪时间、缩放）。重要程度在打开的面板里改 */
-/* 上下拖点：改它在队伍里的位置。手指竖着动超过 6 像素就拿起来（横着动还是挪时间）：这一行跟着手指，
-   别的行滑开让出位置，行距不变；名字后面写「→ 第 N 件」。松手后找一个重要程度，让它排到那一行：
-   往上拖找够得着的最小值，往下拖找最大值（改动最小）；截止、定好的时间卡着到不了，就排到最近能到的地方并说一声。
-   轻点还是打开这件事 */
+/* 上下拖点：改它在队伍里的位置，拖到哪就排在哪（规矩第 2 条：你拖过的，听你的）。
+   手指竖着动超过 6 像素就拿起来（横着动还是挪时间）：这一行跟着手指，别的行滑开让出位置，行距不变；名字后面写「→ 第 N 件」。
+   松手记下「排在哪件前面」，排程照放；因此会超期的事，点上一圈圈泛波纹，提示条点名。轻点还是打开这件事 */
 let dd = null, ddEnd = 0, rowPos = null, rpRaf = 0;
 /* 每帧把各行的显示位置往目标挪一点：拖着时目标是「让出位置后的顺序」，松手后是新的做事顺序；都到位就收工 */
 function rowsTick() {
@@ -464,21 +464,17 @@ function bindDot(el) {
 function dropDot(el) {
   const d = dd;
   if (!d || d.el !== el || !d.on) { dd = null; return; }
-  ddEnd = Date.now(); el.classList.remove('drag');
-  const t = byId[d.id], i = rowIdx[d.id], up = d.k < i;
-  const pos = v => orderRows(S.plan({ tasks: state.tasks.map(x => x.id === t.id ? Object.assign({}, x, { imp: v / 100 }) : x), events: state.events, habits: state.habits, dayPins: state.dayPins, settings: state.settings, now: P.now })).indexOf(t.id);
-  const best = !t || d.k === i ? i : up ? Math.max(d.k, pos(99)) : Math.min(d.k, pos(1)), ok = v => up ? pos(v) <= best : pos(v) >= best;
-  dd = null;
-  if (best === i) { // 没挪，或者挪不动：各行滑回原位
-    rowsTick();
-    if (t && d.k !== i) toast(t.pinDate ? '它定了日子或时间，位置跟着那个时间走，拖不动' : state.settings.mode === 'due' ? '现在是「截止优先」，顺序按截止排，拖不动；设置里换成「重要优先」就能拖' : '截止卡着，挪不到那里');
-    return;
-  }
-  let lo = up ? Math.round(t.imp * 100) : 1, hi = up ? 99 : Math.round(t.imp * 100); // 在百分位上二分：往上找最小的，往下找最大的
-  while (lo < hi) { const m = up ? (lo + hi) >> 1 : (lo + hi + 1) >> 1; if (ok(m)) { if (up) hi = m; else lo = m; } else if (up) lo = m + 1; else hi = m - 1; }
-  const v = ok(lo) ? lo : up ? 99 : 1, n = pos(v) + 1;
+  ddEnd = Date.now(); el.classList.remove('drag'); dd = null;
+  const t = byId[d.id];
+  if (!t || d.k === rowIdx[d.id]) return rowsTick(); // 放回原处
+  if (t.pinDate) { rowsTick(); return toast('它定了日子或时间，位置跟着那个时间走；点开它可以恢复自动安排'); }
+  const free = id => { const x = byId[id]; return x && !x.doneAt && !x.pinDate; }; // 定了时间的不能当参照
+  const before = rows.filter(id => id !== t.id).slice(d.k).find(free) || '$end';
   rowPos = rowPos || Object.assign({}, rowIdx); // 记住松手时各行在哪，排完再从这里滑到新位置
-  act(`重要程度改成 ${v}% · 排到第 ${n} 件${n !== d.k + 1 ? '（截止卡着，只能到这）' : ''}`, () => { t.imp = v / 100; });
+  act(() => {
+    const sq = (P.squeezed || []).filter(id => byId[id]).map(id => `「${trunc(byId[id].title, 6)}」`);
+    return `排到第 ${rowIdx[t.id] + 1} 件${sq.length ? `，${sq.slice(0, 2).join('')}${sq.length > 2 ? `等 ${sq.length} 件` : ''}会因此超期` : ''}`;
+  }, () => { t.before = before; t.beforeAt = Date.now(); });
   rowsTick();
 }
 

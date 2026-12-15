@@ -122,7 +122,7 @@ const Sched = (() => {
   /* 完整排程
      每天先放：固定安排、固定时间的每日计划、手动定了时间的事
      再放「只能在这一天做」的：灵活的每日计划、手动挪到这天的任务
-     最后把普通任务按上面的规则排进剩下的空闲（开始日期在以后的，那天之前不排） */
+     最后把普通任务按上面的规则排进剩下的空闲（开始日期在以后的，那天之前不排）；你拖过的事插到你放的位置 */
   function plan(inp) {
     const st = inp.settings, now = inp.now;
     const tasks = inp.tasks || [], events = inp.events || [], habits = inp.habits || [], dayPins = inp.dayPins || {};
@@ -131,8 +131,9 @@ const Sched = (() => {
     const todayKey = ymd(d0);
     const T = tasks.filter(t => !t.doneAt && t.mins > 0).map(t => ({
       id: t.id, rem: Math.round(t.mins) * MIN, imp: t.imp != null ? +t.imp : .55, split: t.split !== false, due: dueMs(t.dueDate, t.dueTime),
-      created: t.created || 0, rel: t.start > now ? t.start : 0, pinDate: t.pinDate || '', pinTime: t.pinTime || '', pieces: [], left: 0, pinned: ''
-    })); // rel：最早能开始的时刻（开始日期在以后的任务，那天之前不排）
+      created: t.created || 0, rel: t.start > now ? t.start : 0, pinDate: t.pinDate || '', pinTime: t.pinTime || '', pieces: [], left: 0, pinned: '',
+      before: t.before || '', bat: t.beforeAt || 0
+    })); // rel：最早能开始的时刻（开始日期在以后的任务，那天之前不排）；before：你拖过的，排在这件前面（'$end' = 最后）
     const maxDue = T.reduce((m, t) => Math.max(m, t.due), now);
     const taskEnd = Math.min(Math.max(maxDue, now + 7 * DAY) + 45 * DAY, now + 240 * DAY);
     const end = Math.min(Math.max(now + 92 * DAY, taskEnd), now + 400 * DAY);
@@ -209,11 +210,26 @@ const Sched = (() => {
     const slots = [];
     for (const D of days) { if (D.d0 > taskEnd) break; for (const iv of D.free) if (iv[1] - iv[0] >= MIN) slots.push(iv.slice()); }
     const { seq, sim } = planTasks(auto, slots, minBlock, st.mode);
-    seq.forEach(t => { const r = sim.get(t.id); t.pieces = r.pieces; t.forced = r.forced; if (!isFinite(r.finish)) t.left = 1; });
+    /* 6. 你拖过的事：听你的。按拖的先后，把它插到你放的位置（那件前面；那件做完了就留在自动排的位置），
+       然后整串重新排一遍。拖之前赶得上、拖之后赶不上的，记进 squeezed：图上这些点泛波纹，提醒你是谁被挤了 */
+    let fin = seq, fsim = sim;
+    const man = auto.filter(t => t.before && t.before !== t.id).sort((a, b) => a.bat - b.bat);
+    if (man.length) {
+      fin = seq.slice();
+      for (const m of man) {
+        const j0 = m.before === '$end' ? 0 : fin.findIndex(x => x.id === m.before);
+        if (j0 < 0) continue;
+        fin.splice(fin.indexOf(m), 1);
+        fin.splice(m.before === '$end' ? fin.length : fin.findIndex(x => x.id === m.before), 0, m);
+      }
+      fsim = simulate(fin, slots, minBlock);
+    }
+    const squeezed = fin.filter(t => fsim.get(t.id).finish > t.due && sim.get(t.id).finish <= t.due).map(t => t.id);
+    fin.forEach(t => { const r = fsim.get(t.id); t.pieces = r.pieces; t.forced = r.forced; if (!isFinite(r.finish)) t.left = 1; });
     const info = {};
     for (const t of T) {
       const finish = t.left > 0 || !t.pieces.length ? Infinity : Math.max(...t.pieces.map(x => x[1]));
-      info[t.id] = { finish, late: finish > t.due, lateBy: finish - t.due, due: t.due, pinned: t.pinned, stale: !!t.stale, forced: !!t.forced, pieces: t.pieces.length };
+      info[t.id] = { finish, late: finish > t.due, lateBy: finish - t.due, due: t.due, pinned: t.pinned, stale: !!t.stale, forced: !!t.forced, pieces: t.pieces.length, manual: !!(t.before && !t.pinned), squeezed: squeezed.includes(t.id) };
       if (!t.pinned) t.pieces.forEach(([s, e], k) => { const D = dmap[ymd(new Date(s))]; if (D) D.blocks.push({ kind: 'task', id: t.id, s, e, part: k + 1, parts: t.pieces.length }); });
     }
 
@@ -225,7 +241,7 @@ const Sched = (() => {
       delete D.jobs;
     }
     blocks.sort((a, b) => a.s - b.s);
-    return { days, dmap, info, blocks, end, todayKey, now, slots };
+    return { days, dmap, info, blocks, end, todayKey, now, slots, squeezed };
   }
 
   return { plan, eventsOn, windowsFor, habitActive, simulate, merge, subtract, take, dueMs, ymd, parseYmd, hm, at, addDay, ceilQ, PARTS, MIN, DAY };

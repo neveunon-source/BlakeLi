@@ -118,30 +118,43 @@ const OLD = { v: 2, tasks: [
   page = await open('深色', { scheme: 'dark' }); await shot(page, '2-dark', true);
   ok(!!(await page.$('.orow.first')), '深色模式正常显示');
 
-  // 2d. 上下拖点：改先后（实际改的是重要程度），拖着时别的行滑开、行距不变；松手排到那一行，能撤销；横着划还是挪时间
-  { page = await open('拖点');
+  // 2d. 上下拖点：拖到哪就排在哪（你拖过的，听你的）；拖着时别的行滑开、行距不变；挤得别的事超期就泛波纹、点名；能撤销；横着划还是挪时间
+  { const pts = pg => pg.$$eval('.mdot[data-k=task]:not(.gone)', a => a.map(e => { const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(e.style.transform), r = e.getBoundingClientRect(); return { id: e.dataset.id, t: e.getAttribute('aria-label').replace(/^第 \d+ 件：/, '').replace(/，[^，]*$/, ''), y: +m[2], x: r.left + r.width / 2, sy: r.top + r.height / 2, lab: e.textContent, sq: e.classList.contains('sq') }; }).sort((p, q) => p.y - q.y));
+    const mdrag = async (pg, a, b) => { await pg.mouse.move(a.x, a.sy); await pg.mouse.down(); for (let i = 1; i <= 12; i++) { await pg.mouse.move(a.x, a.sy + (b.sy - a.sy) * i / 12); await pg.waitForTimeout(16); } };
+    page = await open('拖点');
     await page.$eval('.plane', e => e.scrollIntoView({ block: 'center' }));
-    const pts = () => page.$$eval('.mdot[data-k=task]:not(.gone)', a => a.map(e => { const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(e.style.transform), r = e.getBoundingClientRect(); return { t: e.getAttribute('aria-label').replace(/^第 \d+ 件：/, '').replace(/，[^，]*$/, ''), y: +m[2], x: r.left + r.width / 2, sy: r.top + r.height / 2, lab: e.textContent }; }).sort((p, q) => p.y - q.y));
-    let d = await pts(); const src = d[5], dst = d[1], imp0 = (await stored(page)).tasks.find(t => t.title === src.t).imp;
-    await page.mouse.move(src.x, src.sy); await page.mouse.down();
-    for (let i = 1; i <= 12; i++) { await page.mouse.move(src.x, src.sy + (dst.sy - src.sy) * i / 12); await page.waitForTimeout(16); }
-    await page.waitForTimeout(300);
-    const mid = await pts(), gp = mid.slice(1).map((q, k) => q.y - mid[k].y);
+    let d = await pts(page); const src = d[5], dst = d[1];
+    await mdrag(page, src, dst); await page.waitForTimeout(300);
+    const mid = await pts(page), gp = mid.slice(1).map((q, k) => q.y - mid[k].y);
     ok(mid.findIndex(q => q.t === src.t) === 1 && mid[2].t === dst.t && Math.max(...gp) - Math.min(...gp) < .8 && /→ 第 2 件/.test(mid[1].lab), '拖着点往上：别的行滑开让位，行距不变，名字后写「→ 第 2 件」', mid.slice(0, 3).map(q => q.t).join(' / '));
     await page.mouse.up(); await page.waitForTimeout(900);
-    d = await pts();
-    const list = await page.$$eval('.orow .ot', a => a.map(e => e.textContent)), imp1 = (await stored(page)).tasks.find(t => t.title === src.t).imp;
-    ok(d[1].t === src.t && list[1] === src.t && imp1 > imp0 && /重要程度改成 \d+% · 排到第 2 件/.test(await txt(page, '#toast')), '松手：排到第 2 件，下面的列表跟着变，重要程度调高', `${await txt(page, '#toast')}`);
+    d = await pts(page);
+    const list = await page.$$eval('.orow .ot', a => a.map(e => e.textContent)), st1 = (await stored(page)).tasks.find(t => t.title === src.t);
+    ok(d[1].t === src.t && list[1] === src.t && st1.before === dst.id && /^排到第 2 件/.test(await txt(page, '#toast')), '松手：就排在第 2 件，下面的列表跟着变，记下「排在哪件前面」', await txt(page, '#toast'));
     await page.click('#toast button'); await page.waitForTimeout(900);
-    ok((await pts())[5].t === src.t, '撤销：回到原来的位置');
+    ok((await pts(page))[5].t === src.t && !(await stored(page)).tasks.find(t => t.title === src.t).before, '撤销：回到原来的位置');
     const cdp = await page.context().newCDPSession(page), T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 0 }] });
-    d = await pts(); const a0 = d[2], b0 = d[0];
-    await T('touchStart', a0.x, a0.sy); for (let i = 1; i <= 10; i++) { await T('touchMove', a0.x, a0.sy + (b0.sy - a0.sy) * i / 10); await page.waitForTimeout(16); } await T('touchEnd'); await page.waitForTimeout(900);
-    ok((await pts()).findIndex(q => q.t === a0.t) < 2 && /重要程度改成/.test(await txt(page, '#toast')), '手指按住点往上拖也行', await txt(page, '#toast'));
-    const ax0 = await axis(page), ord = () => page.$$eval('.orow .ot', a => a.map(e => e.textContent).join('/')), o0 = await ord(); d = await pts();
+    d = await pts(page); const a0 = d[3], b0 = d[0];
+    await T('touchStart', a0.x, a0.sy); for (let i = 1; i <= 10; i++) { await T('touchMove', a0.x, a0.sy + (b0.sy - a0.sy - 4) * i / 10); await page.waitForTimeout(16); } await T('touchEnd'); await page.waitForTimeout(900);
+    ok((await pts(page))[0].t === a0.t && /^排到第 1 件/.test(await txt(page, '#toast')), '手指按住点往上拖也行', await txt(page, '#toast'));
+    const ax0 = await axis(page), ord = () => page.$$eval('.orow .ot', a => a.map(e => e.textContent).join('/')), o0 = await ord(); d = await pts(page);
     await T('touchStart', d[3].x, d[3].sy); for (let i = 1; i <= 10; i++) { await T('touchMove', d[3].x - 15 * i, d[3].sy); await page.waitForTimeout(16); } await T('touchEnd'); await page.waitForTimeout(500);
     ok((await axis(page)) !== ax0 && (await ord()) === o0, '按在点上横着划：还是挪时间，不改先后');
-    await shot(page, '2d-drag'); }
+    // 挤得别人超期：照放，被挤的点泛波纹，提示条和列表点名；截止优先也一样能拖
+    const sq = (mode) => ({ v: 3, events: [], habits: [], odds: [], dayPins: {}, projects: [], settings: Object.assign({}, OLD.settings, { mode }), tasks: [
+      { id: 'u1', title: '交表格', mins: 45, total: 45, imp: .3, dueDate: '2026-12-12', dueTime: '11:00', split: true, created: 0 },
+      { id: 'u2', title: '写报告', mins: 180, total: 180, imp: .8, dueDate: '2026-12-16', dueTime: '', split: true, created: 0 },
+      { id: 'u3', title: '整理照片', mins: 60, total: 60, imp: .5, dueDate: '2026-12-15', dueTime: '', split: true, created: 0 }] });
+    for (const mode of ['imp', 'due']) {
+      const pg = await open('挤超期 ' + mode, { data: sq(mode) });
+      await pg.$eval('.plane', e => e.scrollIntoView({ block: 'center' }));
+      d = await pts(pg); const w = d.find(q => q.id === 'u2');
+      ok(d[0].id === 'u1' && !d.some(q => q.sq), `没拖：赶 11:00 的「交表格」排第 1，没有波纹（${mode === 'imp' ? '重要优先' : '截止优先'}）`, d.map(q => q.t).join(' / '));
+      await mdrag(pg, w, d[0]); await pg.mouse.up(); await pg.waitForTimeout(900);
+      d = await pts(pg);
+      ok(d[0].id === 'u2' && d.find(q => q.id === 'u1').sq && /「交表格」会因此超期/.test(await txt(pg, '#toast')) && /被挤得会超期/.test(await txt(pg, '.orow:not(.first)')) && /你拖到这里/.test(await txt(pg, '.orow.first')), `把「写报告」拖到最前：照放；「交表格」被挤得超期，点泛波纹、提示条和列表都点名（${mode === 'imp' ? '重要优先' : '截止优先'}）`, `${await txt(pg, '#toast')}`);
+      if (mode === 'imp') await shot(pg, '2d-squeeze');
+    } }
 
   // 2b. 过期的事：第 1 张卡片只有 划掉 / 改截止
   { const over = { v: 3, tasks: [{ id: 'o1', title: '寄回车辆合同', mins: 30, total: 30, imp: .7, dueDate: '2026-12-10', dueTime: '', split: true, created: new Date(2026, 11, 8).getTime() },
