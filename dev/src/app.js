@@ -994,6 +994,10 @@ $('#view').addEventListener('change', e => {
 $$('.tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; pset('tab', tab); window.scrollTo(0, 0); render(); }));
 $('#fab').addEventListener('click', () => openTask());
 $('#clrs').addEventListener('click', clearSample);
+/* 整页不缩放：这是天天用的界面，不是网页。iPhone 的 Safari 不认 user-scalable=no，要挡住它自己的捏合手势；
+   电脑上触控板捏合是 ctrl + 滚轮，图上的由图自己处理，图外面的挡掉 */
+['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
+document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 setInterval(() => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); });
 render();

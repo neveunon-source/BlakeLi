@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>排好</title>
 <script>try{var a=(JSON.parse(localStorage.getItem('paihao.v1'))||{}).settings||{},r=document.documentElement;if(a.appearance==='light'||a.appearance==='dark')r.setAttribute('data-mode',a.appearance);if(a.palette==='teal'||a.palette==='blue')r.setAttribute('data-pal','blue')}catch(e){}</script>
@@ -29,7 +29,7 @@
 :root[data-pal=blue]{--acc:#1d5fd1;--acc-rgb:29,95,209;--ink:#0e1b2e;--mut:#56657a;--line:#e3e9f2;--line2:#cdd7e5;--card:#eef3fa;--inbg:#eef3fa;--barbg:#cdd7e5;--barfg:#1d5fd1;--capbg:#123a7a;--capink:#fff;--capmut:rgba(255,255,255,.78);--caplink:#a9c8ff;--capbar:rgba(255,255,255,.22);--capfill:#a9c8ff;--capfull:#fff;--pribg:#1d5fd1;--prifg:#fff;--toastacc:#9cc2ff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html{background:var(--bg)}
+html{background:var(--bg);touch-action:pan-x pan-y} /* 整页不能捏合放大、不能双击放大：只有态势图能缩放（用户 12-15 定的） */
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -2341,6 +2341,10 @@ $('#view').addEventListener('change', e => {
 $$('.tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; pset('tab', tab); window.scrollTo(0, 0); render(); }));
 $('#fab').addEventListener('click', () => openTask());
 $('#clrs').addEventListener('click', clearSample);
+/* 整页不缩放：这是天天用的界面，不是网页。iPhone 的 Safari 不认 user-scalable=no，要挡住它自己的捏合手势；
+   电脑上触控板捏合是 ctrl + 滚轮，图上的由图自己处理，图外面的挡掉 */
+['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
+document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 setInterval(() => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); });
 render();

@@ -174,6 +174,18 @@ const OLD = { v: 2, tasks: [
       if (mode === 'imp') await shot(pg, '2d-squeeze');
     } }
 
+  // 2e. 整页不缩放：在列表上两指张开，页面不放大；在图上两指张开，图照样放大
+  { const pg = await open('整页不缩放'), cdp = await pg.context().newCDPSession(pg);
+    const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
+    const pinchAt = async (cx, cy) => { await T('touchStart', [[cx - 30, cy], [cx + 30, cy]]); for (let i = 1; i <= 12; i++) { await T('touchMove', [[cx - 30 - 10 * i, cy], [cx + 30 + 10 * i, cy]]); await pg.waitForTimeout(16); } await T('touchMove', [[cx - 150, cy]]); await T('touchEnd', []); await pg.waitForTimeout(500); };
+    await pg.evaluate(() => scrollTo(0, 700)); await pg.waitForTimeout(200);
+    await pinchAt(195, 500);
+    const sc = await pg.evaluate(() => visualViewport.scale);
+    const q = await plane(pg), ax0 = await axis(pg);
+    await pinchAt(q.x + q.w * .6, q.y + q.h * .5);
+    ok(sc === 1 && (await axis(pg)) !== ax0 && /user-scalable=no/.test(await pg.$eval('meta[name=viewport]', m => m.content)), '整页不能捏合放大，只有态势图能缩放', `页面 ${sc}×`);
+    await pg.context().close(); }
+
   // 2b. 过期的事：第 1 张卡片只有 划掉 / 改截止
   { const over = { v: 3, tasks: [{ id: 'o1', title: '寄回车辆合同', mins: 30, total: 30, imp: .7, dueDate: '2026-12-10', dueTime: '', split: true, created: new Date(2026, 11, 8).getTime() },
       { id: 'o2', title: '整理报价单', mins: 30, total: 30, imp: .5, dueDate: '2026-12-15', dueTime: '', split: true, created: new Date(2026, 11, 11).getTime() }],
