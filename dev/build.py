@@ -7,11 +7,11 @@ R = pathlib.Path(__file__).parent
 css = (R / 'src/app.css').read_text()
 # 深色规则只写一遍（DARK 占位），这里展开成「跟随系统」和「Claude 深色主题」两份
 _dark = (R / 'src/dark.css').read_text()
-def _dk(root): return _dark.replace('DARKT', root + '[data-pal=blue]').replace('DARK', root)
+def _dk(root): return _dark.replace('DARKI', root + '[data-pal=ink]').replace('DARKP', root + '[data-pal=paper]').replace('DARKC', root + '[data-pal=cognac]').replace('DARK', root)
 # 手动选深色 / 跟随系统时 Claude 是深色 / 跟随系统时手机是深色
 css += '\n' + _dk(':root[data-mode=dark]') + _dk(':root:not([data-mode])[data-theme=dark]') + '@media (prefers-color-scheme:dark){\n' + _dk(':root:not([data-mode]):not([data-theme=light])') + '}\n'
 # 打开时先套用保存的外观，避免闪一下默认配色
-PRE = "<script>try{var a=(JSON.parse(localStorage.getItem('paihao.v1'))||{}).settings||{},r=document.documentElement;if(a.appearance==='light'||a.appearance==='dark')r.setAttribute('data-mode',a.appearance);if(a.palette==='teal'||a.palette==='blue')r.setAttribute('data-pal','blue')}catch(e){}</script>"
+PRE = "<script>try{var a=(JSON.parse(localStorage.getItem('paihao.v1'))||{}).settings||{},r=document.documentElement;if(a.appearance==='light'||a.appearance==='dark')r.setAttribute('data-mode',a.appearance);var p=a.palette==='teal'||a.palette==='blue'?'paper':a.palette;if(p==='ink'||p==='paper'||p==='cognac')r.setAttribute('data-pal',p)}catch(e){}</script>"
 
 body = (R / 'src/body.html').read_text()
 sched = (R / 'src/sched.js').read_text()

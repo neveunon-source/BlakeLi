@@ -6,8 +6,11 @@
    LAYOUT phone: title, capacity card, timeline, fixed tab bar; laptop: the same column centred at 600px */
 :root{color-scheme:light dark;--bg:#fff;--ink:#15171b;--mut:#6b7280;--line:#ececf0;--line2:#d7d9df;--card:#f4f5f7;--acc:#ff5a1f;--hi:#e5372c;--mid:#e9a100;--lo:#9aa3b2;--ok:#16a34a;--bad:#d92d20;--warnbg:#fff1ee;--field:#fff;--inbg:#f4f5f7;--sheet:#fff;--tabbg:#fff;--segon:#fff;--barbg:#d7d9df;--barfg:#15171b;--acc-rgb:255,90,31;--capbg:var(--card);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--ink);--prifg:var(--bg);--fabfg:#fff;--toastacc:var(--acc)}
 :root[data-mode=light],:root:not([data-mode])[data-theme=light]{color-scheme:light}
-/* 第二套配色「蓝图」（浅色，像工程图纸）；深色版在 dark.css */
-:root[data-pal=blue]{--acc:#1d5fd1;--acc-rgb:29,95,209;--ink:#0e1b2e;--mut:#56657a;--line:#e3e9f2;--line2:#cdd7e5;--card:#eef3fa;--inbg:#eef3fa;--barbg:#cdd7e5;--barfg:#1d5fd1;--capbg:#123a7a;--capink:#fff;--capmut:rgba(255,255,255,.78);--caplink:#a9c8ff;--capbar:rgba(255,255,255,.22);--capfill:#a9c8ff;--capfull:#fff;--pribg:#1d5fd1;--prifg:#fff;--toastacc:#9cc2ff}
+/* 另外三套配色（12-15 用户从八套里挑的；深色版在 dark.css）。主色都避开图上「绿 → 黄 → 橙 → 红」的意思，或者压得很沉：
+   墨 = 只留黑白，颜色全给图；宣纸 = 墨写在米色纸上；干邑 = 皮革和咖啡的棕。宣纸、干邑的底色、卡片、线、字都朝主色带一点 */
+:root[data-pal=ink]{--acc:#15171b;--acc-rgb:21,23,27;--fabfg:#fff;--toastacc:#fff;--barfg:#15171b}
+:root[data-pal=paper]{--bg:#f4efe4;--card:#ebe4d5;--line:#e0d7c6;--line2:#d2c7b2;--ink:#1d1a16;--mut:#6f675b;--field:#f9f5ec;--inbg:#ebe4d5;--sheet:#f7f2e8;--tabbg:#f4efe4;--segon:#f9f5ec;--barbg:#d2c7b2;--barfg:#1d1a16;--acc:#1d1a16;--acc-rgb:29,26,22;--fabfg:#f4efe4;--toastacc:#e8c9a0}
+:root[data-pal=cognac]{--bg:#fffdf9;--card:#f7f0e8;--line:#eee4d8;--line2:#e0d2c1;--ink:#22180f;--mut:#7a6a5b;--field:#fffdf9;--inbg:#f7f0e8;--sheet:#fffdf9;--tabbg:#fffdf9;--segon:#fffdf9;--barbg:#e0d2c1;--barfg:#8f4a1c;--acc:#8f4a1c;--acc-rgb:143,74,28;--fabfg:#fff;--toastacc:#f0b98a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:var(--bg);touch-action:pan-x pan-y} /* 整页不能捏合放大、不能双击放大：只有态势图能缩放（用户 12-15 定的） */
@@ -176,10 +179,7 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .setrow>span{font-size:15px;font-weight:600;white-space:nowrap}
 .seg.segsm{display:flex;flex:0 1 250px;align-items:stretch}
 .seg.segsm button{flex:1 1 0;min-height:34px;font-size:14px;white-space:nowrap}
-.palrow{display:flex;gap:8px}
-.palrow button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line2);background:var(--field);font-size:14px;font-weight:600;white-space:nowrap}
-.palrow button[aria-pressed=true]{border-color:var(--acc);color:var(--ink)}
-.palrow i{width:14px;height:14px;border-radius:50%;flex:none}
+.seg.segsm button i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:50%;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)} /* 配色和明暗同一种分段按钮，四套也放得进一行 */
 
 /* ---- v3: 首页 = 下一件 + 态势图 ---- */
 .nxc{margin:14px 0 0;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 2px var(--acc);transition:opacity .25s}

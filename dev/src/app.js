@@ -108,7 +108,8 @@ function normalize(s) {
   if (s.v < 3) { s.tasks.forEach(t => { if (IMPV[t.imp]) t.imp = IMPV[t.imp]; }); s.v = 3; } // 第三版：重要程度从 高/中/低 变成 0–1，可以在图上拖
   s.tasks.forEach(t => { t.imp = Math.min(.99, Math.max(.01, +t.imp || .55)); if (t.start != null && !(+t.start > 0)) delete t.start; if (t.before != null && (typeof t.before !== 'string' || !t.before || t.before === t.id)) { delete t.before; delete t.beforeAt; } }); // before：拖过的事排在哪件前面
   s.projects.forEach(p => { p.imp = p.imp == null ? .8 : Math.min(.99, Math.max(.01, +p.imp || .8)); });
-  if (s.settings.palette === 'teal') s.settings.palette = 'blue'; // 松青换成了蓝图
+  if (s.settings.palette === 'teal' || s.settings.palette === 'blue') s.settings.palette = 'paper'; // 松青 → 蓝图 → 宣纸（12-15 蓝图换掉了，最接近的是同样安静的宣纸）
+  if (!['orange', 'cognac', 'paper', 'ink'].includes(s.settings.palette)) s.settings.palette = 'orange'; // 和下面的 PALS 对上
   /* 3.7 起没有「项目」了：没做完、定了日期的阶段变成普通任务（开始 = 上一个阶段截止的第二天）；
      没定日期的阶段和时间节点（0 小时）放进零碎事；原来的项目原样留在 projectsArchive 里，备份时还在 */
   if (s.projects.length) {
@@ -392,14 +393,16 @@ function viewCal() {
 /* ---------- 设置 ---------- */
 const winRows = ws => ws.length ? ws.map((w, i) => `<div class="win" data-i="${i}"><input class="in" type="time" data-k="s" value="${w.s}" aria-label="开始时间"><span>至</span><input class="in" type="time" data-k="e" value="${w.e}" aria-label="结束时间"><button type="button" class="x" data-rmwin="${i}" aria-label="删除这个时间段">×</button></div>`).join('') : '<p class="hint">没有时间段，不会安排任务。</p>';
 const APPEAR = [['system', '跟随系统'], ['light', '浅色'], ['dark', '深色']];
-// 第二套配色「蓝图」：国标安全色里蓝色是「指令、必须遵守」，正好对应「先做这件」；红黄绿已经留给了来不来得及
-const PALS = [['orange', '暖橙', '醒目、活力', '#ff5a1f', '#ffffff', '#131110'], ['blue', '蓝图', '冷静、严谨', '#1d5fd1', '#ffffff', '#0b1424']];
+/* 四套配色（12-15 用户从八套里挑的）：[键, 名字, 设置里的色点, 手机状态栏浅色, 深色]。
+   红黄绿橙留给图上的「来不来得及」，主色要么避开，要么压得很沉 */
+const PALS = [['orange', '暖橙', '#ff5a1f', '#ffffff', '#1a1411'], ['cognac', '干邑', '#8f4a1c', '#fffdf9', '#15100b'], ['paper', '宣纸', '#efe6d3', '#f4efe4', '#14120e'], ['ink', '墨', '#15171b', '#ffffff', '#111214']];
 function applyTheme() {
   const r = document.documentElement, st = state.settings;
   if (st.appearance === 'light' || st.appearance === 'dark') r.setAttribute('data-mode', st.appearance); else r.removeAttribute('data-mode');
-  if (st.palette === 'blue') r.setAttribute('data-pal', 'blue'); else r.removeAttribute('data-pal');
-  const dark = st.palette === 'blue' ? '#0b1424' : '#1a1411';
-  $$('meta[name=theme-color]').forEach(m => { const isDark = /dark/.test(m.getAttribute('media') || ''); m.setAttribute('content', st.appearance === 'light' ? '#ffffff' : st.appearance === 'dark' ? dark : isDark ? dark : '#ffffff'); });
+  const pal = PALS.find(p => p[0] === st.palette) || PALS[0];
+  if (pal[0] !== 'orange') r.setAttribute('data-pal', pal[0]); else r.removeAttribute('data-pal');
+  const [, , , light, dark] = pal;
+  $$('meta[name=theme-color]').forEach(m => { const isDark = /dark/.test(m.getAttribute('media') || ''); m.setAttribute('content', st.appearance === 'light' ? light : st.appearance === 'dark' ? dark : isDark ? dark : light); });
 }
 function installGroup() {
   if (standalone()) return '';
@@ -466,7 +469,7 @@ function viewSet() {
     <span class="f">拆开做时，每段至少</span><div class="chips">${[15, 30, 45, 60].map(m => `<button type="button" data-minb="${m}" aria-pressed="${st.minBlock === m}">${m} 分钟</button>`).join('')}</div></div>
   <div class="grp sm"><h3>外观</h3>
     <div class="setrow"><span>明暗</span><div class="seg segsm" role="group" aria-label="浅色或深色">${APPEAR.map(([k, l]) => `<button type="button" data-appear="${k}" aria-pressed="${(st.appearance || 'system') === k}">${l}</button>`).join('')}</div></div>
-    <div class="setrow"><span>配色</span><div class="palrow">${PALS.map(([k, l, , c]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div></div>
+    <div class="setrow"><span>配色</span><div class="seg segsm" role="group" aria-label="配色">${PALS.map(([k, l, c]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div></div>
   ${installGroup()}
   <div class="grp sm"><h3>备份</h3><p>数据只保存在这台设备上。换手机或清理浏览器数据之前，先导出一份。</p><div class="acts"><button type="button" class="sec2" data-export>导出备份</button><button type="button" class="sec2" data-import>导入备份</button></div></div>
   <div class="grp sm"><h3>数据</h3><div class="acts">${hasSample() ? '<button type="button" class="sec2" data-clearsample>清除示例</button>' : ''}<button type="button" class="sec2 del" data-clearall>清空全部</button></div></div>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>排好</title>
-<script>try{var a=(JSON.parse(localStorage.getItem('paihao.v1'))||{}).settings||{},r=document.documentElement;if(a.appearance==='light'||a.appearance==='dark')r.setAttribute('data-mode',a.appearance);if(a.palette==='teal'||a.palette==='blue')r.setAttribute('data-pal','blue')}catch(e){}</script>
+<script>try{var a=(JSON.parse(localStorage.getItem('paihao.v1'))||{}).settings||{},r=document.documentElement;if(a.appearance==='light'||a.appearance==='dark')r.setAttribute('data-mode',a.appearance);var p=a.palette==='teal'||a.palette==='blue'?'paper':a.palette;if(p==='ink'||p==='paper'||p==='cognac')r.setAttribute('data-pal',p)}catch(e){}</script>
 <meta name="description" content="输入任务，按时长、重要程度和截止时间自动排好日程">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1411" media="(prefers-color-scheme: dark)">
@@ -25,8 +25,11 @@
    LAYOUT phone: title, capacity card, timeline, fixed tab bar; laptop: the same column centred at 600px */
 :root{color-scheme:light dark;--bg:#fff;--ink:#15171b;--mut:#6b7280;--line:#ececf0;--line2:#d7d9df;--card:#f4f5f7;--acc:#ff5a1f;--hi:#e5372c;--mid:#e9a100;--lo:#9aa3b2;--ok:#16a34a;--bad:#d92d20;--warnbg:#fff1ee;--field:#fff;--inbg:#f4f5f7;--sheet:#fff;--tabbg:#fff;--segon:#fff;--barbg:#d7d9df;--barfg:#15171b;--acc-rgb:255,90,31;--capbg:var(--card);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--ink);--prifg:var(--bg);--fabfg:#fff;--toastacc:var(--acc)}
 :root[data-mode=light],:root:not([data-mode])[data-theme=light]{color-scheme:light}
-/* 第二套配色「蓝图」（浅色，像工程图纸）；深色版在 dark.css */
-:root[data-pal=blue]{--acc:#1d5fd1;--acc-rgb:29,95,209;--ink:#0e1b2e;--mut:#56657a;--line:#e3e9f2;--line2:#cdd7e5;--card:#eef3fa;--inbg:#eef3fa;--barbg:#cdd7e5;--barfg:#1d5fd1;--capbg:#123a7a;--capink:#fff;--capmut:rgba(255,255,255,.78);--caplink:#a9c8ff;--capbar:rgba(255,255,255,.22);--capfill:#a9c8ff;--capfull:#fff;--pribg:#1d5fd1;--prifg:#fff;--toastacc:#9cc2ff}
+/* 另外三套配色（12-15 用户从八套里挑的；深色版在 dark.css）。主色都避开图上「绿 → 黄 → 橙 → 红」的意思，或者压得很沉：
+   墨 = 只留黑白，颜色全给图；宣纸 = 墨写在米色纸上；干邑 = 皮革和咖啡的棕。宣纸、干邑的底色、卡片、线、字都朝主色带一点 */
+:root[data-pal=ink]{--acc:#15171b;--acc-rgb:21,23,27;--fabfg:#fff;--toastacc:#fff;--barfg:#15171b}
+:root[data-pal=paper]{--bg:#f4efe4;--card:#ebe4d5;--line:#e0d7c6;--line2:#d2c7b2;--ink:#1d1a16;--mut:#6f675b;--field:#f9f5ec;--inbg:#ebe4d5;--sheet:#f7f2e8;--tabbg:#f4efe4;--segon:#f9f5ec;--barbg:#d2c7b2;--barfg:#1d1a16;--acc:#1d1a16;--acc-rgb:29,26,22;--fabfg:#f4efe4;--toastacc:#e8c9a0}
+:root[data-pal=cognac]{--bg:#fffdf9;--card:#f7f0e8;--line:#eee4d8;--line2:#e0d2c1;--ink:#22180f;--mut:#7a6a5b;--field:#fffdf9;--inbg:#f7f0e8;--sheet:#fffdf9;--tabbg:#fffdf9;--segon:#fffdf9;--barbg:#e0d2c1;--barfg:#8f4a1c;--acc:#8f4a1c;--acc-rgb:143,74,28;--fabfg:#fff;--toastacc:#f0b98a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:var(--bg);touch-action:pan-x pan-y} /* 整页不能捏合放大、不能双击放大：只有态势图能缩放（用户 12-15 定的） */
@@ -195,10 +198,7 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .setrow>span{font-size:15px;font-weight:600;white-space:nowrap}
 .seg.segsm{display:flex;flex:0 1 250px;align-items:stretch}
 .seg.segsm button{flex:1 1 0;min-height:34px;font-size:14px;white-space:nowrap}
-.palrow{display:flex;gap:8px}
-.palrow button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line2);background:var(--field);font-size:14px;font-weight:600;white-space:nowrap}
-.palrow button[aria-pressed=true]{border-color:var(--acc);color:var(--ink)}
-.palrow i{width:14px;height:14px;border-radius:50%;flex:none}
+.seg.segsm button i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:50%;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)} /* 配色和明暗同一种分段按钮，四套也放得进一行 */
 
 /* ---- v3: 首页 = 下一件 + 态势图 ---- */
 .nxc{margin:14px 0 0;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 2px var(--acc);transition:opacity .25s}
@@ -362,9 +362,11 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 
 
 /* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
-   :root[data-mode=dark] = 深色暖橙；:root[data-mode=dark][data-pal=blue] = 深色蓝图（晒图纸）（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
+   :root[data-mode=dark] = 深色暖橙；:root[data-mode=dark][data-pal=ink] = 深色墨（中性的石墨灰配白，和宣纸的暖黑分开）；:root[data-mode=dark][data-pal=paper] = 深色宣纸（砚台）；:root[data-mode=dark][data-pal=cognac] = 深色干邑（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
 :root[data-mode=dark]{color-scheme:dark;--bg:#131110;--ink:#f3eee8;--mut:#a39b92;--line:#2a2623;--line2:#3b3632;--card:#1e1b18;--field:#2a2622;--inbg:#2a2622;--sheet:#1e1b18;--tabbg:rgba(26,23,20,.94);--segon:#403a35;--barbg:#3a3430;--barfg:#ff6a2b;--acc:#ff6a2b;--acc-rgb:255,106,43;--hi:#ff5f52;--mid:#ffbf3c;--lo:#8d93a1;--ok:#3fcf78;--bad:#ff7468;--warnbg:#2f1a15;--capbg:linear-gradient(155deg,#2e2019 0%,#1e1b18 62%);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--acc);--prifg:#fff;--fabfg:#fff;--toastacc:#d9480f}
-:root[data-mode=dark][data-pal=blue]{--bg:#0b1424;--ink:#e6eefb;--mut:#8fa1bd;--line:#1b2940;--line2:#283a57;--card:#111e33;--field:#172742;--inbg:#172742;--sheet:#111e33;--tabbg:rgba(13,22,38,.94);--segon:#26395a;--barbg:#22344f;--barfg:#5b9dff;--acc:#5b9dff;--acc-rgb:91,157,255;--capbg:linear-gradient(155deg,#132f5c 0%,#111e33 62%);--prifg:#04122a;--fabfg:#04122a;--toastacc:#1d5fd1;--warnbg:#2a1a1f}
+:root[data-mode=dark][data-pal=ink]{--bg:#111214;--ink:#f2f3f5;--mut:#9a9ea6;--line:#27292d;--line2:#34373c;--card:#1b1c1f;--field:#232529;--inbg:#232529;--sheet:#1b1c1f;--tabbg:rgba(17,18,20,.94);--segon:#34373c;--barbg:#34373c;--barfg:#f2f3f5;--acc:#f2f3f5;--acc-rgb:242,243,245;--capbg:linear-gradient(155deg,#26282c 0%,#1b1c1f 62%);--prifg:#111214;--fabfg:#111214;--toastacc:#111214}
+:root[data-mode=dark][data-pal=paper]{--bg:#14120e;--ink:#efe7d7;--mut:#a59c8b;--line:#2c2821;--line2:#3a352c;--card:#1f1c17;--field:#29251e;--inbg:#29251e;--sheet:#1f1c17;--tabbg:rgba(20,18,14,.94);--segon:#3a352c;--barbg:#3a352c;--barfg:#efe7d7;--acc:#efe7d7;--acc-rgb:239,231,215;--capbg:linear-gradient(155deg,#2a261f 0%,#1f1c17 62%);--prifg:#14120e;--fabfg:#14120e;--toastacc:#7a5a2a}
+:root[data-mode=dark][data-pal=cognac]{--bg:#15100b;--ink:#f5eadc;--mut:#ab9985;--line:#30251b;--line2:#403226;--card:#211912;--field:#2a2017;--inbg:#2a2017;--sheet:#211912;--tabbg:rgba(21,16,11,.94);--segon:#403226;--barbg:#403226;--barfg:#cf9461;--acc:#cf9461;--acc-rgb:207,148,97;--capbg:linear-gradient(155deg,#33241a 0%,#211912 62%);--prifg:#15100b;--fabfg:#15100b;--toastacc:#8f4a1c}
 :root[data-mode=dark] body{background:radial-gradient(150% 440px at 50% -80px,rgba(var(--acc-rgb),.22),rgba(var(--acc-rgb),0) 72%) no-repeat,var(--bg)}
 :root[data-mode=dark] .row,:root[data-mode=dark] .item{background:var(--card);border-bottom:0;border-radius:16px;margin-top:8px}
 :root[data-mode=dark] .row{padding:12px}
@@ -383,14 +385,17 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 :root[data-mode=dark] .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
 :root[data-mode=dark] .nxc{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
 :root[data-mode=dark] .plane{box-shadow:inset 0 0 0 1px var(--line)}
-:root[data-mode=dark][data-pal=blue] .nxc{background:linear-gradient(160deg,#132f5c 0%,var(--card) 70%)}
 :root[data-mode=dark] .orow.first{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
-:root[data-mode=dark][data-pal=blue] .orow.first{background:linear-gradient(160deg,#132f5c 0%,var(--card) 70%)}
 :root[data-mode=dark] .hchip{background:var(--card)}
+:root[data-mode=dark][data-pal=ink] .nxc,:root[data-mode=dark][data-pal=ink] .orow.first{background:linear-gradient(160deg,#26282c 0%,var(--card) 70%)}
+:root[data-mode=dark][data-pal=paper] .nxc,:root[data-mode=dark][data-pal=paper] .orow.first{background:linear-gradient(160deg,#2a261f 0%,var(--card) 70%)}
+:root[data-mode=dark][data-pal=cognac] .nxc,:root[data-mode=dark][data-pal=cognac] .orow.first{background:linear-gradient(160deg,#33241a 0%,var(--card) 70%)}
 /* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
-   :root:not([data-mode])[data-theme=dark] = 深色暖橙；:root:not([data-mode])[data-theme=dark][data-pal=blue] = 深色蓝图（晒图纸）（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
+   :root:not([data-mode])[data-theme=dark] = 深色暖橙；:root:not([data-mode])[data-theme=dark][data-pal=ink] = 深色墨（中性的石墨灰配白，和宣纸的暖黑分开）；:root:not([data-mode])[data-theme=dark][data-pal=paper] = 深色宣纸（砚台）；:root:not([data-mode])[data-theme=dark][data-pal=cognac] = 深色干邑（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
 :root:not([data-mode])[data-theme=dark]{color-scheme:dark;--bg:#131110;--ink:#f3eee8;--mut:#a39b92;--line:#2a2623;--line2:#3b3632;--card:#1e1b18;--field:#2a2622;--inbg:#2a2622;--sheet:#1e1b18;--tabbg:rgba(26,23,20,.94);--segon:#403a35;--barbg:#3a3430;--barfg:#ff6a2b;--acc:#ff6a2b;--acc-rgb:255,106,43;--hi:#ff5f52;--mid:#ffbf3c;--lo:#8d93a1;--ok:#3fcf78;--bad:#ff7468;--warnbg:#2f1a15;--capbg:linear-gradient(155deg,#2e2019 0%,#1e1b18 62%);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--acc);--prifg:#fff;--fabfg:#fff;--toastacc:#d9480f}
-:root:not([data-mode])[data-theme=dark][data-pal=blue]{--bg:#0b1424;--ink:#e6eefb;--mut:#8fa1bd;--line:#1b2940;--line2:#283a57;--card:#111e33;--field:#172742;--inbg:#172742;--sheet:#111e33;--tabbg:rgba(13,22,38,.94);--segon:#26395a;--barbg:#22344f;--barfg:#5b9dff;--acc:#5b9dff;--acc-rgb:91,157,255;--capbg:linear-gradient(155deg,#132f5c 0%,#111e33 62%);--prifg:#04122a;--fabfg:#04122a;--toastacc:#1d5fd1;--warnbg:#2a1a1f}
+:root:not([data-mode])[data-theme=dark][data-pal=ink]{--bg:#111214;--ink:#f2f3f5;--mut:#9a9ea6;--line:#27292d;--line2:#34373c;--card:#1b1c1f;--field:#232529;--inbg:#232529;--sheet:#1b1c1f;--tabbg:rgba(17,18,20,.94);--segon:#34373c;--barbg:#34373c;--barfg:#f2f3f5;--acc:#f2f3f5;--acc-rgb:242,243,245;--capbg:linear-gradient(155deg,#26282c 0%,#1b1c1f 62%);--prifg:#111214;--fabfg:#111214;--toastacc:#111214}
+:root:not([data-mode])[data-theme=dark][data-pal=paper]{--bg:#14120e;--ink:#efe7d7;--mut:#a59c8b;--line:#2c2821;--line2:#3a352c;--card:#1f1c17;--field:#29251e;--inbg:#29251e;--sheet:#1f1c17;--tabbg:rgba(20,18,14,.94);--segon:#3a352c;--barbg:#3a352c;--barfg:#efe7d7;--acc:#efe7d7;--acc-rgb:239,231,215;--capbg:linear-gradient(155deg,#2a261f 0%,#1f1c17 62%);--prifg:#14120e;--fabfg:#14120e;--toastacc:#7a5a2a}
+:root:not([data-mode])[data-theme=dark][data-pal=cognac]{--bg:#15100b;--ink:#f5eadc;--mut:#ab9985;--line:#30251b;--line2:#403226;--card:#211912;--field:#2a2017;--inbg:#2a2017;--sheet:#211912;--tabbg:rgba(21,16,11,.94);--segon:#403226;--barbg:#403226;--barfg:#cf9461;--acc:#cf9461;--acc-rgb:207,148,97;--capbg:linear-gradient(155deg,#33241a 0%,#211912 62%);--prifg:#15100b;--fabfg:#15100b;--toastacc:#8f4a1c}
 :root:not([data-mode])[data-theme=dark] body{background:radial-gradient(150% 440px at 50% -80px,rgba(var(--acc-rgb),.22),rgba(var(--acc-rgb),0) 72%) no-repeat,var(--bg)}
 :root:not([data-mode])[data-theme=dark] .row,:root:not([data-mode])[data-theme=dark] .item{background:var(--card);border-bottom:0;border-radius:16px;margin-top:8px}
 :root:not([data-mode])[data-theme=dark] .row{padding:12px}
@@ -409,15 +414,18 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 :root:not([data-mode])[data-theme=dark] .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
 :root:not([data-mode])[data-theme=dark] .nxc{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
 :root:not([data-mode])[data-theme=dark] .plane{box-shadow:inset 0 0 0 1px var(--line)}
-:root:not([data-mode])[data-theme=dark][data-pal=blue] .nxc{background:linear-gradient(160deg,#132f5c 0%,var(--card) 70%)}
 :root:not([data-mode])[data-theme=dark] .orow.first{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
-:root:not([data-mode])[data-theme=dark][data-pal=blue] .orow.first{background:linear-gradient(160deg,#132f5c 0%,var(--card) 70%)}
 :root:not([data-mode])[data-theme=dark] .hchip{background:var(--card)}
+:root:not([data-mode])[data-theme=dark][data-pal=ink] .nxc,:root:not([data-mode])[data-theme=dark][data-pal=ink] .orow.first{background:linear-gradient(160deg,#26282c 0%,var(--card) 70%)}
+:root:not([data-mode])[data-theme=dark][data-pal=paper] .nxc,:root:not([data-mode])[data-theme=dark][data-pal=paper] .orow.first{background:linear-gradient(160deg,#2a261f 0%,var(--card) 70%)}
+:root:not([data-mode])[data-theme=dark][data-pal=cognac] .nxc,:root:not([data-mode])[data-theme=dark][data-pal=cognac] .orow.first{background:linear-gradient(160deg,#33241a 0%,var(--card) 70%)}
 @media (prefers-color-scheme:dark){
 /* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
-   :root:not([data-mode]):not([data-theme=light]) = 深色暖橙；:root:not([data-mode]):not([data-theme=light])[data-pal=blue] = 深色蓝图（晒图纸）（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
+   :root:not([data-mode]):not([data-theme=light]) = 深色暖橙；:root:not([data-mode]):not([data-theme=light])[data-pal=ink] = 深色墨（中性的石墨灰配白，和宣纸的暖黑分开）；:root:not([data-mode]):not([data-theme=light])[data-pal=paper] = 深色宣纸（砚台）；:root:not([data-mode]):not([data-theme=light])[data-pal=cognac] = 深色干邑（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
 :root:not([data-mode]):not([data-theme=light]){color-scheme:dark;--bg:#131110;--ink:#f3eee8;--mut:#a39b92;--line:#2a2623;--line2:#3b3632;--card:#1e1b18;--field:#2a2622;--inbg:#2a2622;--sheet:#1e1b18;--tabbg:rgba(26,23,20,.94);--segon:#403a35;--barbg:#3a3430;--barfg:#ff6a2b;--acc:#ff6a2b;--acc-rgb:255,106,43;--hi:#ff5f52;--mid:#ffbf3c;--lo:#8d93a1;--ok:#3fcf78;--bad:#ff7468;--warnbg:#2f1a15;--capbg:linear-gradient(155deg,#2e2019 0%,#1e1b18 62%);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--acc);--prifg:#fff;--fabfg:#fff;--toastacc:#d9480f}
-:root:not([data-mode]):not([data-theme=light])[data-pal=blue]{--bg:#0b1424;--ink:#e6eefb;--mut:#8fa1bd;--line:#1b2940;--line2:#283a57;--card:#111e33;--field:#172742;--inbg:#172742;--sheet:#111e33;--tabbg:rgba(13,22,38,.94);--segon:#26395a;--barbg:#22344f;--barfg:#5b9dff;--acc:#5b9dff;--acc-rgb:91,157,255;--capbg:linear-gradient(155deg,#132f5c 0%,#111e33 62%);--prifg:#04122a;--fabfg:#04122a;--toastacc:#1d5fd1;--warnbg:#2a1a1f}
+:root:not([data-mode]):not([data-theme=light])[data-pal=ink]{--bg:#111214;--ink:#f2f3f5;--mut:#9a9ea6;--line:#27292d;--line2:#34373c;--card:#1b1c1f;--field:#232529;--inbg:#232529;--sheet:#1b1c1f;--tabbg:rgba(17,18,20,.94);--segon:#34373c;--barbg:#34373c;--barfg:#f2f3f5;--acc:#f2f3f5;--acc-rgb:242,243,245;--capbg:linear-gradient(155deg,#26282c 0%,#1b1c1f 62%);--prifg:#111214;--fabfg:#111214;--toastacc:#111214}
+:root:not([data-mode]):not([data-theme=light])[data-pal=paper]{--bg:#14120e;--ink:#efe7d7;--mut:#a59c8b;--line:#2c2821;--line2:#3a352c;--card:#1f1c17;--field:#29251e;--inbg:#29251e;--sheet:#1f1c17;--tabbg:rgba(20,18,14,.94);--segon:#3a352c;--barbg:#3a352c;--barfg:#efe7d7;--acc:#efe7d7;--acc-rgb:239,231,215;--capbg:linear-gradient(155deg,#2a261f 0%,#1f1c17 62%);--prifg:#14120e;--fabfg:#14120e;--toastacc:#7a5a2a}
+:root:not([data-mode]):not([data-theme=light])[data-pal=cognac]{--bg:#15100b;--ink:#f5eadc;--mut:#ab9985;--line:#30251b;--line2:#403226;--card:#211912;--field:#2a2017;--inbg:#2a2017;--sheet:#211912;--tabbg:rgba(21,16,11,.94);--segon:#403226;--barbg:#403226;--barfg:#cf9461;--acc:#cf9461;--acc-rgb:207,148,97;--capbg:linear-gradient(155deg,#33241a 0%,#211912 62%);--prifg:#15100b;--fabfg:#15100b;--toastacc:#8f4a1c}
 :root:not([data-mode]):not([data-theme=light]) body{background:radial-gradient(150% 440px at 50% -80px,rgba(var(--acc-rgb),.22),rgba(var(--acc-rgb),0) 72%) no-repeat,var(--bg)}
 :root:not([data-mode]):not([data-theme=light]) .row,:root:not([data-mode]):not([data-theme=light]) .item{background:var(--card);border-bottom:0;border-radius:16px;margin-top:8px}
 :root:not([data-mode]):not([data-theme=light]) .row{padding:12px}
@@ -436,10 +444,11 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 :root:not([data-mode]):not([data-theme=light]) .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
 :root:not([data-mode]):not([data-theme=light]) .nxc{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
 :root:not([data-mode]):not([data-theme=light]) .plane{box-shadow:inset 0 0 0 1px var(--line)}
-:root:not([data-mode]):not([data-theme=light])[data-pal=blue] .nxc{background:linear-gradient(160deg,#132f5c 0%,var(--card) 70%)}
 :root:not([data-mode]):not([data-theme=light]) .orow.first{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
-:root:not([data-mode]):not([data-theme=light])[data-pal=blue] .orow.first{background:linear-gradient(160deg,#132f5c 0%,var(--card) 70%)}
 :root:not([data-mode]):not([data-theme=light]) .hchip{background:var(--card)}
+:root:not([data-mode]):not([data-theme=light])[data-pal=ink] .nxc,:root:not([data-mode]):not([data-theme=light])[data-pal=ink] .orow.first{background:linear-gradient(160deg,#26282c 0%,var(--card) 70%)}
+:root:not([data-mode]):not([data-theme=light])[data-pal=paper] .nxc,:root:not([data-mode]):not([data-theme=light])[data-pal=paper] .orow.first{background:linear-gradient(160deg,#2a261f 0%,var(--card) 70%)}
+:root:not([data-mode]):not([data-theme=light])[data-pal=cognac] .nxc,:root:not([data-mode]):not([data-theme=light])[data-pal=cognac] .orow.first{background:linear-gradient(160deg,#33241a 0%,var(--card) 70%)}
 }
 </style>
 </head>
@@ -819,7 +828,8 @@ function normalize(s) {
   if (s.v < 3) { s.tasks.forEach(t => { if (IMPV[t.imp]) t.imp = IMPV[t.imp]; }); s.v = 3; } // 第三版：重要程度从 高/中/低 变成 0–1，可以在图上拖
   s.tasks.forEach(t => { t.imp = Math.min(.99, Math.max(.01, +t.imp || .55)); if (t.start != null && !(+t.start > 0)) delete t.start; if (t.before != null && (typeof t.before !== 'string' || !t.before || t.before === t.id)) { delete t.before; delete t.beforeAt; } }); // before：拖过的事排在哪件前面
   s.projects.forEach(p => { p.imp = p.imp == null ? .8 : Math.min(.99, Math.max(.01, +p.imp || .8)); });
-  if (s.settings.palette === 'teal') s.settings.palette = 'blue'; // 松青换成了蓝图
+  if (s.settings.palette === 'teal' || s.settings.palette === 'blue') s.settings.palette = 'paper'; // 松青 → 蓝图 → 宣纸（12-15 蓝图换掉了，最接近的是同样安静的宣纸）
+  if (!['orange', 'cognac', 'paper', 'ink'].includes(s.settings.palette)) s.settings.palette = 'orange'; // 和下面的 PALS 对上
   /* 3.7 起没有「项目」了：没做完、定了日期的阶段变成普通任务（开始 = 上一个阶段截止的第二天）；
      没定日期的阶段和时间节点（0 小时）放进零碎事；原来的项目原样留在 projectsArchive 里，备份时还在 */
   if (s.projects.length) {
@@ -1103,14 +1113,16 @@ function viewCal() {
 /* ---------- 设置 ---------- */
 const winRows = ws => ws.length ? ws.map((w, i) => `<div class="win" data-i="${i}"><input class="in" type="time" data-k="s" value="${w.s}" aria-label="开始时间"><span>至</span><input class="in" type="time" data-k="e" value="${w.e}" aria-label="结束时间"><button type="button" class="x" data-rmwin="${i}" aria-label="删除这个时间段">×</button></div>`).join('') : '<p class="hint">没有时间段，不会安排任务。</p>';
 const APPEAR = [['system', '跟随系统'], ['light', '浅色'], ['dark', '深色']];
-// 第二套配色「蓝图」：国标安全色里蓝色是「指令、必须遵守」，正好对应「先做这件」；红黄绿已经留给了来不来得及
-const PALS = [['orange', '暖橙', '醒目、活力', '#ff5a1f', '#ffffff', '#131110'], ['blue', '蓝图', '冷静、严谨', '#1d5fd1', '#ffffff', '#0b1424']];
+/* 四套配色（12-15 用户从八套里挑的）：[键, 名字, 设置里的色点, 手机状态栏浅色, 深色]。
+   红黄绿橙留给图上的「来不来得及」，主色要么避开，要么压得很沉 */
+const PALS = [['orange', '暖橙', '#ff5a1f', '#ffffff', '#1a1411'], ['cognac', '干邑', '#8f4a1c', '#fffdf9', '#15100b'], ['paper', '宣纸', '#efe6d3', '#f4efe4', '#14120e'], ['ink', '墨', '#15171b', '#ffffff', '#111214']];
 function applyTheme() {
   const r = document.documentElement, st = state.settings;
   if (st.appearance === 'light' || st.appearance === 'dark') r.setAttribute('data-mode', st.appearance); else r.removeAttribute('data-mode');
-  if (st.palette === 'blue') r.setAttribute('data-pal', 'blue'); else r.removeAttribute('data-pal');
-  const dark = st.palette === 'blue' ? '#0b1424' : '#1a1411';
-  $$('meta[name=theme-color]').forEach(m => { const isDark = /dark/.test(m.getAttribute('media') || ''); m.setAttribute('content', st.appearance === 'light' ? '#ffffff' : st.appearance === 'dark' ? dark : isDark ? dark : '#ffffff'); });
+  const pal = PALS.find(p => p[0] === st.palette) || PALS[0];
+  if (pal[0] !== 'orange') r.setAttribute('data-pal', pal[0]); else r.removeAttribute('data-pal');
+  const [, , , light, dark] = pal;
+  $$('meta[name=theme-color]').forEach(m => { const isDark = /dark/.test(m.getAttribute('media') || ''); m.setAttribute('content', st.appearance === 'light' ? light : st.appearance === 'dark' ? dark : isDark ? dark : light); });
 }
 function installGroup() {
   if (standalone()) return '';
@@ -1177,7 +1189,7 @@ function viewSet() {
     <span class="f">拆开做时，每段至少</span><div class="chips">${[15, 30, 45, 60].map(m => `<button type="button" data-minb="${m}" aria-pressed="${st.minBlock === m}">${m} 分钟</button>`).join('')}</div></div>
   <div class="grp sm"><h3>外观</h3>
     <div class="setrow"><span>明暗</span><div class="seg segsm" role="group" aria-label="浅色或深色">${APPEAR.map(([k, l]) => `<button type="button" data-appear="${k}" aria-pressed="${(st.appearance || 'system') === k}">${l}</button>`).join('')}</div></div>
-    <div class="setrow"><span>配色</span><div class="palrow">${PALS.map(([k, l, , c]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div></div>
+    <div class="setrow"><span>配色</span><div class="seg segsm" role="group" aria-label="配色">${PALS.map(([k, l, c]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div></div>
   ${installGroup()}
   <div class="grp sm"><h3>备份</h3><p>数据只保存在这台设备上。换手机或清理浏览器数据之前，先导出一份。</p><div class="acts"><button type="button" class="sec2" data-export>导出备份</button><button type="button" class="sec2" data-import>导入备份</button></div></div>
   <div class="grp sm"><h3>数据</h3><div class="acts">${hasSample() ? '<button type="button" class="sec2" data-clearsample>清除示例</button>' : ''}<button type="button" class="sec2 del" data-clearall>清空全部</button></div></div>

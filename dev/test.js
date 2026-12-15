@@ -186,6 +186,19 @@ const OLD = { v: 2, tasks: [
     ok(sc === 1 && (await axis(pg)) !== ax0 && /user-scalable=no/.test(await pg.$eval('meta[name=viewport]', m => m.content)), '整页不能捏合放大，只有态势图能缩放', `页面 ${sc}×`);
     await pg.context().close(); }
 
+  // 2f. 四套配色：暖橙 / 干邑 / 宣纸 / 墨，设置里一行放下；旧的「蓝图」自动换成宣纸
+  for (const dev of [devices['iPhone 13'], devices['Galaxy S8']]) {
+    const pg = await open('配色 ' + dev.viewport.width, { tab: 'set', device: dev });
+    const btns = await pg.$$eval('[data-palette]', a => a.map(e => { const r = e.getBoundingClientRect(); return [e.textContent, r.top, r.height]; }));
+    ok(btns.map(b => b[0]).join('/') === '暖橙/干邑/宣纸/墨' && new Set(btns.map(b => Math.round(b[1]))).size === 1 && btns.every(b => b[2] < 44), `设置里四套配色放在一行（${dev.viewport.width} 宽）`, btns.map(b => b[0]).join('/'));
+    const bgs = [];
+    for (const k of ['cognac', 'paper', 'ink', 'orange']) { await pg.click(`[data-palette="${k}"]`); await pg.waitForTimeout(150); bgs.push([await pg.evaluate(() => document.documentElement.getAttribute('data-pal') || 'orange'), await pg.evaluate(() => getComputedStyle(document.body).backgroundColor), await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim())]); }
+    ok(bgs.map(b => b[0]).join('/') === 'cognac/paper/ink/orange' && bgs[1][1] === 'rgb(244, 239, 228)' && bgs[2][2] === '#15171b' && (await stored(pg)).settings.palette === 'orange', '点哪套就换哪套：宣纸是米色纸底，墨的主色是黑', bgs.map(b => b.join(' ')).join(' | '));
+    await pg.context().close(); }
+  { const pg = await open('蓝图迁移', { data: Object.assign(JSON.parse(JSON.stringify(OLD)), { settings: Object.assign({}, OLD.settings, { palette: 'blue' }) }), scheme: 'dark' });
+    ok((await stored(pg)).settings.palette === 'paper' && await pg.evaluate(() => document.documentElement.getAttribute('data-pal')) === 'paper' && await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()) === '#efe7d7', '以前选了「蓝图」的：自动换成宣纸（深色是砚台配米白）');
+    await pg.context().close(); }
+
   // 2b. 过期的事：第 1 张卡片只有 划掉 / 改截止
   { const over = { v: 3, tasks: [{ id: 'o1', title: '寄回车辆合同', mins: 30, total: 30, imp: .7, dueDate: '2026-12-10', dueTime: '', split: true, created: new Date(2026, 11, 8).getTime() },
       { id: 'o2', title: '整理报价单', mins: 30, total: 30, imp: .5, dueDate: '2026-12-15', dueTime: '', split: true, created: new Date(2026, 11, 11).getTime() }],
