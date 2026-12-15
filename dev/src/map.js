@@ -8,11 +8,10 @@
    时间能一直放大到一屏 6 小时；上下最多放大 4 倍，再捏只放大时间。双击空白处：放大到那一天（按小时看），再双击缩回去。
    放大到按小时看时，线上会长出粗的一段：那是排好去做这件事的时间；灰底是不排事的时间（休息、固定安排）。
    按住一个点上下拖，就是把这件事往前或往后挪：整行跟着手指走，别的行滑开让位，行距始终不变；
-   松手后排好调它的重要程度，让它尽量排到松手的那一行（截止卡着就排到最近能到的地方），各行再滑到新位置。
+   松手记下「排在哪件前面」，拖到哪排哪（重要程度不变）；因此被挤得超期的事，点上泛波纹。
    线的粗细按屏幕像素画，不会跟着放大变粗。
    颜色看「还能拖几天」：从截止往前倒着数真正空着的时间，攒够要做的量的那天就是最晚开工日。 */
 const MM = { l: 24, r: 12, t: 34, b: 30 };
-const riskOf = (over, sl) => over || sl < 0 ? 'bad' : sl < 1 ? 'warn' : 'ok';
 const BASE = 21, KMIN = .25, KMAX = 84, KY = 4, PAST = 60; // KMAX：一屏最少 6 小时；KY：上下最多放大 4 倍
 let PAL = [[22, 163, 74], [233, 161, 0], [229, 55, 44]];
 const hexRgb = h => { h = String(h).trim().replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return isNaN(n) ? null : [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -31,11 +30,11 @@ function ucol(u) {
 const urg = (C, s, e, sl, over) => over ? 1 : Math.max(e > s ? (C - s) / (e - s) : 1, sl == null ? 0 : sl >= 3 ? 0 : sl <= 0 ? 1 : 1 - sl / 3); // 工作量这一项只在最后 3 天起作用
 const mapEl = document.createElement('div');
 mapEl.className = 'pl';
-mapEl.innerHTML = '<div class="plane"><svg aria-hidden="true"></svg><span class="ghost" hidden></span>'
+mapEl.innerHTML = '<div class="plane"><svg aria-hidden="true"></svg>'
   + '<div class="tcur"><i></i><button type="button" class="tpill" aria-label="拖动看过去和未来"></button></div>'
-  + '<button class="park" type="button"><i>0</i><span>零碎事</span></button><button class="mreset" type="button" hidden>回到今天</button></div>'
+  + '<button class="park" type="button"><i>0</i><span>零碎事</span></button></div>'
   + '<div class="rinfo"></div>';
-const plane = $('.plane', mapEl), msvg = $('svg', mapEl), park = $('.park', mapEl), mreset = $('.mreset', mapEl), ghost = $('.ghost', mapEl);
+const plane = $('.plane', mapEl), msvg = $('svg', mapEl), park = $('.park', mapEl);
 const tcur = $('.tcur', mapEl), tpill = $('.tpill', mapEl), rinfo = $('.rinfo', mapEl);
 let view = null, oddOpen = false, mtw = 0, inert = 0, PW = 0, PH = 0, C = null, follow = true, XMIN = -30, XMAX = 45;
 let fcache = {}, freeCache = {}, slotDay = {}, blk = {};
@@ -129,10 +128,7 @@ function frameAt(d) {
   for (const t of state.tasks) {
     const c = tStart(t), due = S.dueMs(t.dueDate, t.dueTime), total = t.total || t.lastMins || t.mins || 30;
     if (c > T) continue;
-    if (t.doneAt && t.doneAt <= T) {
-      if (T - t.doneAt < 3 * 864e5) out['task' + t.id] = { k: 'task', id: t.id, title: t.title, imp: t.imp, fin: true, late: t.doneAt > due, doneAt: t.doneAt };
-      continue;
-    }
+    if (t.doneAt && t.doneAt <= T) continue; // 那时已经做完了
     let rem;
     if (T >= P.now) rem = t.mins;
     else if (t.doneAt) rem = lerp(total, t.lastMins || 0, (T - c) / Math.max(1, t.doneAt - c));
@@ -142,7 +138,7 @@ function frameAt(d) {
   for (const o of live) {
     const over = o.due < T, need = live.filter(q => q.due <= o.due).reduce((a, q) => a + q.rem, 0) * 6e4;
     const sl = over ? -9 : slackDays(T, o.due, need);
-    out['task' + o.t.id] = { k: 'task', id: o.t.id, title: o.t.title, imp: o.t.imp, rem: o.rem, due: o.due, over, sl, risk: riskOf(over, sl) };
+    out['task' + o.t.id] = { rem: o.rem, sl }; // 图上只用到：还剩多少、还能拖几天
   }
   return fcache[d] = out;
 }
@@ -206,7 +202,7 @@ function mLines() {
   for (const t of state.tasks) {
     if (t.doneAt) continue;
     const s = xOf(tStart(t)), e = xOf(S.dueMs(t.dueDate, t.dueTime));
-    out.push({ k: 'task', id: t.id, title: t.title, imp: t.imp, s: Math.min(s, e), e, dn: t.doneAt ? xOf(t.doneAt) : null, rem: t.mins });
+    out.push({ id: t.id, title: t.title, s: Math.min(s, e), e, rem: t.mins });
   }
   return out;
 }
@@ -383,7 +379,6 @@ function placeDots(items) {
   for (const key in dotEls) if (!seen.has(key)) dotEls[key].classList.add('gone'); // 做完的点弹完就不能再点
   syncPark();
   park.classList.toggle('on', oddOpen);
-  mreset.hidden = true;
   placeOdd();
 }
 function renderInfo(items) {
@@ -440,7 +435,6 @@ function placeOdd() { // 零碎事从右下角的圆点向左上方展开
   for (const id in oddEls) if (!state.odds.some(o => o.id === id)) { oddEls[id].remove(); delete oddEls[id]; }
 }
 function popDot(k, id) { const el = dotEls[k + id]; if (el && !reduced()) el.classList.add('pop'); }
-function hideGhost() { ghost.hidden = true; }
 
 /* 轻点打开这件事；在点上划和捏照样交给图（上下滚队伍、左右挪时间、缩放）。重要程度在打开的面板里改 */
 /* 上下拖点：改它在队伍里的位置，拖到哪就排在哪（规矩第 2 条：你拖过的，听你的）。
@@ -551,7 +545,7 @@ const fling = v => {
   };
   inert = requestAnimationFrame(step);
 };
-const onBg = e => !e.target.closest('.mdot,.park,.mreset,.oit,.tpill');
+const onBg = e => !e.target.closest('.mdot,.park,.oit,.tpill');
 plane.addEventListener('touchstart', e => {
   cancelAnimationFrame(inert); cancelAnimationFrame(mtw);
   if (e.touches.length === 2) {
@@ -559,7 +553,7 @@ plane.addEventListener('touchstart', e => {
     const [a, b] = e.touches, r = plane.getBoundingClientRect(), fx = (a.clientX + b.clientX) / 2 - r.left, fy = (a.clientY + b.clientY) / 2 - r.top;
     pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k: view.k, ky: view.ky, ax: invX(fx), row: rowAt(fy, lens()) };
     plane.classList.add('live');
-  } else if (e.touches.length === 1 && !e.target.closest('.park,.mreset,.oit,.tpill')) { // 在点上按下也能划：轻点才算打开
+  } else if (e.touches.length === 1 && !e.target.closest('.park,.oit,.tpill')) { // 在点上按下也能划：轻点才算打开
     const t = e.touches[0];
     g = { x: t.clientX, y: t.clientY, at: Date.now(), x0: view.x0, y0: view.y0, lock: '', vx: 0, vy: 0, lx: t.clientX, ly: t.clientY, lt: performance.now(), dot: !!e.target.closest('.mdot') };
   }
@@ -588,7 +582,7 @@ plane.addEventListener('touchend', e => {
   let snap = null;
   if (g && !g.lock && !e.touches.length && Date.now() - g.at < 500) {
     if (!g.dot) { // 点在点上：交给点自己（打开这件事）
-      const t = e.changedTouches[0], r = plane.getBoundingClientRect(); e.preventDefault(); bgTap(t.clientX, t.clientY);
+      const t = e.changedTouches[0], r = plane.getBoundingClientRect(); e.preventDefault(); bgTap();
       if (lastTap && Date.now() - lastTap.at < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) { lastTap = null; dblZoom(t.clientX - r.left); }
       else lastTap = { at: Date.now(), x: t.clientX, y: t.clientY };
     }
@@ -628,7 +622,7 @@ plane.addEventListener('pointermove', e => {
   plane.classList.add('live');
   view = mClamp({ k: view.k, ky: view.ky, x0: mpan.x0 - dx / PW * xs(), y0: view.ky > 1.001 ? mpan.y0 - dy / hcOf(lens()) : view.y0 }); mDraw();
 });
-plane.addEventListener('pointerup', e => { if (!mpan) return; const m = mpan; mpan = null; plane.classList.remove('live'); if (!m.moved) bgTap(e.clientX, e.clientY); else { mDraw(); snapRow(view.y0); } });
+plane.addEventListener('pointerup', e => { if (!mpan) return; const m = mpan; mpan = null; plane.classList.remove('live'); if (!m.moved) bgTap(); else { mDraw(); snapRow(view.y0); } });
 plane.addEventListener('dblclick', e => { if (e.pointerType === 'touch' || !onBg(e) || (lastTap && Date.now() - lastTap.at < 1000)) return; dblZoom(e.clientX - plane.getBoundingClientRect().left); });
 park.addEventListener('click', () => { if (!state.odds.length) return openOdd(); oddOpen = !oddOpen; park.classList.toggle('on', oddOpen); placeOdd(); });
 rinfo.addEventListener('click', e => { if (e.target.closest('.rnow')) { follow = true; mAnimate(defView(), NX()); } });

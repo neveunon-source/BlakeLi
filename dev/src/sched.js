@@ -9,7 +9,6 @@ const Sched = (() => {
   // 'YYYY-MM-DD' + 'HH:MM'（可空，空 = 当天 23:59）
   const dueMs = (date, time) => at(parseYmd(date), time ? hm(time) : 23 * 60 + 59);
   const addDay = (key, n) => { const d = parseYmd(key); d.setDate(d.getDate() + n); return ymd(d); };
-  const ceilQ = (m, q = 15) => Math.ceil(m / q - 1e-9) * q;
   const ALL = [1, 1, 1, 1, 1, 1, 1];
   const PARTS = { any: [0, 1440], am: [300, 720], pm: [720, 1080], eve: [1080, 1440] };
 
@@ -201,7 +200,6 @@ const Sched = (() => {
         r.pieces.sort((a, b) => a[0] - b[0]);
         r.pieces.forEach(([s, e], k) => D.blocks.push({ kind: j.kind, id: j.id, s, e, pinned: j.kind === 'task' ? 'day' : '', part: k + 1, parts: r.pieces.length }));
         if (j.kind === 'task') { j.t.pieces = r.pieces; j.t.left = r.left; }
-        if (j.kind === 'habit' && r.left > 0) (D.missed = D.missed || []).push(j.id);
       }
     }
 
@@ -244,6 +242,6 @@ const Sched = (() => {
     return { days, dmap, info, blocks, end, todayKey, now, slots, squeezed };
   }
 
-  return { plan, eventsOn, windowsFor, habitActive, simulate, merge, subtract, take, dueMs, ymd, parseYmd, hm, at, addDay, ceilQ, PARTS, MIN, DAY };
+  return { plan, eventsOn, windowsFor, habitActive, simulate, merge, subtract, take, dueMs, ymd, parseYmd, hm, at, addDay, PARTS, MIN, DAY };
 })();
 if (typeof module !== 'undefined') module.exports = Sched;

@@ -17,14 +17,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #app{max-width:600px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(150px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.top{padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:4px}
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:4px;position:relative}
 .top h1{margin:0;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .top p{margin:4px 0 0;color:var(--mut);font-size:15px}
-.top{position:relative}
 .clrs{position:absolute;right:0;top:calc(env(safe-area-inset-top,0px) + 21px);min-height:30px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:none;color:var(--mut);font-size:13px;font-weight:600}
 .clrs::before{content:"";position:absolute;inset:-8px -4px}
 
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--tabbg);border-top:1px solid var(--line);padding:6px max(8px,calc((100vw - 600px)/2),env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,calc((100vw - 600px)/2),env(safe-area-inset-left,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--tabbg);border-top:1px solid var(--line);padding:6px max(8px,calc((100vw - 600px)/2),env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,calc((100vw - 600px)/2),env(safe-area-inset-left,0px))}
 .tabs button{display:grid;justify-items:center;gap:1px;min-height:50px;border:0;background:none;color:var(--mut);font-size:13px;font-weight:600}
 .tabs svg{width:25px;height:25px}
 .tabs button[aria-current=page]{color:var(--acc)}
@@ -32,7 +31,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #fab svg{width:28px;height:28px}
 #fab:active{transform:scale(.92)}
 
-.note{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 0;padding:0 4px 0 14px;border:1px dashed var(--line2);border-radius:12px;font-size:14px;color:var(--mut)}
 .link{border:0;background:none;color:var(--acc);font-weight:700;padding:0 2px;min-height:44px;font-size:15px;white-space:nowrap}
 
 .warn{margin:12px 0 4px;padding:14px 16px 10px;border-radius:18px;background:var(--warnbg)}
@@ -66,7 +64,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .day{margin-top:24px}
 
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:3px;border-radius:12px;background:var(--card);margin:14px 0 4px}
-.seg button{min-height:40px;border:0;border-radius:9px;background:none;font-size:15px;font-weight:700;color:var(--mut)}
+.seg button{min-height:40px;border:0;border-radius:9px;background:none;font-size:15px;font-weight:700;color:var(--mut);padding:0 2px}
 .seg button[aria-pressed=true]{background:var(--segon);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .seg.imp button[aria-pressed=true].i3{background:var(--hi);color:#fff}
 .seg.imp button[aria-pressed=true].i2{background:var(--mid);color:#2b2000}
@@ -105,7 +103,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .sheet{position:fixed;inset:0;z-index:40}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);animation:fade .2s}
-.panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:600px;max-height:92vh;max-height:92svh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--sheet);border-radius:22px 22px 0 0;padding:10px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:600px;max-height:92vh;max-height:92svh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--sheet);border-radius:22px 22px 0 0;padding:10px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));animation:up .28s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .grab{width:40px;height:5px;border-radius:9px;background:var(--line2);margin:0 auto 12px}
 .panel h2{margin:0 0 4px;font-size:22px;font-weight:800}
 .f{display:block;margin:18px 0 8px;font-size:14px;font-weight:700;color:var(--mut)}
@@ -133,7 +131,7 @@ input[type=date].in,input[type=time].in{line-height:46px}
 .pri:active{opacity:.85}
 .sec2{min-height:48px;border-radius:14px;border:1px solid var(--line2);background:none;font-size:16px;font-weight:700}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
-textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo,monospace;resize:vertical}
+textarea.in{min-height:170px;padding:12px 14px;font:16px/1.45 ui-monospace,Menlo,monospace;resize:vertical} /* 输入框的字不能小于 16px：iPhone 点进小字的框会自动放大页面 */
 #toast{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);padding:8px 8px 8px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 10px 26px -12px rgba(0,0,0,.6);animation:fade .2s}
 #toast span{min-height:28px;display:flex;align-items:center}
 #toast button{border:0;background:none;color:var(--toastacc);font-weight:800;min-height:36px;padding:0 10px;white-space:nowrap}
@@ -162,17 +160,14 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .cc .hrs{min-height:17px;font-size:13px;line-height:17px;color:var(--ink);font-variant-numeric:tabular-nums}
 .cc .mk{display:flex;gap:3px;min-height:7px}
 .cc .mk i{width:7px;height:7px;border-radius:50%}
-.cc .mk i.sq,.legend i.sq{border-radius:1px;transform:rotate(45deg)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 2px 0;font-size:13px;color:var(--mut)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--mid)}
-.legend i.sq{background:#3b6cff}
 .dsel{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:24px 0 0}
 .dsel h3{margin:0;font-size:21px;font-weight:800}
 .dsel span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .dues{margin:4px 0 0;font-size:14px;color:var(--bad);font-weight:600}
 .pinrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .pinrow .sec2{padding:0 20px}
-.seg button{padding:0 2px}
 @media(max-width:360px){.seg button{font-size:14px}}
 
 /* ---- 设置页：次要的卡片更紧凑 ---- */
@@ -193,22 +188,15 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .seg.segsm button{flex:1 1 0;min-height:34px;font-size:14px;white-space:nowrap}
 .seg.segsm button i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:50%;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)} /* 配色和明暗同一种分段按钮，四套也放得进一行 */
 
-/* ---- v3: 首页 = 下一件 + 态势图 ---- */
-.nxc{margin:14px 0 0;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 2px var(--acc);transition:opacity .25s}
-.nxc.ticking{opacity:.45}
-.nxc .k{display:block;font-size:13px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
-.nxc>b{display:block;margin-top:2px;font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere}
-.nxc small{display:block;margin-top:1px;font-size:14px;color:var(--mut)}
-.nxc p{margin:8px 0 0;font-size:15px}
-.nxc .nxw{margin-top:4px;font-size:14px;color:var(--mut)}
+/* ---- 首页：态势图 ---- */
 .acts2{display:flex;gap:10px;margin-top:12px}
 .acts2 .go{flex:1;min-height:46px;border:0;border-radius:13px;background:var(--acc);color:var(--fabfg);font-size:16px;font-weight:800}
 .acts2 .adj{min-height:46px;padding:0 18px;border-radius:13px;border:1px solid var(--line2);background:var(--field);font-size:15px;font-weight:700}
 .pl{margin-top:12px}
-.plane{position:relative;width:100%;aspect-ratio:1/1;max-height:min(600px,66vh);border-radius:18px;background:var(--card);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.plane>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} /* 图每一帧都重画：手指按在画出来的线和底色上，那个元素马上被换掉，后面的移动就收不到了。所以图不接手指，全交给外面的 .plane */
+.plane{position:relative;width:100%;aspect-ratio:1/1;max-height:min(600px,66vh);border-radius:18px;background:var(--card);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.plane>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .3s} /* 图每一帧都重画：手指按在画出来的线和底色上，那个元素马上被换掉，后面的移动就收不到了。所以图不接手指，全交给外面的 .plane */
 .plane svg text{font-size:13px;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px;font-variant-numeric:tabular-nums}
-.mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s,width .3s,height .3s,margin .3s;touch-action:none}
+.mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s,width .3s,height .3s,margin .3s;touch-action:none;z-index:1}
 .mdot::before{content:"";position:absolute;inset:calc(-1*var(--hy,0px)) calc(min(0px,(var(--s) - 40px)/2))}
 .mdot.drag{transition:background-color .5s,opacity .3s;z-index:4;box-shadow:0 0 0 3px var(--card),0 6px 14px rgba(0,0,0,.28)}
 .plane.live .mdot{transition:background-color .5s,opacity .3s}
@@ -218,7 +206,7 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .mdl{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:var(--fs,13px);font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 6px var(--card);pointer-events:none}
 .mdot.l .mdl{left:auto;right:calc(100% + 6px)}
 .park{position:absolute;right:12px;bottom:40px;display:flex;flex-direction:row-reverse;align-items:center;gap:6px;padding:0;border:0;background:none;font-size:13px;font-weight:700;color:var(--mut)}
-.park i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px dashed var(--mut);background:var(--card);color:var(--ink);font-style:normal;font-size:14px;font-variant-numeric:tabular-nums}
+.park i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px dashed var(--mut);background:var(--card);color:var(--ink);font-style:normal;font-size:14px;font-variant-numeric:tabular-nums;transition:background-color .4s,border-color .4s,color .4s}
 .park span{text-shadow:0 0 3px var(--card),0 0 3px var(--card)}
 .park.on,.park.on i{color:var(--ink);border-color:var(--ink);border-style:solid}
 .oit{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;padding:0;border-radius:50%;border:2px solid var(--card);background:var(--mut);transition:transform .35s cubic-bezier(.3,.7,.2,1),opacity .25s}
@@ -226,7 +214,6 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .oit span{position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:600;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 6px var(--card);pointer-events:none}
 .oit.off{opacity:0;pointer-events:none}
 /* 现在有空：零碎事亮起来（实心的主题色圈），展开后每件的点和名字也带上主题色；亮起的那一下圈外扩一圈光 */
-.park i{transition:background-color .4s,border-color .4s,color .4s}
 .park.free span{color:var(--acc)}
 .park.free i,.park.free.on i{border:2px solid var(--acc);background:var(--acc);color:#fff;animation:parkon 1.2s ease-out 1}
 .park.free.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
@@ -236,41 +223,31 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 @media (prefers-reduced-motion:reduce){.park.free i{animation:none}}
 .park i.bump{animation:pbump .45s ease-out}
 @keyframes pbump{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
-.mreset{position:absolute;right:10px;top:5px;min-height:26px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
-.ghost{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.5px solid var(--acc);background:rgba(var(--acc-rgb),.2);pointer-events:none;animation:gh 1.2s ease-in-out infinite}
-@keyframes gh{50%{box-shadow:0 0 0 8px rgba(var(--acc-rgb),.14)}}
 .sech{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 10px;margin:24px 0 0}
 .sech h3{margin:0;font-size:18px;font-weight:800}
 .sech span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .sech .link{min-height:36px;font-size:14px}
-.plane>svg{transition:opacity .3s}
 .plane.oddon>svg{opacity:.3}
 .plane.oddon .mdot:not(.gone){opacity:.15;pointer-events:none}
 .ver{margin:18px 0 0;text-align:center;font-size:13px;color:var(--mut)}
 
-/* ---- v12: 横轴是紧急程度，下面一条能左右滑的日期尺 ---- */
-.plane svg text.q{font-size:13px;font-weight:700}
+/* ---- 图下面那一行说明 ---- */
 .rinfo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 10px;min-height:40px;margin:2px 2px 0;font-size:13px;color:var(--mut)}
 .rinfo b{color:var(--ink)}
 .rinfo em{font-style:normal;color:var(--hi);font-weight:700}
 .rnow{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;white-space:nowrap}
 
 /* ---- 3.1: 横轴是日历，点在「现在」这条线上跑；缩放像看照片 ---- */
-.plane{touch-action:pan-y}
 .plane.zy{touch-action:none}
-.tcur{position:absolute;left:0;top:0;bottom:0;width:0;pointer-events:none;z-index:2}
-.tcur i{position:absolute;left:-1.25px;top:30px;bottom:30px;width:2.5px;border-radius:2px;background:var(--acc)}
+.tcur{position:absolute;left:0;top:0;bottom:0;width:0;pointer-events:none;z-index:auto}
+.tcur i{position:absolute;left:-1.25px;top:30px;bottom:30px;width:2.5px;border-radius:2px;background:var(--acc);z-index:0}
 .tcur.out i{display:none}
-.tpill{position:absolute;top:3px;left:0;transform:translateX(-50%);min-width:54px;min-height:28px;padding:0 10px;border:0;border-radius:999px;background:var(--acc);color:var(--fabfg);font-size:13px;font-weight:800;white-space:nowrap;pointer-events:auto;touch-action:none;cursor:ew-resize;box-shadow:0 4px 10px -4px rgba(var(--acc-rgb),.75)}
+.tpill{position:absolute;top:3px;left:0;transform:translateX(-50%);min-width:54px;min-height:28px;padding:0 10px;border:0;border-radius:999px;background:var(--acc);color:var(--fabfg);font-size:13px;font-weight:800;white-space:nowrap;pointer-events:auto;touch-action:none;cursor:ew-resize;box-shadow:0 4px 10px -4px rgba(var(--acc-rgb),.75);z-index:3}
 .tpill::before{content:"";position:absolute;inset:-8px -8px}
 .tcur.out .tpill{background:var(--ink);color:var(--bg)}
 
 /* ---- 3.2: 颜色随截止逼近由绿变红 ---- */
 .lgg{display:inline-block;width:40px;height:8px;margin-right:6px;border-radius:4px;vertical-align:1px;background:linear-gradient(90deg,var(--ok),var(--mid),var(--hi))}
-.tcur{z-index:auto}
-.tcur i{z-index:0}
-.mdot{z-index:1}
-.tpill{z-index:3}
 
 /* ---- 3.3: 需要多久 = 一把时长尺 ---- */
 .dur{padding:14px 16px 10px;border-radius:16px;background:var(--inbg)}
@@ -310,10 +287,8 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .hchip.on{color:var(--mut)}
 .hchip.on i{background:var(--ok)}
 .hchip.on i svg{opacity:1}
-.panel{will-change:transform}
 
 /* ---------- 3.5：三个标签页；开始 → 截止；没排进去的 ---------- */
-.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .span{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center;gap:6px;margin-bottom:12px}
 .span i{height:3px;border-radius:3px;background:linear-gradient(90deg,var(--ok),var(--mid),var(--hi));opacity:.75}
 .end{display:grid;gap:1px;min-height:58px;padding:8px 12px;border:1px solid var(--line2);border-radius:14px;background:none;color:var(--ink);text-align:left;transition:border-color .15s,box-shadow .15s}
@@ -335,7 +310,7 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 .isteps small{display:block;margin-top:3px;font-size:13px;font-weight:400;color:var(--mut)}
 .isteps svg{width:22px;height:22px;vertical-align:-5px;margin-left:2px;color:var(--acc)}
 .urlrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px}
-.urlrow .in{font-size:14px}
+.urlrow .in{font-size:16px}
 .urlrow .sec2{padding:0 16px;white-space:nowrap}
 /* 首页的「加到桌面」提示 */
 .nudge{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:6px;align-items:center;margin:14px 0 0;padding:10px 4px 10px 16px;border-radius:16px;background:rgba(var(--acc-rgb),.09)}

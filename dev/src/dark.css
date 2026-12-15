@@ -17,12 +17,10 @@ DARK #fab{box-shadow:0 10px 26px -6px rgba(var(--acc-rgb),.7)}
 DARK .scrim{background:rgba(0,0,0,.62)}
 DARK .panel{box-shadow:0 -1px 0 var(--line2)}
 DARK .panel .seg{background:var(--field)}
-DARK .note{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),.35)}
 DARK .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
-DARK .nxc{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
 DARK .plane{box-shadow:inset 0 0 0 1px var(--line)}
 DARK .orow.first{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
 DARK .hchip{background:var(--card)}
-DARKI .nxc,DARKI .orow.first{background:linear-gradient(160deg,#26282c 0%,var(--card) 70%)}
-DARKC .nxc,DARKC .orow.first{background:linear-gradient(160deg,#33241a 0%,var(--card) 70%)}
+DARKI .orow.first{background:linear-gradient(160deg,#26282c 0%,var(--card) 70%)}
+DARKC .orow.first{background:linear-gradient(160deg,#33241a 0%,var(--card) 70%)}
 DARK .seg.segsm button i{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}

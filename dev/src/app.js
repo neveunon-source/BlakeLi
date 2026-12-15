@@ -134,7 +134,23 @@ function normalize(s) {
   s.tasks.forEach(t => { if (t.pinDate && t.pinDate < today) { t.pinDate = ''; t.pinTime = ''; } });
   return s;
 }
-function load() { try { const raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {} return seed(); }
+/* 读存档。读不出来（比如以后哪次更新的迁移代码有 bug）时，绝不能拿示例盖掉它：原样另存到 KEY.bad，打开后告诉你。
+   以前另存过、这一版能读了，而且现在还没有你自己的东西（只有示例或空的），就自动换回来 */
+let badRaw = '';
+const mine = s => !!s && ['tasks', 'events', 'habits', 'odds'].some(k => (s[k] || []).some(x => !x.sample));
+function load() {
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const raw = get(KEY), bad = get(KEY + '.bad');
+  let s = null;
+  if (raw) {
+    try { s = normalize(JSON.parse(raw)); }
+    catch (e) { badRaw = raw; try { localStorage.setItem(bad && bad !== raw ? KEY + '.bad.' + Date.now() : KEY + '.bad', raw); } catch (x) {} }
+  }
+  if (bad && !badRaw && !mine(s)) {
+    try { s = normalize(JSON.parse(bad)); s.note = '之前读不出来的存档已经恢复'; localStorage.removeItem(KEY + '.bad'); } catch (e) {}
+  }
+  return s || seed();
+}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 const pget = (k, d) => { try { return localStorage.getItem(KEY + '.' + k) || d; } catch (e) { return d; } };
 const pset = (k, v) => { try { localStorage.setItem(KEY + '.' + k, v); } catch (e) {} };
@@ -185,7 +201,7 @@ function compute() {
   state.tasks.forEach(t => { byId[t.id] = t; });
   state.habits.forEach(h => { hById[h.id] = h; });
   const add = (k, m) => { (dueOn[k] = dueOn[k] || []).push(m); };
-  state.tasks.forEach(t => { if (!t.doneAt) add(t.dueDate, { c: `var(--${{ i3: 'hi', i2: 'mid', i1: 'lo' }[impC(t.imp)]})`, label: t.title, sq: false }); });
+  state.tasks.forEach(t => { if (!t.doneAt) add(t.dueDate, { c: `var(--${{ i3: 'hi', i2: 'mid', i1: 'lo' }[impC(t.imp)]})`, label: t.title }); });
   P.next = findNext();
   prepMap();
 }
@@ -370,7 +386,7 @@ function viewCal() {
   for (let d = 1; d <= n; d++) {
     const key = S.ymd(new Date(y, mo, d)), D = P.dmap[key], used = D ? D.used : 0;
     const ratio = D && D.avail ? Math.min(1, used / D.avail) : 0;
-    const mk = (dueOn[key] || []).slice(0, 3).map(m => `<i${m.sq ? ' class="sq"' : ''} style="background:${m.c}"></i>`).join('');
+    const mk = (dueOn[key] || []).slice(0, 3).map(m => `<i style="background:${m.c}"></i>`).join('');
     const bg = used ? ` style="background:rgba(var(--acc-rgb),${(0.07 + ratio * 0.28).toFixed(2)})"` : '';
     cells += `<button type="button" class="cc${key === P.today ? ' today' : ''}${key === sel ? ' sel' : ''}${key < P.today ? ' past' : ''}" data-cal="${key}"${bg} aria-label="${md(keyMs(key))}${used ? '，已排 ' + dur(used) : ''}"><b>${d}</b><span class="hrs">${used ? fmtH(used) : ''}</span><span class="mk">${mk}</span></button>`;
   }
@@ -531,7 +547,7 @@ function finishClose() { sheet.hidden = true; panel.innerHTML = ''; resetSheet()
 /* 关闭时面板往下滑走、背景淡出，而不是一下子消失 */
 function closeSheet() {
   if (sheet.hidden) return;
-  document.body.style.overflow = ''; hideGhost();
+  document.body.style.overflow = '';
   if (reduced()) return finishClose();
   sheet.style.pointerEvents = 'none';
   panel.style.transition = 'transform .24s cubic-bezier(.4,0,.9,.6)'; panel.style.transform = 'translateY(105%)';
@@ -767,7 +783,6 @@ function openHabit(id) {
         if (kind === 'fixed' && S.hm(time) + mins > 24 * 60) { err.textContent = '结束时间超过了午夜，往前调一点'; return; }
         if (!days.some(Boolean)) { err.textContent = '至少选一天'; return; }
         closeSheet();
-        seg = 'habits';
         const data = { title, mins, kind, part, time: kind === 'fixed' ? time : '', days, sample: false };
         if (h) act('已保存', () => { Object.assign(state.habits.find(z => z.id === h.id), data); });
         else act(`已添加「${title}」`, () => state.habits.push(Object.assign({ id: uid(), start: P.today, log: {} }, data)));
@@ -892,16 +907,23 @@ function openToday() {
 }
 
 /* 备份 */
+async function copyText(txt, ta, msg) {
+  try { await navigator.clipboard.writeText(txt); msg.textContent = '已复制'; }
+  catch (x) { ta.focus(); ta.select(); try { msg.textContent = document.execCommand('copy') ? '已复制' : '请长按文字，手动全选复制'; } catch (y) { msg.textContent = '请长按文字，手动全选复制'; } }
+}
+/* 存档读不出来：先给你换上示例，原来的另存在这台手机上；把它复制给 Claude，修好后打开就会换回来 */
+function openBadLoad() {
+  openSheet(`<div class="grab"></div><h2>存档读不出来</h2><p class="hint">原来的数据已经另存在这台手机上，没有丢，先给你换上了示例。把下面这段复制发给 Claude；修好以后打开排好，就会自动换回来（这期间先别添加新的事）。</p><textarea class="in" id="bad-t" readonly style="margin-top:12px">${esc(badRaw)}</textarea><div class="acts"><button type="button" class="sec2" id="bad-copy">复制</button></div><p class="err okm" id="bad-msg"></p><button type="button" class="pri" id="bad-ok">知道了</button>`, p => {
+    p.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'bad-copy') return copyText(badRaw, $('#bad-t', p), $('#bad-msg', p)); if (b.id === 'bad-ok') closeSheet(); };
+  });
+}
 function openExport() {
   const txt = JSON.stringify(state);
   openSheet(`<div class="grab"></div><h2>导出备份</h2><p class="hint">把这段文字存好，比如发到自己的微信。以后在「导入备份」里粘贴，就能全部恢复。</p><textarea class="in" id="ex-t" readonly style="margin-top:12px">${esc(txt)}</textarea><div class="acts"><button type="button" class="sec2" id="ex-copy">复制</button><button type="button" class="sec2" id="ex-dl">存成文件</button></div><p class="err okm" id="ex-msg"></p>`, p => {
     const msg = $('#ex-msg', p), ta = $('#ex-t', p);
     p.onclick = async e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.id === 'ex-copy') {
-        try { await navigator.clipboard.writeText(txt); msg.textContent = '已复制'; }
-        catch (x) { ta.focus(); ta.select(); try { msg.textContent = document.execCommand('copy') ? '已复制' : '请长按文字，手动全选复制'; } catch (y) { msg.textContent = '请长按文字，手动全选复制'; } }
-      }
+      if (b.id === 'ex-copy') return copyText(txt, ta, msg);
       if (b.id === 'ex-dl') {
         try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = `排好备份-${S.ymd(new Date())}.json`; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = '如果没有弹出保存，请改用「复制」'; }
         catch (x) { msg.textContent = '这里不能存文件，请改用「复制」'; }
@@ -938,7 +960,7 @@ function tickData(day, kind, id, len, undo) {
 }
 function tick(btn) {
   const [day, kind, id, len, done] = btn.dataset.tick.split('|');
-  const row = btn.closest('.row,.nxc,.orow');
+  const row = btn.closest('.row,.orow');
   if (btn.classList.contains('hchip')) btn.classList.add('on');
   if (row && done !== '1') row.classList.add('ticking');
   if (done !== '1' && kind === 'task' && byId[id] && byId[id].mins - Math.round(+len / 6e4) <= 0) popDot('task', id);
@@ -1005,9 +1027,13 @@ $('#clrs').addEventListener('click', clearSample);
    电脑上触控板捏合是 ctrl + 滚轮，图上的由图自己处理，图外面的挡掉 */
 ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
 document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+/* 12-15 用户在 iPhone 上还能放大：上面那几样在 Safari 里不保险（它不认 user-scalable=no，gesturestart 也不总拦得住）。
+   最稳的是两根手指一落下、一移动就拦下。图里面的捏合由图自己算（它本来也拦），所以整页一起拦，图照样能缩放 */
+['touchstart', 'touchmove'].forEach(n => document.addEventListener(n, e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false }));
 setInterval(() => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); });
 render();
 if (state.note) { const m = state.note; delete state.note; save(); setTimeout(() => toast(m, null, 6000), 600); }
+if (badRaw) openBadLoad();
 /*PWA*/
 }

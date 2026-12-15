@@ -47,6 +47,7 @@ const OLD = { v: 2, tasks: [
     await page.clock.install({ time: new Date(o.time || T0) });
     if (o.data) await page.addInitScript(s => { if (!localStorage.getItem('paihao.v1')) localStorage.setItem('paihao.v1', s); }, JSON.stringify(o.data));
     if (o.tab) await page.addInitScript(t => localStorage.setItem('paihao.v1.tab', t), o.tab);
+    if (o.raw) await page.addInitScript(r => { if (!sessionStorage.getItem('raw')) { sessionStorage.setItem('raw', '1'); for (const k in r) localStorage.setItem(k, r[k]); } }, o.raw); // 原样写进存档（只在第一次打开时）
     if (o.standalone) await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
     await page.goto(URL_()); await page.waitForTimeout(400);
     return page;
@@ -184,6 +185,34 @@ const OLD = { v: 2, tasks: [
     const q = await plane(pg), ax0 = await axis(pg);
     await pinchAt(q.x + q.w * .6, q.y + q.h * .5);
     ok(sc === 1 && (await axis(pg)) !== ax0 && /user-scalable=no/.test(await pg.$eval('meta[name=viewport]', m => m.content)), '整页不能捏合放大，只有态势图能缩放', `页面 ${sc}×`);
+    // iPhone 的 Safari 不认 user-scalable=no：两根手指落在页面上（列表、面板里）都要被拦下；一根手指照常（能滚、能点）
+    const blocked = await pg.evaluate(() => { const mk = (el, n) => { const r = el.getBoundingClientRect(), ts = [...Array(n)].map((_, i) => new Touch({ identifier: i, target: el, clientX: r.left + 10 + i * 20, clientY: r.top + 10 })); const ev = new TouchEvent('touchstart', { touches: ts, targetTouches: ts, changedTouches: ts, bubbles: true, cancelable: true }); el.dispatchEvent(ev); return ev.defaultPrevented; }; const el = document.querySelector('.orow'); return [mk(el, 2), mk(el, 1)]; });
+    ok(blocked[0] && !blocked[1], '两指落在列表上被拦下（iPhone 不会放大），一指照常', JSON.stringify(blocked));
+    await pg.click('[data-tab=set]'); await pg.click('[data-export]'); await pg.waitForTimeout(300);
+    const fsz = await pg.evaluate(() => [...document.querySelectorAll('#panel input, #panel textarea, #view input')].map(e => parseFloat(getComputedStyle(e).fontSize)));
+    ok(fsz.length && fsz.every(v => v >= 16), '输入框的字都不小于 16px（iPhone 点进去不会自动放大）', fsz.join(','));
+    const art = fs.readFileSync(path.join(__dirname, 'artifact/paihao.html'), 'utf8');
+    ok(/name="viewport"[^>]*user-scalable=no/.test(art) && /e\.touches\.length > 1 && e\.cancelable/.test(art), '试用版也带上不缩放的设置');
+    await pg.context().close(); }
+
+  // 存档读不出来：不能被示例盖掉。原样另存、打开就告诉你；以后的版本能读了，而且还没加新东西，就自动换回来
+  { const broken = JSON.stringify({ tasks: [{ id: 'mine', title: '我自己的事', dueDate: '2026-12-20', mins: 30 }], settings: { windows: null } });
+    const pg = await open('存档读不出来', { raw: { 'paihao.v1': broken } });
+    const st = await pg.evaluate(() => ({ cur: localStorage.getItem('paihao.v1'), bad: localStorage.getItem('paihao.v1.bad') }));
+    ok(st.bad === broken && /存档读不出来/.test(await txt(pg, '#panel h2')) && (await pg.$eval('#bad-t', e => e.value)) === broken, '存档读不出来：原样另存、不被示例盖掉，打开就提示', st.bad === broken ? '' : String(st.bad).slice(0, 60));
+    await pg.click('#bad-ok'); await pg.waitForTimeout(300);
+    // 第二次打开（还是读不出来的那份已经另存了）：不再提示，也不会重复另存
+    await pg.reload(); await pg.waitForTimeout(400);
+    ok(await pg.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('paihao.v1.bad')).length) === 1 && await pg.$eval('#sheet', e => e.hidden), '再打开不重复提示、不重复另存');
+    await pg.context().close(); }
+  { const mineData = JSON.parse(JSON.stringify(OLD)); mineData.tasks[0].title = '旧：交周报（另存过的）';
+    const pg = await open('另存的存档能读了', { raw: { 'paihao.v1.bad': JSON.stringify(mineData) } });
+    await pg.waitForTimeout(500); const st = await stored(pg), info = { titles: st.tasks.map(t => t.title).join('/'), bad: await pg.evaluate(() => localStorage.getItem('paihao.v1.bad')), toast: await txt(pg, '#toast') };
+    ok(st.tasks.some(t => t.title === '旧：交周报（另存过的）') && !st.tasks.some(t => t.sample) && await pg.evaluate(() => localStorage.getItem('paihao.v1.bad')) === null && /已经恢复/.test(info.toast), '以后的版本能读了：还没加新东西就自动换回来', JSON.stringify(info));
+    await pg.context().close(); }
+  { const pg = await open('另存的存档能读了，但已经有新东西', { data: Object.assign(JSON.parse(JSON.stringify(OLD)), { v: 3 }), raw: { 'paihao.v1.bad': JSON.stringify({ tasks: [{ id: 'z', title: '另存的', dueDate: '2026-12-20', mins: 30 }] }) } });
+    const st = await stored(pg);
+    ok(!st.tasks.some(t => t.title === '另存的') && st.tasks.some(t => t.title === '旧：交周报') && await pg.evaluate(() => localStorage.getItem('paihao.v1.bad')) !== null, '已经有你自己加的东西：不自动换，另存的那份留着');
     await pg.context().close(); }
 
   // 2f. 三套配色：暖橙 / 干邑 / 墨，设置里一行放下；旧的「蓝图」「宣纸」自动换成干邑（12-15 宣纸删了：和干邑太像）

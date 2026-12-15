@@ -36,14 +36,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #app{max-width:600px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(150px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.top{padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:4px}
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:4px;position:relative}
 .top h1{margin:0;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .top p{margin:4px 0 0;color:var(--mut);font-size:15px}
-.top{position:relative}
 .clrs{position:absolute;right:0;top:calc(env(safe-area-inset-top,0px) + 21px);min-height:30px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:none;color:var(--mut);font-size:13px;font-weight:600}
 .clrs::before{content:"";position:absolute;inset:-8px -4px}
 
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--tabbg);border-top:1px solid var(--line);padding:6px max(8px,calc((100vw - 600px)/2),env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,calc((100vw - 600px)/2),env(safe-area-inset-left,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--tabbg);border-top:1px solid var(--line);padding:6px max(8px,calc((100vw - 600px)/2),env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,calc((100vw - 600px)/2),env(safe-area-inset-left,0px))}
 .tabs button{display:grid;justify-items:center;gap:1px;min-height:50px;border:0;background:none;color:var(--mut);font-size:13px;font-weight:600}
 .tabs svg{width:25px;height:25px}
 .tabs button[aria-current=page]{color:var(--acc)}
@@ -51,7 +50,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #fab svg{width:28px;height:28px}
 #fab:active{transform:scale(.92)}
 
-.note{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 0;padding:0 4px 0 14px;border:1px dashed var(--line2);border-radius:12px;font-size:14px;color:var(--mut)}
 .link{border:0;background:none;color:var(--acc);font-weight:700;padding:0 2px;min-height:44px;font-size:15px;white-space:nowrap}
 
 .warn{margin:12px 0 4px;padding:14px 16px 10px;border-radius:18px;background:var(--warnbg)}
@@ -85,7 +83,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .day{margin-top:24px}
 
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:3px;border-radius:12px;background:var(--card);margin:14px 0 4px}
-.seg button{min-height:40px;border:0;border-radius:9px;background:none;font-size:15px;font-weight:700;color:var(--mut)}
+.seg button{min-height:40px;border:0;border-radius:9px;background:none;font-size:15px;font-weight:700;color:var(--mut);padding:0 2px}
 .seg button[aria-pressed=true]{background:var(--segon);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .seg.imp button[aria-pressed=true].i3{background:var(--hi);color:#fff}
 .seg.imp button[aria-pressed=true].i2{background:var(--mid);color:#2b2000}
@@ -124,7 +122,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .sheet{position:fixed;inset:0;z-index:40}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);animation:fade .2s}
-.panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:600px;max-height:92vh;max-height:92svh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--sheet);border-radius:22px 22px 0 0;padding:10px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:600px;max-height:92vh;max-height:92svh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--sheet);border-radius:22px 22px 0 0;padding:10px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));animation:up .28s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .grab{width:40px;height:5px;border-radius:9px;background:var(--line2);margin:0 auto 12px}
 .panel h2{margin:0 0 4px;font-size:22px;font-weight:800}
 .f{display:block;margin:18px 0 8px;font-size:14px;font-weight:700;color:var(--mut)}
@@ -152,7 +150,7 @@ input[type=date].in,input[type=time].in{line-height:46px}
 .pri:active{opacity:.85}
 .sec2{min-height:48px;border-radius:14px;border:1px solid var(--line2);background:none;font-size:16px;font-weight:700}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
-textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo,monospace;resize:vertical}
+textarea.in{min-height:170px;padding:12px 14px;font:16px/1.45 ui-monospace,Menlo,monospace;resize:vertical} /* 输入框的字不能小于 16px：iPhone 点进小字的框会自动放大页面 */
 #toast{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);padding:8px 8px 8px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 10px 26px -12px rgba(0,0,0,.6);animation:fade .2s}
 #toast span{min-height:28px;display:flex;align-items:center}
 #toast button{border:0;background:none;color:var(--toastacc);font-weight:800;min-height:36px;padding:0 10px;white-space:nowrap}
@@ -181,17 +179,14 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .cc .hrs{min-height:17px;font-size:13px;line-height:17px;color:var(--ink);font-variant-numeric:tabular-nums}
 .cc .mk{display:flex;gap:3px;min-height:7px}
 .cc .mk i{width:7px;height:7px;border-radius:50%}
-.cc .mk i.sq,.legend i.sq{border-radius:1px;transform:rotate(45deg)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 2px 0;font-size:13px;color:var(--mut)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--mid)}
-.legend i.sq{background:#3b6cff}
 .dsel{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:24px 0 0}
 .dsel h3{margin:0;font-size:21px;font-weight:800}
 .dsel span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .dues{margin:4px 0 0;font-size:14px;color:var(--bad);font-weight:600}
 .pinrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .pinrow .sec2{padding:0 20px}
-.seg button{padding:0 2px}
 @media(max-width:360px){.seg button{font-size:14px}}
 
 /* ---- 设置页：次要的卡片更紧凑 ---- */
@@ -212,22 +207,15 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .seg.segsm button{flex:1 1 0;min-height:34px;font-size:14px;white-space:nowrap}
 .seg.segsm button i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:50%;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)} /* 配色和明暗同一种分段按钮，四套也放得进一行 */
 
-/* ---- v3: 首页 = 下一件 + 态势图 ---- */
-.nxc{margin:14px 0 0;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 2px var(--acc);transition:opacity .25s}
-.nxc.ticking{opacity:.45}
-.nxc .k{display:block;font-size:13px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
-.nxc>b{display:block;margin-top:2px;font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere}
-.nxc small{display:block;margin-top:1px;font-size:14px;color:var(--mut)}
-.nxc p{margin:8px 0 0;font-size:15px}
-.nxc .nxw{margin-top:4px;font-size:14px;color:var(--mut)}
+/* ---- 首页：态势图 ---- */
 .acts2{display:flex;gap:10px;margin-top:12px}
 .acts2 .go{flex:1;min-height:46px;border:0;border-radius:13px;background:var(--acc);color:var(--fabfg);font-size:16px;font-weight:800}
 .acts2 .adj{min-height:46px;padding:0 18px;border-radius:13px;border:1px solid var(--line2);background:var(--field);font-size:15px;font-weight:700}
 .pl{margin-top:12px}
-.plane{position:relative;width:100%;aspect-ratio:1/1;max-height:min(600px,66vh);border-radius:18px;background:var(--card);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.plane>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} /* 图每一帧都重画：手指按在画出来的线和底色上，那个元素马上被换掉，后面的移动就收不到了。所以图不接手指，全交给外面的 .plane */
+.plane{position:relative;width:100%;aspect-ratio:1/1;max-height:min(600px,66vh);border-radius:18px;background:var(--card);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.plane>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .3s} /* 图每一帧都重画：手指按在画出来的线和底色上，那个元素马上被换掉，后面的移动就收不到了。所以图不接手指，全交给外面的 .plane */
 .plane svg text{font-size:13px;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px;font-variant-numeric:tabular-nums}
-.mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s,width .3s,height .3s,margin .3s;touch-action:none}
+.mdot{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);transition:transform .5s cubic-bezier(.3,.7,.2,1),background-color .5s,opacity .3s,scale .26s,width .3s,height .3s,margin .3s;touch-action:none;z-index:1}
 .mdot::before{content:"";position:absolute;inset:calc(-1*var(--hy,0px)) calc(min(0px,(var(--s) - 40px)/2))}
 .mdot.drag{transition:background-color .5s,opacity .3s;z-index:4;box-shadow:0 0 0 3px var(--card),0 6px 14px rgba(0,0,0,.28)}
 .plane.live .mdot{transition:background-color .5s,opacity .3s}
@@ -237,7 +225,7 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .mdl{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:var(--fs,13px);font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 6px var(--card);pointer-events:none}
 .mdot.l .mdl{left:auto;right:calc(100% + 6px)}
 .park{position:absolute;right:12px;bottom:40px;display:flex;flex-direction:row-reverse;align-items:center;gap:6px;padding:0;border:0;background:none;font-size:13px;font-weight:700;color:var(--mut)}
-.park i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px dashed var(--mut);background:var(--card);color:var(--ink);font-style:normal;font-size:14px;font-variant-numeric:tabular-nums}
+.park i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px dashed var(--mut);background:var(--card);color:var(--ink);font-style:normal;font-size:14px;font-variant-numeric:tabular-nums;transition:background-color .4s,border-color .4s,color .4s}
 .park span{text-shadow:0 0 3px var(--card),0 0 3px var(--card)}
 .park.on,.park.on i{color:var(--ink);border-color:var(--ink);border-style:solid}
 .oit{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;padding:0;border-radius:50%;border:2px solid var(--card);background:var(--mut);transition:transform .35s cubic-bezier(.3,.7,.2,1),opacity .25s}
@@ -245,7 +233,6 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .oit span{position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:600;color:var(--ink);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 6px var(--card);pointer-events:none}
 .oit.off{opacity:0;pointer-events:none}
 /* 现在有空：零碎事亮起来（实心的主题色圈），展开后每件的点和名字也带上主题色；亮起的那一下圈外扩一圈光 */
-.park i{transition:background-color .4s,border-color .4s,color .4s}
 .park.free span{color:var(--acc)}
 .park.free i,.park.free.on i{border:2px solid var(--acc);background:var(--acc);color:#fff;animation:parkon 1.2s ease-out 1}
 .park.free.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
@@ -255,41 +242,31 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 @media (prefers-reduced-motion:reduce){.park.free i{animation:none}}
 .park i.bump{animation:pbump .45s ease-out}
 @keyframes pbump{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
-.mreset{position:absolute;right:10px;top:5px;min-height:26px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
-.ghost{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.5px solid var(--acc);background:rgba(var(--acc-rgb),.2);pointer-events:none;animation:gh 1.2s ease-in-out infinite}
-@keyframes gh{50%{box-shadow:0 0 0 8px rgba(var(--acc-rgb),.14)}}
 .sech{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 10px;margin:24px 0 0}
 .sech h3{margin:0;font-size:18px;font-weight:800}
 .sech span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .sech .link{min-height:36px;font-size:14px}
-.plane>svg{transition:opacity .3s}
 .plane.oddon>svg{opacity:.3}
 .plane.oddon .mdot:not(.gone){opacity:.15;pointer-events:none}
 .ver{margin:18px 0 0;text-align:center;font-size:13px;color:var(--mut)}
 
-/* ---- v12: 横轴是紧急程度，下面一条能左右滑的日期尺 ---- */
-.plane svg text.q{font-size:13px;font-weight:700}
+/* ---- 图下面那一行说明 ---- */
 .rinfo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 10px;min-height:40px;margin:2px 2px 0;font-size:13px;color:var(--mut)}
 .rinfo b{color:var(--ink)}
 .rinfo em{font-style:normal;color:var(--hi);font-weight:700}
 .rnow{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;white-space:nowrap}
 
 /* ---- 3.1: 横轴是日历，点在「现在」这条线上跑；缩放像看照片 ---- */
-.plane{touch-action:pan-y}
 .plane.zy{touch-action:none}
-.tcur{position:absolute;left:0;top:0;bottom:0;width:0;pointer-events:none;z-index:2}
-.tcur i{position:absolute;left:-1.25px;top:30px;bottom:30px;width:2.5px;border-radius:2px;background:var(--acc)}
+.tcur{position:absolute;left:0;top:0;bottom:0;width:0;pointer-events:none;z-index:auto}
+.tcur i{position:absolute;left:-1.25px;top:30px;bottom:30px;width:2.5px;border-radius:2px;background:var(--acc);z-index:0}
 .tcur.out i{display:none}
-.tpill{position:absolute;top:3px;left:0;transform:translateX(-50%);min-width:54px;min-height:28px;padding:0 10px;border:0;border-radius:999px;background:var(--acc);color:var(--fabfg);font-size:13px;font-weight:800;white-space:nowrap;pointer-events:auto;touch-action:none;cursor:ew-resize;box-shadow:0 4px 10px -4px rgba(var(--acc-rgb),.75)}
+.tpill{position:absolute;top:3px;left:0;transform:translateX(-50%);min-width:54px;min-height:28px;padding:0 10px;border:0;border-radius:999px;background:var(--acc);color:var(--fabfg);font-size:13px;font-weight:800;white-space:nowrap;pointer-events:auto;touch-action:none;cursor:ew-resize;box-shadow:0 4px 10px -4px rgba(var(--acc-rgb),.75);z-index:3}
 .tpill::before{content:"";position:absolute;inset:-8px -8px}
 .tcur.out .tpill{background:var(--ink);color:var(--bg)}
 
 /* ---- 3.2: 颜色随截止逼近由绿变红 ---- */
 .lgg{display:inline-block;width:40px;height:8px;margin-right:6px;border-radius:4px;vertical-align:1px;background:linear-gradient(90deg,var(--ok),var(--mid),var(--hi))}
-.tcur{z-index:auto}
-.tcur i{z-index:0}
-.mdot{z-index:1}
-.tpill{z-index:3}
 
 /* ---- 3.3: 需要多久 = 一把时长尺 ---- */
 .dur{padding:14px 16px 10px;border-radius:16px;background:var(--inbg)}
@@ -329,10 +306,8 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .hchip.on{color:var(--mut)}
 .hchip.on i{background:var(--ok)}
 .hchip.on i svg{opacity:1}
-.panel{will-change:transform}
 
 /* ---------- 3.5：三个标签页；开始 → 截止；没排进去的 ---------- */
-.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .span{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center;gap:6px;margin-bottom:12px}
 .span i{height:3px;border-radius:3px;background:linear-gradient(90deg,var(--ok),var(--mid),var(--hi));opacity:.75}
 .end{display:grid;gap:1px;min-height:58px;padding:8px 12px;border:1px solid var(--line2);border-radius:14px;background:none;color:var(--ink);text-align:left;transition:border-color .15s,box-shadow .15s}
@@ -354,7 +329,7 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 .isteps small{display:block;margin-top:3px;font-size:13px;font-weight:400;color:var(--mut)}
 .isteps svg{width:22px;height:22px;vertical-align:-5px;margin-left:2px;color:var(--acc)}
 .urlrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px}
-.urlrow .in{font-size:14px}
+.urlrow .in{font-size:16px}
 .urlrow .sec2{padding:0 16px;white-space:nowrap}
 /* 首页的「加到桌面」提示 */
 .nudge{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:6px;align-items:center;margin:14px 0 0;padding:10px 4px 10px 16px;border-radius:16px;background:rgba(var(--acc-rgb),.09)}
@@ -392,14 +367,12 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 :root[data-mode=dark] .scrim{background:rgba(0,0,0,.62)}
 :root[data-mode=dark] .panel{box-shadow:0 -1px 0 var(--line2)}
 :root[data-mode=dark] .panel .seg{background:var(--field)}
-:root[data-mode=dark] .note{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),.35)}
 :root[data-mode=dark] .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
-:root[data-mode=dark] .nxc{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
 :root[data-mode=dark] .plane{box-shadow:inset 0 0 0 1px var(--line)}
 :root[data-mode=dark] .orow.first{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
 :root[data-mode=dark] .hchip{background:var(--card)}
-:root[data-mode=dark][data-pal=ink] .nxc,:root[data-mode=dark][data-pal=ink] .orow.first{background:linear-gradient(160deg,#26282c 0%,var(--card) 70%)}
-:root[data-mode=dark][data-pal=cognac] .nxc,:root[data-mode=dark][data-pal=cognac] .orow.first{background:linear-gradient(160deg,#33241a 0%,var(--card) 70%)}
+:root[data-mode=dark][data-pal=ink] .orow.first{background:linear-gradient(160deg,#26282c 0%,var(--card) 70%)}
+:root[data-mode=dark][data-pal=cognac] .orow.first{background:linear-gradient(160deg,#33241a 0%,var(--card) 70%)}
 :root[data-mode=dark] .seg.segsm button i{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
 /* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
    :root:not([data-mode])[data-theme=dark] = 深色暖橙；:root:not([data-mode])[data-theme=dark][data-pal=ink] = 深色墨（中性的石墨灰配白）；:root:not([data-mode])[data-theme=dark][data-pal=cognac] = 深色干邑（只覆盖颜色变量）。build.py 会展开成三种触发方式 */
@@ -420,14 +393,12 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 :root:not([data-mode])[data-theme=dark] .scrim{background:rgba(0,0,0,.62)}
 :root:not([data-mode])[data-theme=dark] .panel{box-shadow:0 -1px 0 var(--line2)}
 :root:not([data-mode])[data-theme=dark] .panel .seg{background:var(--field)}
-:root:not([data-mode])[data-theme=dark] .note{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),.35)}
 :root:not([data-mode])[data-theme=dark] .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
-:root:not([data-mode])[data-theme=dark] .nxc{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
 :root:not([data-mode])[data-theme=dark] .plane{box-shadow:inset 0 0 0 1px var(--line)}
 :root:not([data-mode])[data-theme=dark] .orow.first{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
 :root:not([data-mode])[data-theme=dark] .hchip{background:var(--card)}
-:root:not([data-mode])[data-theme=dark][data-pal=ink] .nxc,:root:not([data-mode])[data-theme=dark][data-pal=ink] .orow.first{background:linear-gradient(160deg,#26282c 0%,var(--card) 70%)}
-:root:not([data-mode])[data-theme=dark][data-pal=cognac] .nxc,:root:not([data-mode])[data-theme=dark][data-pal=cognac] .orow.first{background:linear-gradient(160deg,#33241a 0%,var(--card) 70%)}
+:root:not([data-mode])[data-theme=dark][data-pal=ink] .orow.first{background:linear-gradient(160deg,#26282c 0%,var(--card) 70%)}
+:root:not([data-mode])[data-theme=dark][data-pal=cognac] .orow.first{background:linear-gradient(160deg,#33241a 0%,var(--card) 70%)}
 :root:not([data-mode])[data-theme=dark] .seg.segsm button i{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
 @media (prefers-color-scheme:dark){
 /* 深色：暖调的深灰分四层（底色 → 卡片 → 输入框/按钮 → 选中），强调色做光源和主按钮。
@@ -449,14 +420,12 @@ button.orow{width:100%;border:0;border-bottom:1px solid var(--line);background:n
 :root:not([data-mode]):not([data-theme=light]) .scrim{background:rgba(0,0,0,.62)}
 :root:not([data-mode]):not([data-theme=light]) .panel{box-shadow:0 -1px 0 var(--line2)}
 :root:not([data-mode]):not([data-theme=light]) .panel .seg{background:var(--field)}
-:root:not([data-mode]):not([data-theme=light]) .note{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),.35)}
 :root:not([data-mode]):not([data-theme=light]) .warn{box-shadow:inset 0 0 0 1px rgba(255,116,104,.22)}
-:root:not([data-mode]):not([data-theme=light]) .nxc{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
 :root:not([data-mode]):not([data-theme=light]) .plane{box-shadow:inset 0 0 0 1px var(--line)}
 :root:not([data-mode]):not([data-theme=light]) .orow.first{background:linear-gradient(160deg,#2e2019 0%,var(--card) 70%)}
 :root:not([data-mode]):not([data-theme=light]) .hchip{background:var(--card)}
-:root:not([data-mode]):not([data-theme=light])[data-pal=ink] .nxc,:root:not([data-mode]):not([data-theme=light])[data-pal=ink] .orow.first{background:linear-gradient(160deg,#26282c 0%,var(--card) 70%)}
-:root:not([data-mode]):not([data-theme=light])[data-pal=cognac] .nxc,:root:not([data-mode]):not([data-theme=light])[data-pal=cognac] .orow.first{background:linear-gradient(160deg,#33241a 0%,var(--card) 70%)}
+:root:not([data-mode]):not([data-theme=light])[data-pal=ink] .orow.first{background:linear-gradient(160deg,#26282c 0%,var(--card) 70%)}
+:root:not([data-mode]):not([data-theme=light])[data-pal=cognac] .orow.first{background:linear-gradient(160deg,#33241a 0%,var(--card) 70%)}
 :root:not([data-mode]):not([data-theme=light]) .seg.segsm button i{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
 }
 </style>
@@ -487,7 +456,6 @@ const Sched = (() => {
   // 'YYYY-MM-DD' + 'HH:MM'（可空，空 = 当天 23:59）
   const dueMs = (date, time) => at(parseYmd(date), time ? hm(time) : 23 * 60 + 59);
   const addDay = (key, n) => { const d = parseYmd(key); d.setDate(d.getDate() + n); return ymd(d); };
-  const ceilQ = (m, q = 15) => Math.ceil(m / q - 1e-9) * q;
   const ALL = [1, 1, 1, 1, 1, 1, 1];
   const PARTS = { any: [0, 1440], am: [300, 720], pm: [720, 1080], eve: [1080, 1440] };
 
@@ -679,7 +647,6 @@ const Sched = (() => {
         r.pieces.sort((a, b) => a[0] - b[0]);
         r.pieces.forEach(([s, e], k) => D.blocks.push({ kind: j.kind, id: j.id, s, e, pinned: j.kind === 'task' ? 'day' : '', part: k + 1, parts: r.pieces.length }));
         if (j.kind === 'task') { j.t.pieces = r.pieces; j.t.left = r.left; }
-        if (j.kind === 'habit' && r.left > 0) (D.missed = D.missed || []).push(j.id);
       }
     }
 
@@ -722,7 +689,7 @@ const Sched = (() => {
     return { days, dmap, info, blocks, end, todayKey, now, slots, squeezed };
   }
 
-  return { plan, eventsOn, windowsFor, habitActive, simulate, merge, subtract, take, dueMs, ymd, parseYmd, hm, at, addDay, ceilQ, PARTS, MIN, DAY };
+  return { plan, eventsOn, windowsFor, habitActive, simulate, merge, subtract, take, dueMs, ymd, parseYmd, hm, at, addDay, PARTS, MIN, DAY };
 })();
 if (typeof module !== 'undefined') module.exports = Sched;
 </script>
@@ -863,7 +830,23 @@ function normalize(s) {
   s.tasks.forEach(t => { if (t.pinDate && t.pinDate < today) { t.pinDate = ''; t.pinTime = ''; } });
   return s;
 }
-function load() { try { const raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {} return seed(); }
+/* 读存档。读不出来（比如以后哪次更新的迁移代码有 bug）时，绝不能拿示例盖掉它：原样另存到 KEY.bad，打开后告诉你。
+   以前另存过、这一版能读了，而且现在还没有你自己的东西（只有示例或空的），就自动换回来 */
+let badRaw = '';
+const mine = s => !!s && ['tasks', 'events', 'habits', 'odds'].some(k => (s[k] || []).some(x => !x.sample));
+function load() {
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const raw = get(KEY), bad = get(KEY + '.bad');
+  let s = null;
+  if (raw) {
+    try { s = normalize(JSON.parse(raw)); }
+    catch (e) { badRaw = raw; try { localStorage.setItem(bad && bad !== raw ? KEY + '.bad.' + Date.now() : KEY + '.bad', raw); } catch (x) {} }
+  }
+  if (bad && !badRaw && !mine(s)) {
+    try { s = normalize(JSON.parse(bad)); s.note = '之前读不出来的存档已经恢复'; localStorage.removeItem(KEY + '.bad'); } catch (e) {}
+  }
+  return s || seed();
+}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 const pget = (k, d) => { try { return localStorage.getItem(KEY + '.' + k) || d; } catch (e) { return d; } };
 const pset = (k, v) => { try { localStorage.setItem(KEY + '.' + k, v); } catch (e) {} };
@@ -914,7 +897,7 @@ function compute() {
   state.tasks.forEach(t => { byId[t.id] = t; });
   state.habits.forEach(h => { hById[h.id] = h; });
   const add = (k, m) => { (dueOn[k] = dueOn[k] || []).push(m); };
-  state.tasks.forEach(t => { if (!t.doneAt) add(t.dueDate, { c: `var(--${{ i3: 'hi', i2: 'mid', i1: 'lo' }[impC(t.imp)]})`, label: t.title, sq: false }); });
+  state.tasks.forEach(t => { if (!t.doneAt) add(t.dueDate, { c: `var(--${{ i3: 'hi', i2: 'mid', i1: 'lo' }[impC(t.imp)]})`, label: t.title }); });
   P.next = findNext();
   prepMap();
 }
@@ -1099,7 +1082,7 @@ function viewCal() {
   for (let d = 1; d <= n; d++) {
     const key = S.ymd(new Date(y, mo, d)), D = P.dmap[key], used = D ? D.used : 0;
     const ratio = D && D.avail ? Math.min(1, used / D.avail) : 0;
-    const mk = (dueOn[key] || []).slice(0, 3).map(m => `<i${m.sq ? ' class="sq"' : ''} style="background:${m.c}"></i>`).join('');
+    const mk = (dueOn[key] || []).slice(0, 3).map(m => `<i style="background:${m.c}"></i>`).join('');
     const bg = used ? ` style="background:rgba(var(--acc-rgb),${(0.07 + ratio * 0.28).toFixed(2)})"` : '';
     cells += `<button type="button" class="cc${key === P.today ? ' today' : ''}${key === sel ? ' sel' : ''}${key < P.today ? ' past' : ''}" data-cal="${key}"${bg} aria-label="${md(keyMs(key))}${used ? '，已排 ' + dur(used) : ''}"><b>${d}</b><span class="hrs">${used ? fmtH(used) : ''}</span><span class="mk">${mk}</span></button>`;
   }
@@ -1260,7 +1243,7 @@ function finishClose() { sheet.hidden = true; panel.innerHTML = ''; resetSheet()
 /* 关闭时面板往下滑走、背景淡出，而不是一下子消失 */
 function closeSheet() {
   if (sheet.hidden) return;
-  document.body.style.overflow = ''; hideGhost();
+  document.body.style.overflow = '';
   if (reduced()) return finishClose();
   sheet.style.pointerEvents = 'none';
   panel.style.transition = 'transform .24s cubic-bezier(.4,0,.9,.6)'; panel.style.transform = 'translateY(105%)';
@@ -1496,7 +1479,6 @@ function openHabit(id) {
         if (kind === 'fixed' && S.hm(time) + mins > 24 * 60) { err.textContent = '结束时间超过了午夜，往前调一点'; return; }
         if (!days.some(Boolean)) { err.textContent = '至少选一天'; return; }
         closeSheet();
-        seg = 'habits';
         const data = { title, mins, kind, part, time: kind === 'fixed' ? time : '', days, sample: false };
         if (h) act('已保存', () => { Object.assign(state.habits.find(z => z.id === h.id), data); });
         else act(`已添加「${title}」`, () => state.habits.push(Object.assign({ id: uid(), start: P.today, log: {} }, data)));
@@ -1621,16 +1603,23 @@ function openToday() {
 }
 
 /* 备份 */
+async function copyText(txt, ta, msg) {
+  try { await navigator.clipboard.writeText(txt); msg.textContent = '已复制'; }
+  catch (x) { ta.focus(); ta.select(); try { msg.textContent = document.execCommand('copy') ? '已复制' : '请长按文字，手动全选复制'; } catch (y) { msg.textContent = '请长按文字，手动全选复制'; } }
+}
+/* 存档读不出来：先给你换上示例，原来的另存在这台手机上；把它复制给 Claude，修好后打开就会换回来 */
+function openBadLoad() {
+  openSheet(`<div class="grab"></div><h2>存档读不出来</h2><p class="hint">原来的数据已经另存在这台手机上，没有丢，先给你换上了示例。把下面这段复制发给 Claude；修好以后打开排好，就会自动换回来（这期间先别添加新的事）。</p><textarea class="in" id="bad-t" readonly style="margin-top:12px">${esc(badRaw)}</textarea><div class="acts"><button type="button" class="sec2" id="bad-copy">复制</button></div><p class="err okm" id="bad-msg"></p><button type="button" class="pri" id="bad-ok">知道了</button>`, p => {
+    p.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'bad-copy') return copyText(badRaw, $('#bad-t', p), $('#bad-msg', p)); if (b.id === 'bad-ok') closeSheet(); };
+  });
+}
 function openExport() {
   const txt = JSON.stringify(state);
   openSheet(`<div class="grab"></div><h2>导出备份</h2><p class="hint">把这段文字存好，比如发到自己的微信。以后在「导入备份」里粘贴，就能全部恢复。</p><textarea class="in" id="ex-t" readonly style="margin-top:12px">${esc(txt)}</textarea><div class="acts"><button type="button" class="sec2" id="ex-copy">复制</button><button type="button" class="sec2" id="ex-dl">存成文件</button></div><p class="err okm" id="ex-msg"></p>`, p => {
     const msg = $('#ex-msg', p), ta = $('#ex-t', p);
     p.onclick = async e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.id === 'ex-copy') {
-        try { await navigator.clipboard.writeText(txt); msg.textContent = '已复制'; }
-        catch (x) { ta.focus(); ta.select(); try { msg.textContent = document.execCommand('copy') ? '已复制' : '请长按文字，手动全选复制'; } catch (y) { msg.textContent = '请长按文字，手动全选复制'; } }
-      }
+      if (b.id === 'ex-copy') return copyText(txt, ta, msg);
       if (b.id === 'ex-dl') {
         try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = `排好备份-${S.ymd(new Date())}.json`; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = '如果没有弹出保存，请改用「复制」'; }
         catch (x) { msg.textContent = '这里不能存文件，请改用「复制」'; }
@@ -1667,7 +1656,7 @@ function tickData(day, kind, id, len, undo) {
 }
 function tick(btn) {
   const [day, kind, id, len, done] = btn.dataset.tick.split('|');
-  const row = btn.closest('.row,.nxc,.orow');
+  const row = btn.closest('.row,.orow');
   if (btn.classList.contains('hchip')) btn.classList.add('on');
   if (row && done !== '1') row.classList.add('ticking');
   if (done !== '1' && kind === 'task' && byId[id] && byId[id].mins - Math.round(+len / 6e4) <= 0) popDot('task', id);
@@ -1684,11 +1673,10 @@ function tick(btn) {
    时间能一直放大到一屏 6 小时；上下最多放大 4 倍，再捏只放大时间。双击空白处：放大到那一天（按小时看），再双击缩回去。
    放大到按小时看时，线上会长出粗的一段：那是排好去做这件事的时间；灰底是不排事的时间（休息、固定安排）。
    按住一个点上下拖，就是把这件事往前或往后挪：整行跟着手指走，别的行滑开让位，行距始终不变；
-   松手后排好调它的重要程度，让它尽量排到松手的那一行（截止卡着就排到最近能到的地方），各行再滑到新位置。
+   松手记下「排在哪件前面」，拖到哪排哪（重要程度不变）；因此被挤得超期的事，点上泛波纹。
    线的粗细按屏幕像素画，不会跟着放大变粗。
    颜色看「还能拖几天」：从截止往前倒着数真正空着的时间，攒够要做的量的那天就是最晚开工日。 */
 const MM = { l: 24, r: 12, t: 34, b: 30 };
-const riskOf = (over, sl) => over || sl < 0 ? 'bad' : sl < 1 ? 'warn' : 'ok';
 const BASE = 21, KMIN = .25, KMAX = 84, KY = 4, PAST = 60; // KMAX：一屏最少 6 小时；KY：上下最多放大 4 倍
 let PAL = [[22, 163, 74], [233, 161, 0], [229, 55, 44]];
 const hexRgb = h => { h = String(h).trim().replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return isNaN(n) ? null : [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -1707,11 +1695,11 @@ function ucol(u) {
 const urg = (C, s, e, sl, over) => over ? 1 : Math.max(e > s ? (C - s) / (e - s) : 1, sl == null ? 0 : sl >= 3 ? 0 : sl <= 0 ? 1 : 1 - sl / 3); // 工作量这一项只在最后 3 天起作用
 const mapEl = document.createElement('div');
 mapEl.className = 'pl';
-mapEl.innerHTML = '<div class="plane"><svg aria-hidden="true"></svg><span class="ghost" hidden></span>'
+mapEl.innerHTML = '<div class="plane"><svg aria-hidden="true"></svg>'
   + '<div class="tcur"><i></i><button type="button" class="tpill" aria-label="拖动看过去和未来"></button></div>'
-  + '<button class="park" type="button"><i>0</i><span>零碎事</span></button><button class="mreset" type="button" hidden>回到今天</button></div>'
+  + '<button class="park" type="button"><i>0</i><span>零碎事</span></button></div>'
   + '<div class="rinfo"></div>';
-const plane = $('.plane', mapEl), msvg = $('svg', mapEl), park = $('.park', mapEl), mreset = $('.mreset', mapEl), ghost = $('.ghost', mapEl);
+const plane = $('.plane', mapEl), msvg = $('svg', mapEl), park = $('.park', mapEl);
 const tcur = $('.tcur', mapEl), tpill = $('.tpill', mapEl), rinfo = $('.rinfo', mapEl);
 let view = null, oddOpen = false, mtw = 0, inert = 0, PW = 0, PH = 0, C = null, follow = true, XMIN = -30, XMAX = 45;
 let fcache = {}, freeCache = {}, slotDay = {}, blk = {};
@@ -1805,10 +1793,7 @@ function frameAt(d) {
   for (const t of state.tasks) {
     const c = tStart(t), due = S.dueMs(t.dueDate, t.dueTime), total = t.total || t.lastMins || t.mins || 30;
     if (c > T) continue;
-    if (t.doneAt && t.doneAt <= T) {
-      if (T - t.doneAt < 3 * 864e5) out['task' + t.id] = { k: 'task', id: t.id, title: t.title, imp: t.imp, fin: true, late: t.doneAt > due, doneAt: t.doneAt };
-      continue;
-    }
+    if (t.doneAt && t.doneAt <= T) continue; // 那时已经做完了
     let rem;
     if (T >= P.now) rem = t.mins;
     else if (t.doneAt) rem = lerp(total, t.lastMins || 0, (T - c) / Math.max(1, t.doneAt - c));
@@ -1818,7 +1803,7 @@ function frameAt(d) {
   for (const o of live) {
     const over = o.due < T, need = live.filter(q => q.due <= o.due).reduce((a, q) => a + q.rem, 0) * 6e4;
     const sl = over ? -9 : slackDays(T, o.due, need);
-    out['task' + o.t.id] = { k: 'task', id: o.t.id, title: o.t.title, imp: o.t.imp, rem: o.rem, due: o.due, over, sl, risk: riskOf(over, sl) };
+    out['task' + o.t.id] = { rem: o.rem, sl }; // 图上只用到：还剩多少、还能拖几天
   }
   return fcache[d] = out;
 }
@@ -1882,7 +1867,7 @@ function mLines() {
   for (const t of state.tasks) {
     if (t.doneAt) continue;
     const s = xOf(tStart(t)), e = xOf(S.dueMs(t.dueDate, t.dueTime));
-    out.push({ k: 'task', id: t.id, title: t.title, imp: t.imp, s: Math.min(s, e), e, dn: t.doneAt ? xOf(t.doneAt) : null, rem: t.mins });
+    out.push({ id: t.id, title: t.title, s: Math.min(s, e), e, rem: t.mins });
   }
   return out;
 }
@@ -2059,7 +2044,6 @@ function placeDots(items) {
   for (const key in dotEls) if (!seen.has(key)) dotEls[key].classList.add('gone'); // 做完的点弹完就不能再点
   syncPark();
   park.classList.toggle('on', oddOpen);
-  mreset.hidden = true;
   placeOdd();
 }
 function renderInfo(items) {
@@ -2116,7 +2100,6 @@ function placeOdd() { // 零碎事从右下角的圆点向左上方展开
   for (const id in oddEls) if (!state.odds.some(o => o.id === id)) { oddEls[id].remove(); delete oddEls[id]; }
 }
 function popDot(k, id) { const el = dotEls[k + id]; if (el && !reduced()) el.classList.add('pop'); }
-function hideGhost() { ghost.hidden = true; }
 
 /* 轻点打开这件事；在点上划和捏照样交给图（上下滚队伍、左右挪时间、缩放）。重要程度在打开的面板里改 */
 /* 上下拖点：改它在队伍里的位置，拖到哪就排在哪（规矩第 2 条：你拖过的，听你的）。
@@ -2227,7 +2210,7 @@ const fling = v => {
   };
   inert = requestAnimationFrame(step);
 };
-const onBg = e => !e.target.closest('.mdot,.park,.mreset,.oit,.tpill');
+const onBg = e => !e.target.closest('.mdot,.park,.oit,.tpill');
 plane.addEventListener('touchstart', e => {
   cancelAnimationFrame(inert); cancelAnimationFrame(mtw);
   if (e.touches.length === 2) {
@@ -2235,7 +2218,7 @@ plane.addEventListener('touchstart', e => {
     const [a, b] = e.touches, r = plane.getBoundingClientRect(), fx = (a.clientX + b.clientX) / 2 - r.left, fy = (a.clientY + b.clientY) / 2 - r.top;
     pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k: view.k, ky: view.ky, ax: invX(fx), row: rowAt(fy, lens()) };
     plane.classList.add('live');
-  } else if (e.touches.length === 1 && !e.target.closest('.park,.mreset,.oit,.tpill')) { // 在点上按下也能划：轻点才算打开
+  } else if (e.touches.length === 1 && !e.target.closest('.park,.oit,.tpill')) { // 在点上按下也能划：轻点才算打开
     const t = e.touches[0];
     g = { x: t.clientX, y: t.clientY, at: Date.now(), x0: view.x0, y0: view.y0, lock: '', vx: 0, vy: 0, lx: t.clientX, ly: t.clientY, lt: performance.now(), dot: !!e.target.closest('.mdot') };
   }
@@ -2264,7 +2247,7 @@ plane.addEventListener('touchend', e => {
   let snap = null;
   if (g && !g.lock && !e.touches.length && Date.now() - g.at < 500) {
     if (!g.dot) { // 点在点上：交给点自己（打开这件事）
-      const t = e.changedTouches[0], r = plane.getBoundingClientRect(); e.preventDefault(); bgTap(t.clientX, t.clientY);
+      const t = e.changedTouches[0], r = plane.getBoundingClientRect(); e.preventDefault(); bgTap();
       if (lastTap && Date.now() - lastTap.at < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) { lastTap = null; dblZoom(t.clientX - r.left); }
       else lastTap = { at: Date.now(), x: t.clientX, y: t.clientY };
     }
@@ -2304,7 +2287,7 @@ plane.addEventListener('pointermove', e => {
   plane.classList.add('live');
   view = mClamp({ k: view.k, ky: view.ky, x0: mpan.x0 - dx / PW * xs(), y0: view.ky > 1.001 ? mpan.y0 - dy / hcOf(lens()) : view.y0 }); mDraw();
 });
-plane.addEventListener('pointerup', e => { if (!mpan) return; const m = mpan; mpan = null; plane.classList.remove('live'); if (!m.moved) bgTap(e.clientX, e.clientY); else { mDraw(); snapRow(view.y0); } });
+plane.addEventListener('pointerup', e => { if (!mpan) return; const m = mpan; mpan = null; plane.classList.remove('live'); if (!m.moved) bgTap(); else { mDraw(); snapRow(view.y0); } });
 plane.addEventListener('dblclick', e => { if (e.pointerType === 'touch' || !onBg(e) || (lastTap && Date.now() - lastTap.at < 1000)) return; dblZoom(e.clientX - plane.getBoundingClientRect().left); });
 park.addEventListener('click', () => { if (!state.odds.length) return openOdd(); oddOpen = !oddOpen; park.classList.toggle('on', oddOpen); placeOdd(); });
 rinfo.addEventListener('click', e => { if (e.target.closest('.rnow')) { follow = true; mAnimate(defView(), NX()); } });
@@ -2370,10 +2353,14 @@ $('#clrs').addEventListener('click', clearSample);
    电脑上触控板捏合是 ctrl + 滚轮，图上的由图自己处理，图外面的挡掉 */
 ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
 document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+/* 12-15 用户在 iPhone 上还能放大：上面那几样在 Safari 里不保险（它不认 user-scalable=no，gesturestart 也不总拦得住）。
+   最稳的是两根手指一落下、一移动就拦下。图里面的捏合由图自己算（它本来也拦），所以整页一起拦，图照样能缩放 */
+['touchstart', 'touchmove'].forEach(n => document.addEventListener(n, e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false }));
 setInterval(() => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tab !== 'set' && sheet.hidden) render(); });
 render();
 if (state.note) { const m = state.note; delete state.note; save(); setTimeout(() => toast(m, null, 6000), 600); }
+if (badRaw) openBadLoad();
 if('serviceWorker' in navigator&&location.protocol==='https:'){const sw=navigator.serviceWorker;let had=!!sw.controller,done=false;sw.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}had=true});addEventListener('load',()=>{sw.register('sw.js').then(r=>r.update()).catch(()=>{})});document.addEventListener('visibilitychange',()=>{if(!document.hidden)sw.getRegistration().then(r=>r&&r.update()).catch(()=>{})})}
 }
 </script>
