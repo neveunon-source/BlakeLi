@@ -21,6 +21,11 @@ VERSION_ = (R / 'RELEASE').read_text().strip()
 app = app.replace('__VER__', VERSION_)
 # 同一份代码出两个版本：pwa = 能装到桌面的正式版；art = Claude 里的试用版（装不了，只教怎么打开正式版）
 app_pwa, app_art = app.replace('__BUILD__', 'pwa'), app.replace('__BUILD__', 'art')
+# 试用版只有一个（用户 12-15 定的，不再单做演示页）：用自己的存档名，打开就是新用户第一次看到的样子，之后你怎么点都留着；
+# 示例大改时把 trial 后面的数字加一，试用版就会重新从示例开始
+TRIAL_KEY = 'paihao.trial2'
+assert app_art.count("const KEY = 'paihao.v1';") == 1
+app_art = app_art.replace("const KEY = 'paihao.v1';", f"const KEY = '{TRIAL_KEY}';")
 
 # 自动更新：打开或从后台切回来时检查新版；新版接管后自动刷新一次（第一次安装不刷新）
 PWA = ("if('serviceWorker' in navigator&&location.protocol==='https:'){const sw=navigator.serviceWorker;let had=!!sw.controller,done=false;"
@@ -116,7 +121,7 @@ art = R / 'artifact'
 art.mkdir(exist_ok=True)
 (art / 'paihao.html').write_text(f'''<title>排好</title>
 <meta name="color-scheme" content="light dark">
-{PRE}
+{PRE.replace("'paihao.v1'", "'" + TRIAL_KEY + "'")}
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 {css}</style>
