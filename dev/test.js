@@ -186,17 +186,22 @@ const OLD = { v: 2, tasks: [
     ok(sc === 1 && (await axis(pg)) !== ax0 && /user-scalable=no/.test(await pg.$eval('meta[name=viewport]', m => m.content)), '整页不能捏合放大，只有态势图能缩放', `页面 ${sc}×`);
     await pg.context().close(); }
 
-  // 2f. 四套配色：暖橙 / 干邑 / 宣纸 / 墨，设置里一行放下；旧的「蓝图」自动换成宣纸
+  // 2f. 三套配色：暖橙 / 干邑 / 墨，设置里一行放下；旧的「蓝图」「宣纸」自动换成干邑（12-15 宣纸删了：和干邑太像）
   for (const dev of [devices['iPhone 13'], devices['Galaxy S8']]) {
     const pg = await open('配色 ' + dev.viewport.width, { tab: 'set', device: dev });
     const btns = await pg.$$eval('[data-palette]', a => a.map(e => { const r = e.getBoundingClientRect(); return [e.textContent, r.top, r.height]; }));
-    ok(btns.map(b => b[0]).join('/') === '暖橙/干邑/宣纸/墨' && new Set(btns.map(b => Math.round(b[1]))).size === 1 && btns.every(b => b[2] < 44), `设置里四套配色放在一行（${dev.viewport.width} 宽）`, btns.map(b => b[0]).join('/'));
+    ok(btns.map(b => b[0]).join('/') === '暖橙/干邑/墨' && new Set(btns.map(b => Math.round(b[1]))).size === 1 && btns.every(b => b[2] < 44), `设置里三套配色放在一行（${dev.viewport.width} 宽）`, btns.map(b => b[0]).join('/'));
+    // 12-15：「怎么排普通任务」两个选项左右并排、等宽，高度约等于原来上下两行；备份和数据合成一栏
+    const op = await pg.$$eval('.opt button', a => a.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height), e.querySelectorAll('.ov em').length]; }));
+    ok(op.length === 2 && op[0][0] === op[1][0] && Math.abs(op[0][1] - op[1][1]) <= 1 && op.every(o => o[2] >= 165 && o[3] === 3), `重要优先 / 截止优先左右并排、一样宽一样高，各带一张小图（${dev.viewport.width} 宽）`, JSON.stringify(op));
+    const dz = await pg.evaluate(() => { const g = document.querySelector('[data-export]').closest('.grp'), gr = g.getBoundingClientRect(), r = s => document.querySelector(s).getBoundingClientRect(); return { same: g === document.querySelector('[data-clearall]').closest('.grp') && g.querySelector('h3').textContent === '数据', row: Math.round(r('[data-export]').top) === Math.round(r('[data-import]').top), right: gr.right - r('[data-clearall]').right, sample: !!g.querySelector('[data-clearsample]') }; });
+    ok(dz.same && dz.row && dz.right > 10 && dz.right < 24 && dz.sample, `备份和清空在同一栏「数据」：导出 / 导入并排，清空全部靠右（${dev.viewport.width} 宽）`, JSON.stringify(dz));
     const bgs = [];
-    for (const k of ['cognac', 'paper', 'ink', 'orange']) { await pg.click(`[data-palette="${k}"]`); await pg.waitForTimeout(150); bgs.push([await pg.evaluate(() => document.documentElement.getAttribute('data-pal') || 'orange'), await pg.evaluate(() => getComputedStyle(document.body).backgroundColor), await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim())]); }
-    ok(bgs.map(b => b[0]).join('/') === 'cognac/paper/ink/orange' && bgs[1][1] === 'rgb(244, 239, 228)' && bgs[2][2] === '#15171b' && (await stored(pg)).settings.palette === 'orange', '点哪套就换哪套：宣纸是米色纸底，墨的主色是黑', bgs.map(b => b.join(' ')).join(' | '));
+    for (const k of ['cognac', 'ink', 'orange']) { await pg.click(`[data-palette="${k}"]`); await pg.waitForTimeout(150); bgs.push([await pg.evaluate(() => document.documentElement.getAttribute('data-pal') || 'orange'), await pg.evaluate(() => getComputedStyle(document.body).backgroundColor), await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim())]); }
+    ok(bgs.map(b => b[0]).join('/') === 'cognac/ink/orange' && bgs[0][1] === 'rgb(255, 253, 249)' && bgs[0][2] === '#8f4a1c' && bgs[1][2] === '#15171b' && (await stored(pg)).settings.palette === 'orange', '点哪套就换哪套：干邑是暖白底配棕，墨的主色是黑', bgs.map(b => b.join(' ')).join(' | '));
     await pg.context().close(); }
-  { const pg = await open('蓝图迁移', { data: Object.assign(JSON.parse(JSON.stringify(OLD)), { settings: Object.assign({}, OLD.settings, { palette: 'blue' }) }), scheme: 'dark' });
-    ok((await stored(pg)).settings.palette === 'paper' && await pg.evaluate(() => document.documentElement.getAttribute('data-pal')) === 'paper' && await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()) === '#efe7d7', '以前选了「蓝图」的：自动换成宣纸（深色是砚台配米白）');
+  for (const old of ['blue', 'paper']) { const pg = await open('配色迁移 ' + old, { data: Object.assign(JSON.parse(JSON.stringify(OLD)), { settings: Object.assign({}, OLD.settings, { palette: old }) }), scheme: 'dark' });
+    ok((await stored(pg)).settings.palette === 'cognac' && await pg.evaluate(() => document.documentElement.getAttribute('data-pal')) === 'cognac' && await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()) === '#cf9461', `以前选了「${old === 'blue' ? '蓝图' : '宣纸'}」的：自动换成干邑（深色是焦糖色）`);
     await pg.context().close(); }
 
   // 2b. 过期的事：第 1 张卡片只有 划掉 / 改截止
@@ -223,7 +228,7 @@ const OLD = { v: 2, tasks: [
   ok((await txt(page, '#h1')) === '今天', '停在旧清单页的人回到今天');
   ok((await page.$$eval('.tabs button', a => a.map(e => e.textContent.trim()).join(''))) === '今天日历设置', '底部只有 今天 / 日历 / 设置');
   await page.click('.tabs [data-tab=set]'); await page.waitForTimeout(200);
-  ok((await page.$$eval('#view .grp h3', a => a.map(e => e.textContent).join(' / '))) === '什么时候排任务 / 怎么排普通任务 / 外观 / 添加到桌面 / 备份 / 数据', '设置的顺序：添加到桌面在备份上面');
+  ok((await page.$$eval('#view .grp h3', a => a.map(e => e.textContent).join(' / '))) === '什么时候排任务 / 怎么排普通任务 / 外观 / 添加到桌面 / 数据', '设置的顺序：添加到桌面在数据上面');
   await page.click('.tabs [data-tab=cal]'); await page.waitForTimeout(200);
   await page.click('[data-cal="2026-12-14"]'); await page.waitForTimeout(200);
   const rows = await page.$$eval('#view .row[data-blk]', a => a.length);

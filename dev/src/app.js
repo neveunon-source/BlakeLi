@@ -108,8 +108,8 @@ function normalize(s) {
   if (s.v < 3) { s.tasks.forEach(t => { if (IMPV[t.imp]) t.imp = IMPV[t.imp]; }); s.v = 3; } // 第三版：重要程度从 高/中/低 变成 0–1，可以在图上拖
   s.tasks.forEach(t => { t.imp = Math.min(.99, Math.max(.01, +t.imp || .55)); if (t.start != null && !(+t.start > 0)) delete t.start; if (t.before != null && (typeof t.before !== 'string' || !t.before || t.before === t.id)) { delete t.before; delete t.beforeAt; } }); // before：拖过的事排在哪件前面
   s.projects.forEach(p => { p.imp = p.imp == null ? .8 : Math.min(.99, Math.max(.01, +p.imp || .8)); });
-  if (s.settings.palette === 'teal' || s.settings.palette === 'blue') s.settings.palette = 'paper'; // 松青 → 蓝图 → 宣纸（12-15 蓝图换掉了，最接近的是同样安静的宣纸）
-  if (!['orange', 'cognac', 'paper', 'ink'].includes(s.settings.palette)) s.settings.palette = 'orange'; // 和下面的 PALS 对上
+  if (['teal', 'blue', 'paper'].includes(s.settings.palette)) s.settings.palette = 'cognac'; // 松青 → 蓝图 → 宣纸 → 干邑（12-15 蓝图换掉了，后来宣纸也删了：用户说它和干邑太像）
+  if (!['orange', 'cognac', 'ink'].includes(s.settings.palette)) s.settings.palette = 'orange'; // 和下面的 PALS 对上
   /* 3.7 起没有「项目」了：没做完、定了日期的阶段变成普通任务（开始 = 上一个阶段截止的第二天）；
      没定日期的阶段和时间节点（0 小时）放进零碎事；原来的项目原样留在 projectsArchive 里，备份时还在 */
   if (s.projects.length) {
@@ -395,7 +395,7 @@ const winRows = ws => ws.length ? ws.map((w, i) => `<div class="win" data-i="${i
 const APPEAR = [['system', '跟随系统'], ['light', '浅色'], ['dark', '深色']];
 /* 四套配色（12-15 用户从八套里挑的）：[键, 名字, 设置里的色点, 手机状态栏浅色, 深色]。
    红黄绿橙留给图上的「来不来得及」，主色要么避开，要么压得很沉 */
-const PALS = [['orange', '暖橙', '#ff5a1f', '#ffffff', '#1a1411'], ['cognac', '干邑', '#8f4a1c', '#fffdf9', '#15100b'], ['paper', '宣纸', '#efe6d3', '#f4efe4', '#14120e'], ['ink', '墨', '#15171b', '#ffffff', '#111214']];
+const PALS = [['orange', '暖橙', '#ff5a1f', '#ffffff', '#1a1411'], ['cognac', '干邑', '#8f4a1c', '#fffdf9', '#15100b'], ['ink', '墨', '#15171b', '#ffffff', '#111214']];
 function applyTheme() {
   const r = document.documentElement, st = state.settings;
   if (st.appearance === 'light' || st.appearance === 'dark') r.setAttribute('data-mode', st.appearance); else r.removeAttribute('data-mode');
@@ -411,6 +411,9 @@ function installGroup() {
 }
 const SHARE_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>';
 const MENU_I = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+/* 数据：导出 = 箭头从盒子里出去，导入 = 箭头进盒子 */
+const EXP_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>';
+const IMP_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>';
 const ADD_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
 async function doInstall() {
   if (BUILD !== 'pwa') return installSheet('art');
@@ -463,16 +466,17 @@ function viewSet() {
   return `<div class="grp"><h3>什么时候排任务</h3><p>任务只排进这些时间段。上班这类时间用「固定安排」挡掉；某一天不一样，到「今天」页点「改今天」。</p><div data-wins="def">${winRows(st.windows)}</div><button type="button" class="link" data-addwin="def">+ 添加时间段</button><p class="err" id="win-err"></p>
     <span class="f">哪几天排</span><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" data-day="${d}" aria-pressed="${!!st.days[d]}">${WDS[d]}</button>`).join('')}</div></div>
   <div class="grp"><h3>怎么排普通任务</h3><div class="opt">
-    <button type="button" data-mode="imp" aria-pressed="${st.mode !== 'due'}"><b>重要优先</b><span>先做重要的事；不太重要的任务，排在刚好赶得上截止的位置</span></button>
-    <button type="button" data-mode="due" aria-pressed="${st.mode === 'due'}"><b>截止优先</b><span>谁先到期先做谁，截止相同时先做重要的</span></button></div>
+    <button type="button" data-mode="imp" aria-pressed="${st.mode !== 'due'}"><b>重要优先</b><i class="ov" aria-hidden="true"><em style="width:100%;background:var(--ok)"></em><em style="width:66%;background:var(--hi)"></em><em style="width:38%;background:var(--mid)"></em></i><span>先做重要的事；不太重要的任务，排在刚好赶得上截止的位置</span></button>
+    <button type="button" data-mode="due" aria-pressed="${st.mode === 'due'}"><b>截止优先</b><i class="ov" aria-hidden="true"><em style="width:40%;background:var(--hi)"></em><em style="width:100%;background:var(--mid)"></em><em style="width:66%;background:var(--ok)"></em></i><span>谁先到期先做谁，截止相同时先做重要的</span></button></div>
     <p class="hint">两种方式都不会让别的任务因此错过截止。每日计划按天分配，不受这里影响。</p>
     <span class="f">拆开做时，每段至少</span><div class="chips">${[15, 30, 45, 60].map(m => `<button type="button" data-minb="${m}" aria-pressed="${st.minBlock === m}">${m} 分钟</button>`).join('')}</div></div>
   <div class="grp sm"><h3>外观</h3>
     <div class="setrow"><span>明暗</span><div class="seg segsm" role="group" aria-label="浅色或深色">${APPEAR.map(([k, l]) => `<button type="button" data-appear="${k}" aria-pressed="${(st.appearance || 'system') === k}">${l}</button>`).join('')}</div></div>
     <div class="setrow"><span>配色</span><div class="seg segsm" role="group" aria-label="配色">${PALS.map(([k, l, c]) => `<button type="button" data-palette="${k}" aria-pressed="${(st.palette || 'orange') === k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div></div>
   ${installGroup()}
-  <div class="grp sm"><h3>备份</h3><p>数据只保存在这台设备上。换手机或清理浏览器数据之前，先导出一份。</p><div class="acts"><button type="button" class="sec2" data-export>导出备份</button><button type="button" class="sec2" data-import>导入备份</button></div></div>
-  <div class="grp sm"><h3>数据</h3><div class="acts">${hasSample() ? '<button type="button" class="sec2" data-clearsample>清除示例</button>' : ''}<button type="button" class="sec2 del" data-clearall>清空全部</button></div></div>
+  <div class="grp sm"><h3>数据</h3><p>只存在这台设备上，换手机前先导出一份</p>
+    <div class="bk"><button type="button" class="sec2" data-export>${EXP_I}导出备份</button><button type="button" class="sec2" data-import>${IMP_I}导入备份</button></div>
+    <div class="dz">${hasSample() ? '<button type="button" data-clearsample>清除示例</button>' : ''}<button type="button" class="del" data-clearall>清空全部</button></div></div>
   <p class="ver">排好 第 __VER__ 版</p>`;
 }
 const VIEWS = { today: viewToday, cal: viewCal, set: viewSet };

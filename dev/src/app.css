@@ -6,10 +6,9 @@
    LAYOUT phone: title, capacity card, timeline, fixed tab bar; laptop: the same column centred at 600px */
 :root{color-scheme:light dark;--bg:#fff;--ink:#15171b;--mut:#6b7280;--line:#ececf0;--line2:#d7d9df;--card:#f4f5f7;--acc:#ff5a1f;--hi:#e5372c;--mid:#e9a100;--lo:#9aa3b2;--ok:#16a34a;--bad:#d92d20;--warnbg:#fff1ee;--field:#fff;--inbg:#f4f5f7;--sheet:#fff;--tabbg:#fff;--segon:#fff;--barbg:#d7d9df;--barfg:#15171b;--acc-rgb:255,90,31;--capbg:var(--card);--capink:var(--ink);--capmut:var(--mut);--caplink:var(--acc);--capbar:var(--barbg);--capfill:var(--barfg);--capfull:var(--acc);--pribg:var(--ink);--prifg:var(--bg);--fabfg:#fff;--toastacc:var(--acc)}
 :root[data-mode=light],:root:not([data-mode])[data-theme=light]{color-scheme:light}
-/* 另外三套配色（12-15 用户从八套里挑的；深色版在 dark.css）。主色都避开图上「绿 → 黄 → 橙 → 红」的意思，或者压得很沉：
-   墨 = 只留黑白，颜色全给图；宣纸 = 墨写在米色纸上；干邑 = 皮革和咖啡的棕。宣纸、干邑的底色、卡片、线、字都朝主色带一点 */
+/* 另外两套配色（12-15 用户从八套里挑的，宣纸和干邑太像，后来删了宣纸；深色版在 dark.css）。主色都避开图上「绿 → 黄 → 橙 → 红」的意思，或者压得很沉：
+   墨 = 只留黑白，颜色全给图；干邑 = 皮革和咖啡的棕，底色、卡片、线、字都朝主色带一点 */
 :root[data-pal=ink]{--acc:#15171b;--acc-rgb:21,23,27;--fabfg:#fff;--toastacc:#fff;--barfg:#15171b}
-:root[data-pal=paper]{--bg:#f4efe4;--card:#ebe4d5;--line:#e0d7c6;--line2:#d2c7b2;--ink:#1d1a16;--mut:#6f675b;--field:#f9f5ec;--inbg:#ebe4d5;--sheet:#f7f2e8;--tabbg:#f4efe4;--segon:#f9f5ec;--barbg:#d2c7b2;--barfg:#1d1a16;--acc:#1d1a16;--acc-rgb:29,26,22;--fabfg:#f4efe4;--toastacc:#e8c9a0}
 :root[data-pal=cognac]{--bg:#fffdf9;--card:#f7f0e8;--line:#eee4d8;--line2:#e0d2c1;--ink:#22180f;--mut:#7a6a5b;--field:#fffdf9;--inbg:#f7f0e8;--sheet:#fffdf9;--tabbg:#fffdf9;--segon:#fffdf9;--barbg:#e0d2c1;--barfg:#8f4a1c;--acc:#8f4a1c;--acc-rgb:143,74,28;--fabfg:#fff;--toastacc:#f0b98a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -92,11 +91,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .days button{min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--field);font-weight:700}
 .days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.opt{display:grid;gap:8px}
-.opt button{text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line2);background:var(--field)}
-.opt button b{display:block;font-size:16px}
-.opt button span{display:block;font-size:13px;color:var(--mut)}
+/* 怎么排普通任务：两个选项左右并排、等宽，高度和原来上下两行一样（12-15 用户定的）；名字在上，说明贴底 */
+.opt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opt button{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:170px;text-align:left;padding:14px 14px 15px;border-radius:16px;border:2px solid var(--line2);background:var(--field)}
+.opt button b{display:block;font-size:19px;line-height:1.2}
+.opt button span{display:block;font-size:13px;line-height:1.5;color:var(--mut)}
 .opt button[aria-pressed=true]{border-color:var(--acc)}
+.opt+.hint{margin-top:10px}
+/* 卡片中间的小图：一行一件事，长短 = 重要程度，颜色 = 离截止多近（和态势图同一套红黄绿）；哪种排法就按哪样从上往下排。没选中的淡一点 */
+.ov{display:grid;gap:6px;width:100%;opacity:.4;transition:opacity .2s}
+.ov em{display:block;height:7px;border-radius:4px}
+.opt button[aria-pressed=true] .ov{opacity:1}
 
 .sheet{position:fixed;inset:0;z-index:40}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);animation:fade .2s}
@@ -174,6 +179,13 @@ textarea.in{min-height:170px;padding:12px 14px;font:13px/1.45 ui-monospace,Menlo
 .grp .seg{background:var(--line);margin:0}
 .grp.sm{padding:12px 16px}
 .grp.sm h3{margin-bottom:4px;font-size:15px;color:var(--mut)}
+/* 数据（备份 + 清除合成一栏）：上面两个带图标的按钮，细线下面是两个轻的文字按钮，清空全部靠右、红色 */
+.bk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.bk button{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--field)}
+.bk svg{width:19px;height:19px;flex:none}
+.dz{display:flex;align-items:center;margin-top:12px;border-top:1px solid var(--line2)}
+.dz button{min-height:44px;margin-top:2px;padding:0;border:0;background:none;font-size:15px;font-weight:600;color:var(--ink)}
+.dz .del{margin-left:auto;color:var(--bad)}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
 .setrow+.setrow{border-top:1px solid var(--line2)}
 .setrow>span{font-size:15px;font-weight:600;white-space:nowrap}
